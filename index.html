@@ -1065,6 +1065,7 @@ button.pl-todo{border:none;background:none;font-family:inherit;text-align:left;c
 .dc-k{font-size:12.5px;font-weight:700;color:var(--text2)}
 .dc-k.b{color:#8cc0ff}
 .dc-k.p{color:#c4b5fd}
+.dc-k.y{color:var(--yellow)}
 .dc-mn{padding:1px 8px;border-radius:999px;background:rgba(251,191,36,.14);color:var(--yellow);font-size:11.5px;font-weight:700}
 .dc-title{margin:2px 0 0;font-size:22px;font-weight:800;line-height:1.3;letter-spacing:-.4px}
 .dc-focus{margin-top:6px;display:flex;align-items:flex-start;gap:6px;font-size:14px;font-weight:600;line-height:1.45;color:var(--green)}
@@ -2110,7 +2111,7 @@ button.dc-todo{cursor:pointer}
 <div class="toast" id="toast"></div>
 
 <script>
-const APP_VERSION = '1.24.0';
+const APP_VERSION = '1.25.0';
 document.addEventListener('DOMContentLoaded', function() {
   const el = document.getElementById('versionBadge');
   if(el) el.textContent = 'v' + APP_VERSION;
@@ -8202,7 +8203,7 @@ function planCell(ds, dueSet) {
   const hol = P.hol[ds] || null, d = parseYmd(ds);
   return {
     ds: ds, d: d, dow: d.getDay(), vac: vac, hol: hol, cl: cl, run: run, today: ds === todayYmd(),
-    mn: tk === 'K' && !!x && !x.vac && !!x.mn && run.length > 0,
+    mn: tk === 'K' && !!x && !x.vac && !!(x.mn || x.ex) && run.length > 0,
     due: (P.due[ds] || []).some(function(t){ return t[0] === tk || t[0] === 'C'; }) || !!(dueSet && dueSet[ds])
   };
 }
@@ -8218,11 +8219,13 @@ function planRowsOf(x, skip) { return (x.r || []).filter(function(p){ return !sk
 function planRow(x, l) { const r = ((x && x.r) || []).filter(function(p){ return p[0] === l; })[0]; return r ? r[1] : ''; }
 function planLine(x, tk) {
   if(!x) return '';
-  if(x.vac) return '휴가 — ' + x.s;
+  if(x.vac) return (x.n || '휴가') + ' — ' + x.s;
   if(tk === 'K') return x.r.map(function(p){ return p[0] + ' ' + p[1]; }).join(' · ');
   return planRowsOf(x, ['다시 쓰기', '워밍업']).map(function(p){ return (p[0] === '※' ? '※ ' : p[0] + ' ') + p[1]; }).join(' · ');
 }
-function planTitle(x, tk) { if(!x) return ''; if(x.vac) return '휴가'; return tk === 'K' ? x.t + ' · ' + x.s : x.t; }
+function planTitle(x, tk) { if(!x) return ''; if(x.vac) return x.n || '휴가'; return tk === 'K' ? x.t + ' · ' + x.s : x.t; }
+// KG6 시험 주 — 월내문 · 실력점검고사 (short = PC 주 줄에 들어가는 짧은 이름)
+function planExam(x, short) { return !x || x.vac ? '' : x.mn ? '월내문' : x.ex ? (short ? (x.exS || x.ex) : x.ex) : ''; }
 
 /* ── 카드 ── */
 // PC(1180px 이상) = 달력이 화면을 꽉 채우고 오른쪽에 확인할 것 · 그날 카드
@@ -8323,10 +8326,10 @@ function planCalHtml() {
 }
 // PC: 주마다 왼쪽에 한 줄 요약 (WK · 가르칠 것) + 날짜 칸
 function planWeekSum(x, tk) {
-  if(x.vac) return {wk: '휴가', c: 'v', sh: '진도 한 주 밀림'};
+  if(x.vac) return {wk: x.n || '휴가', c: 'v', sh: x.skip ? '월~수 반 ' + x.skip + ' 건너뜀' : '진도 한 주 밀림'};
   if(tk === 'K') {
-    const g = planRow(x, '문법'), m = g.match(/^L\d+\s+(.+)$/);
-    return {wk: x.t + (x.mn ? ' ★ 월내문' : ''), c: x.mn ? 'y' : '', sh: m ? m[1] : (g || x.s)};
+    const g = planRow(x, '문법'), m = g.match(/^L\d+\s+(.+)$/), ex = planExam(x, true);
+    return {wk: x.t + (ex ? ' ★ ' + ex : ''), c: ex ? 'y' : '', sh: m ? m[1] : (g || x.s)};
   }
   return {wk: (x.pre ? x.pre + ' · ' : '') + (x.kind === 'SPK' ? 'SPK' : x.kind === 'TB' ? '티치백' : '새 학년'), c: x.kind === 'SPK' ? 'b' : x.kind === 'TB' ? 'p' : '', sh: x.t.split(' · ')[1] || x.t};
 }
@@ -8403,19 +8406,25 @@ function planDayCard(ds, mode) {
   const run = vac ? [] : cl.filter(function(c){ return !c.off; }), offs = vac ? [] : cl.filter(function(c){ return c.off; });
   let h = '<div class="dc dc-' + mode + '">';
   h += '<div class="dc-top"><div class="dc-date">' + (ds === todayYmd() ? '<b>오늘</b> · ' : '') + escHtml(planDayLong(ds)) + '</div>'
-    + '<span class="dc-wk">' + escHtml(x.vac ? '휴가 주' : (tk === 'K' ? x.t : (x.pre || ''))) + '</span>'
+    + '<span class="dc-wk">' + escHtml(x.vac ? (x.n || '휴가 주') : (tk === 'K' ? x.t : (x.pre || ''))) + '</span>'
     + (mode === 'sheet' ? '<button type="button" class="dc-x" aria-label="닫기" onclick="closeModal(\'modal-plan-day\')">' + PV_SVG.x + '</button>' : '') + '</div>';
-  if(vac) h += '<div class="dc-flag vac">휴가 — 이날은 수업이 없어요' + (x.vac ? ' · 진도 한 주 밀림' : '') + '</div>';
-  else if(hol) h += '<div class="dc-flag hol">' + escHtml(hol.n) + (run.length ? ' — 수업일 공휴일 (쉬면 일정에 휴원을 넣어 주세요)' : ' — 공휴일') + '</div>';
+  if(vac) h += '<div class="dc-flag vac">' + escHtml(x.vac && x.n ? x.n : '휴가') + ' — 이날은 수업이 없어요' + (x.vac ? (x.skip ? ' · 이 주 진도(' + escHtml(x.skip) + ')는 건너뛰어요' : ' · 진도 한 주 밀림') : '') + '</div>';
+  else if(hol) h += '<div class="dc-flag hol">' + escHtml(hol.n) + (run.length ? ' — 수업일 공휴일 (쉬면 일정에 휴원을 넣어 주세요' + (hol.sk ? ' · 그 반은 이 주 진도를 건너뛰고 다음 주에 합류' : '') + ')' : ' — 공휴일') + '</div>';
   if(offs.length) h += '<div class="dc-flag off">쉬는 반 — ' + offs.map(function(c){ return escHtml(c.cls); }).join(', ') + '</div>';
   // 가르칠 것: 작은 제목 · 큰 제목 · (G5 SPK 체크) · 한두 줄
   let kick = '', kc = '', title = '', focus = '', subs = [], mn = false, lesson = '';
-  if(x.vac) { kick = '휴가 주'; title = '수업 없음'; subs = [x.s]; }
+  if(x.vac) {
+    kick = x.n || '휴가 주'; title = x.skip ? '월~수 반은 ' + x.skip + ' 건너뜀' : '수업 없음'; subs = [x.s];
+    if(x.skip && x.r) subs.push('건너뛰는 것 — ' + planLine({r: x.r}, 'K'));
+  }
   else if(tk === 'K') {
     const g = planRow(x, '문법'), m = g.match(/^(L\d+)\s+(.+)$/);
-    kick = m ? '문법 ' + m[1] : '문법'; title = m ? m[2] : (g || x.t); mn = !!x.mn;
-    subs = [[['단어', planRow(x, '단어')], ['독해', planRow(x, '독해')]].filter(function(p){ return p[1]; }).map(function(p){ return p[0] + ' ' + p[1]; }).concat(x.s ? [x.s] : []).join(' · ')];
+    if(x.ex) { kick = '시험 주'; kc = 'y'; title = x.ex; }
+    else { kick = m ? '문법 ' + m[1] : '문법'; title = m ? m[2] : (g || x.t); }
+    mn = x.mn ? '월내문' : '';
+    subs = [[x.ex ? ['문법', g] : null, ['단어', planRow(x, '단어')], ['독해', planRow(x, '독해')]].filter(function(p){ return p && p[1]; }).map(function(p){ return p[0] + ' ' + p[1]; }).concat(x.s ? [x.s] : []).join(' · ')];
     if(planRow(x, '시험')) subs.push('시험 ' + planRow(x, '시험'));
+    if(planRow(x, '내신기출')) subs.push('내신기출 ' + planRow(x, '내신기출'));
   } else if(x.kind === 'SPK') {
     kick = 'SPK #' + x.k; kc = 'b'; title = x.t.split(' · ')[1] || x.t; focus = planRow(x, '체크');
     subs = [planRow(x, '자료'), planRow(x, '과학') ? '과학 ' + planRow(x, '과학') : ''];
@@ -8427,7 +8436,7 @@ function planDayCard(ds, mode) {
     lesson = "planDetail('TB'," + x.k + ")";
   } else { kick = '새 학년'; title = x.t; subs = planRowsOf(x, ['다시 쓰기', '워밍업']).map(function(p){ return p[0] + ' ' + p[1]; }); }
   if(tk === 'G' && planRow(x, '※')) subs.push('※ ' + planRow(x, '※'));
-  h += '<div class="dc-kick"><span class="dc-k ' + kc + '">' + escHtml(kick) + '</span>' + (mn ? '<span class="dc-mn">★ 월내문</span>' : '') + '</div>'
+  h += '<div class="dc-kick"><span class="dc-k ' + kc + '">' + escHtml(kick) + '</span>' + (mn ? '<span class="dc-mn">★ ' + escHtml(mn) + '</span>' : '') + '</div>'
     + '<h3 class="dc-title">' + escHtml(title) + '</h3>'
     + (focus ? '<div class="dc-focus">' + PV_SVG.ok + '<span>' + escHtml(focus) + '</span></div>' : '')
     + subs.filter(Boolean).map(function(s){ return '<div class="dc-sub">' + escHtml(s) + '</div>'; }).join('');
@@ -8441,7 +8450,7 @@ function planDayCard(ds, mode) {
       + '<span class="t">' + escHtml(c.makeup ? '보강' : (c.time || '—')) + '</span><span class="n">' + escHtml(c.cls) + '</span>' + pill
       + '<span class="go">출석·숙제</span>' + PV_SVG.chev + '</button>';
   }).join('');
-  else h += '<div class="dc-nocls">' + (vac ? '휴가 — 수업 없음' : '이날은 ' + escHtml(cfg().label) + ' 수업이 없어요') + '</div>';
+  else h += '<div class="dc-nocls">' + (vac ? escHtml(x.vac && x.n ? x.n : '휴가') + ' — 수업 없음' : '이날은 ' + escHtml(cfg().label) + ' 수업이 없어요') + '</div>';
   h += '</div>';
   if(tk === 'G' && run.some(function(c){ return !c.makeup; }) && PLAN_RT_G5[dow]) {
     const dw = dateToWeek(ds), list = getStudents(null).filter(function(s){ return getRetestTriggerWeek(s.id, dw, s.cls); });
@@ -8534,8 +8543,8 @@ function planBriefLine() {
   }
   if(!w) return '';
   const x = w[tk];
-  if(x.vac) return head + '휴가 (' + x.s + ')';
-  if(tk === 'K') return head + x.t + ' · ' + planLine(x, tk) + (x.mn ? ' · ★ 월내문' : '');
+  if(x.vac) return head + (x.n || '휴가') + ' (' + x.s + ')';
+  if(tk === 'K') return head + x.t + ' · ' + planLine(x, tk) + (planExam(x) ? ' · ★ ' + planExam(x) : '');
   const key = x.kind === 'SPK' ? x.r.filter(function(p){ return p[0] === '체크'; })[0] : x.r.filter(function(p){ return p[0] === '주제'; })[0];
   return head + (x.pre ? x.pre + ' · ' : '') + x.t + (key ? ' (' + key[0] + ': ' + key[1] + ')' : '');
 }
