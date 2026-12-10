@@ -1287,6 +1287,27 @@ button.dc-todo{cursor:pointer}
 .wk-li{min-height:48px;padding:0 14px;border-bottom:none;font-size:14px}
 .wk-li .badge{display:none}
 .wk-li.on{background:rgba(79,156,249,.12)}
+
+/* ═══ v1.23 학생 ═══ */
+#student-list-view{max-width:760px}
+.st-row{min-height:60px}
+.st-row .n{display:flex;align-items:center;flex-wrap:wrap;gap:4px 8px;font-size:16px;font-weight:600}
+.st-cls{font-style:normal;font-size:12px;font-weight:600;color:var(--text2)}
+.st-why{font-size:13px;font-weight:600;color:#fca5a5}
+.st-sub{font-size:12.5px;color:var(--text2)}
+.st-tag{flex-shrink:0;padding:3px 9px;border-radius:999px;background:rgba(248,113,113,.14);color:#fca5a5;font-size:12px;font-weight:700}
+.st-tag.rt{background:rgba(251,191,36,.14);color:#fcd34d}
+.st-gh{display:flex;align-items:center;gap:8px;width:100%;min-height:52px;padding:0 10px;border:none;background:transparent;color:var(--text);font-family:inherit;text-align:left;cursor:pointer}
+.st-gh .n{font-size:15px;font-weight:800}
+.st-gh .s{flex:1;min-width:0;font-size:12.5px;color:var(--text2)}
+.st-cv{flex-shrink:0;color:var(--text2);transition:transform .15s}
+.st-cv.on{transform:rotate(180deg)}
+.st-in{display:flex;align-items:center;gap:6px;min-height:52px;padding:0 10px;border-top:1px solid var(--line)}
+.st-in .n{flex:1;min-width:0;display:flex;align-items:center;gap:8px;font-size:15px;color:var(--text2)}
+.stu-more-h{margin:22px 4px 8px;font-size:13px;font-weight:700;color:var(--text2)}
+.st-acts{padding-top:10px}
+.st-del{color:var(--red)}
+@media(prefers-reduced-motion:reduce){.st-cv{transition:none}}
 </style>
 </head>
 <body>
@@ -1376,6 +1397,7 @@ button.dc-todo{cursor:pointer}
         <span class="sync-label" id="syncLabel">미연결</span>
         <button type="button" class="ob-chip" id="outbox-chip" style="display:none" onclick="flushOutbox(true)" title="연결이 끊겨 못 보낸 저장 — 눌러서 다시 보내기">📦 저장 대기</button>
         <button type="button" class="tb-ic tb-compose" onclick="openCompose()" aria-label="비서에게 전달" title="메인 비서에게 전달 (Ctrl+K)"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3zM5 11a7 7 0 0 0 14 0M12 18v3"/></svg><span class="tb-txt">전달</span></button>
+        <button type="button" class="tb-ic tb-add2" id="tbAdd" onclick="openAddStudent()" aria-label="학생 추가" title="학생 추가" style="display:none"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span class="tb-txt">학생 추가</span></button>
         <button type="button" class="tb-trk" id="tbTrk" onclick="toggleTrack()" aria-label="반 바꾸기">KG6</button>
       </div>
     </div>
@@ -1453,6 +1475,8 @@ button.dc-todo{cursor:pointer}
       <!-- ══════════ STUDENTS ══════════ -->
       <div class="tab-page" id="tab-students">
         <div id="student-list-view">
+          <div id="stu-view"></div>
+          <div id="stu-legacy" hidden>
           <div class="card">
             <div class="card-header">
               <div class="card-title">학생 목록</div>
@@ -1474,6 +1498,8 @@ button.dc-todo{cursor:pointer}
               </table>
             </div>
           </div>
+          </div>
+          <div class="stu-more-h">판정 · 숙제 · 상담</div>
           <div class="stu-watch">
         <div class="grid-2">
           <div style="display:flex;flex-direction:column;gap:14px">
@@ -1949,7 +1975,7 @@ button.dc-todo{cursor:pointer}
 <div class="toast" id="toast"></div>
 
 <script>
-const APP_VERSION = '1.22.0';
+const APP_VERSION = '1.23.0';
 document.addEventListener('DOMContentLoaded', function() {
   const el = document.getElementById('versionBadge');
   if(el) el.textContent = 'v' + APP_VERSION;
@@ -2545,6 +2571,7 @@ function renderMore() {
 }
 function goBack() {
   if(curTab === 'attendance' && cvSel && !cvWide()) { cvBack(); return; }
+  if(curTab === 'students' && stuDetailOn()) { renderStudentList(); return; }
   goTab(tabBackTo || TAB_PARENT[curTab] || 'dashboard');
 }
 function toggleTrack() { switchTrack(currentClass === 'KG6' ? 'G5TFS' : 'KG6'); }
@@ -2586,6 +2613,7 @@ function goTab(id, el) {
   if(id==='org') { orgView = ''; renderOrg(); }
   if(id==='message') initMessage();
   if(id==='more') renderMore();
+  const ta = document.getElementById('tbAdd'); if(ta) ta.style.display = id === 'students' ? '' : 'none';
   setTimeout(addCardResizeHandles, 50);
 }
 
@@ -4224,48 +4252,62 @@ function saveSession() {
    STUDENTS
 ═══════════════════════════════════════════════════════ */
 function initStudentFilters() {
-  const sel = document.getElementById('stu-class-filter');
+  const sel = document.getElementById('stu-class-filter'); if(!sel) return;
   sel.innerHTML = '<option value="">전체</option>' + getAllClasses().map(c=>`<option>${c}</option>`).join('');
 }
+/* v1.23 학생 — 주의할 학생이 맨 위, 아래는 반별로 접히는 목록 (누르면 학생 카드) */
+let stuShut = {}, stuInactive = false;
+const STU_CHEV = '<svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>';
+function stuDetailOn() { const d = document.getElementById('student-detail-view'); return !!(d && d.style.display !== 'none'); }
+function stuTopbar(name) {
+  if(curTab !== 'students') return;
+  document.getElementById('pageTitle').textContent = name || '학생';
+  const bk = document.getElementById('tbBack'); if(bk) { bk.classList.toggle('on', !!name); if(name) bk.setAttribute('aria-label', '뒤로 — 학생 목록'); }
+  const ta = document.getElementById('tbAdd'); if(ta) ta.style.display = name ? 'none' : '';
+}
+function stuClassWhen(c) {
+  const r = (classSettings || []).find(function(x){ return String(x['반'] || '').trim() === c; });
+  return r ? [String(r['요일'] || '').charAt(0), planHm(r['시작'])].filter(Boolean).join(' ') : '';
+}
 function renderStudentList() {
-  document.getElementById('student-detail-view').style.display='none';
-  document.getElementById('student-list-view').style.display='block';
-  const filter = document.getElementById('stu-class-filter').value;
-  const showInactive = document.getElementById('show-inactive-stu')?.checked;
-  const cw = currentWeek();
-  const list = getStudents(filter);
-  const inactiveList = showInactive
-    ? (students[currentClass]||[]).filter(s=>s.active===false&&(!filter||s.cls===filter)).sort((a,b)=>a.name.localeCompare(b.name,'ko'))
-    : [];
-  const makeRow = (s, inactive) => {
-    const a = inactive ? null : studentAvg(s.id);
-    const ar = inactive ? null : attRate(s.id);
-    const retestDone = !inactive && isRetestDone(s.id, cw, s.cls);
-    const isRetest = !inactive && !retestDone && isRetestCandidate(s.id,cw,s.cls);
-    const md = inactive ? null : getCumulativeMdp(s.id);
-    return `<tr style="${inactive?'opacity:0.45':''}">
-      <td style="font-weight:600;cursor:pointer;color:var(--accent)" onclick="openStudentDetail('${s.id}')">${s.name}</td>
-      <td><span class="badge b-blue">${s.cls}</span></td>
-      <td>${ar!==null?ar+'%':'—'}</td>
-      <td class="num" style="color:${a?scoreColor(a):'var(--text3)'}">${a||'—'}</td>
-      <td>${inactive?'<span class="badge b-gray">비활성</span>':retestDone?`<span class="badge b-green">재시험 진행완료</span>`:isRetest?`<span class="badge b-red">재시험 대상</span>`:'<span class="badge b-gray">해당없음</span>'}</td>
-      <td class="num" style="color:var(--purple)">${md!==null?md||0:'—'}</td>
-      <td><div class="act-btns" style="display:flex;gap:4px">
-        ${inactive
-          ? `<button class="btn btn-green btn-sm" onclick="restoreStudent('${s.id}')">복원</button>`
-          : `<button class="btn btn-yellow btn-sm" onclick="hideStudent('${s.id}')">숨기기</button>`}
-        <button class="btn btn-ghost btn-sm" onclick="deleteStudent('${s.id}')">삭제</button>
-      </div><button class="btn btn-ghost btn-sm act-more" title="더보기" onclick="stuMenu(event,'${s.id}',${inactive ? 1 : 0})">⋯</button></td>
-    </tr>`;
-  };
-  let html = list.length
-    ? list.map(s=>makeRow(s,false)).join('')
-    : '<tr><td colspan="7" style="text-align:center;color:var(--text3);padding:20px">학생 없음</td></tr>';
-  if(inactiveList.length) {
-    html += `<tr><td colspan="7" style="padding:8px 10px;font-size:11px;font-weight:700;color:var(--text3);background:var(--surface2)">숨긴 학생 (${inactiveList.length}명)</td></tr>`;
-    html += inactiveList.map(s=>makeRow(s,true)).join('');
+  document.getElementById('student-detail-view').style.display = 'none';
+  document.getElementById('student-list-view').style.display = 'block';
+  stuTopbar('');
+  const el = document.getElementById('stu-view'); if(!el) return;
+  const all = getStudents(null), cw = currentWeek();
+  const watch = all.map(function(s){ return {s: s, j: judgeStage(s)}; }).filter(function(x){ return x.j.stage === 'focus' && !lastConsult(x.s); });
+  const flagged = {}; watch.forEach(function(x){ flagged[x.s.id] = 1; });
+  let h = '';
+  if(watch.length) h += '<section class="cv-card" aria-label="주의"><h2>주의<span class="ck-n">' + watch.length + '</span></h2>' + watch.map(function(x){
+    return '<button type="button" class="cv-row st-row" onclick="openStudentDetail(\'' + x.s.id + '\')"><span class="m"><span class="n">' + escHtml(x.s.name) + '<i class="st-cls">' + escHtml(x.s.cls) + '</i></span>'
+      + '<span class="st-why">' + escHtml((x.j.reasons[0] || {}).t || '') + '</span></span>' + STU_CHEV + '</button>';
+  }).join('') + '</section>';
+  getAllClasses().forEach(function(c){
+    const ss = getStudents(c); if(!ss.length) return;
+    const open = !stuShut[c], when = stuClassWhen(c);
+    h += '<section class="cv-card st-grp" aria-label="' + escHtml(c) + '"><button type="button" class="st-gh" aria-expanded="' + open + '" onclick="stuShut[\'' + c + '\']=' + open + ';renderStudentList()">'
+      + '<span class="n">' + escHtml(c) + '</span><span class="s">' + escHtml([when, ss.length + '명'].filter(Boolean).join(' · ')) + '</span>'
+      + '<svg class="st-cv' + (open ? ' on' : '') + '" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 10l5 5 5-5"/></svg></button>';
+    if(open) h += ss.map(function(s){
+      const a = studentAvg(s.id), ar = attRate(s.id), rt = isRetestCandidate(s.id, cw, s.cls) && !isRetestDone(s.id, cw, s.cls);
+      return '<button type="button" class="cv-row st-row" onclick="openStudentDetail(\'' + s.id + '\')"><span class="m"><span class="n">' + escHtml(s.name) + '</span>'
+        + '<span class="st-sub">평균 ' + (a != null ? a : '—') + ' · 출석 ' + (ar !== null ? ar + '%' : '—') + '</span></span>'
+        + (rt ? '<span class="st-tag rt">재시험</span>' : '') + (flagged[s.id] ? '<span class="st-tag">주의</span>' : '') + STU_CHEV + '</button>';
+    }).join('');
+    h += '</section>';
+  });
+  if(!all.length) h += '<section class="cv-card"><div class="cv-none">아직 학생이 없어요 — 위쪽 「학생 추가」나 아래 「명단 붙여넣기」로 넣어요</div></section>';
+  const hidden = (students[currentClass] || []).filter(function(s){ return s.active === false; });
+  if(hidden.length) {
+    h += '<section class="cv-card"><button type="button" class="st-gh" aria-expanded="' + stuInactive + '" onclick="stuInactive=!stuInactive;renderStudentList()"><span class="n">숨긴 학생</span><span class="s">' + hidden.length + '명</span>'
+      + '<svg class="st-cv' + (stuInactive ? ' on' : '') + '" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 10l5 5 5-5"/></svg></button>';
+    if(stuInactive) h += hidden.map(function(s){
+      return '<div class="st-in"><span class="n">' + escHtml(s.name) + '<i class="st-cls">' + escHtml(s.cls) + '</i></span><button type="button" class="btn btn-ghost btn-sm" onclick="restoreStudent(\'' + s.id + '\')">복원</button><button type="button" class="btn btn-ghost btn-sm" onclick="deleteStudent(\'' + s.id + '\')">삭제</button></div>';
+    }).join('');
+    h += '</section>';
   }
-  document.getElementById('student-table').innerHTML = html;
+  h += '<div class="cv-foot"><button type="button" class="dc-link" onclick="openAddStudent()">＋ 학생 추가</button><button type="button" class="dc-link" onclick="openBulkStudents()">명단 붙여넣기</button></div>';
+  el.innerHTML = h;
 }
 // ⋯ 메뉴 (PC 학생 목록)
 function openRowMenu(ev, items) {
@@ -4348,7 +4390,6 @@ function openStudentDetail(sid) {
     ? calcHwTotal(sid, cw, s.cls)
     : hwCfg.filter(h=>(hwData[h]||{}).done).length + '/' + hwCfg.length + ' 완료';
   detail.innerHTML = `
-    <button class="btn btn-ghost btn-sm" onclick="renderStudentList()" style="margin-bottom:14px">← 목록으로</button>
     <div class="profile-hero">
       <div class="avatar">${escHtml(s.name.replace(/^\[[^\]]*\]/,'').charAt(0) || s.name.charAt(0))}</div>
       <div>
@@ -4394,8 +4435,11 @@ function openStudentDetail(sid) {
       <div class="card-title">날짜별 성적 조회</div>
       <select class="fi fi-sm" id="detail-date-sel" onchange="renderDetailDateScores('${sid}')" style="width:auto">${scoreDates.length?scoreDates.map(d=>`<option>${d}</option>`).join(''):`<option>날짜 없음</option>`}</select>
     </div><div id="detail-week-scores" style="overflow-x:auto"></div></div>
-    <div class="card"><div class="card-header"><div class="card-title">주차별 출석 여부</div></div>${attHtml}</div>`;
+    <div class="card"><div class="card-header"><div class="card-title">주차별 출석 여부</div></div>${attHtml}</div>
+    <div class="cv-foot st-acts"><button type="button" class="btn btn-ghost" onclick="hideStudent('${sid}')">숨기기 (나중에 복원)</button><button type="button" class="btn btn-ghost st-del" onclick="deleteStudent('${sid}')">삭제</button></div>`;
   renderDetailDateScores(sid);
+  stuTopbar(s.name);
+  const ct = document.querySelector('.content'); if(ct) ct.scrollTop = 0;
 }
 function renderDetailDateScores(sid) {
   const d = document.getElementById('detail-date-sel')?.value;
@@ -4414,7 +4458,7 @@ async function hideStudent(id) {
   renderDashboard();
   const res = await postToSheets({action:'setStudentStatus', name:st.name, cls:st.cls, status:'inactive'});
   if(res && res.ok === false) showToast('시트 저장 실패: '+(res.error||'오류'),'e');
-  else showToast(`${st.name} 숨김 처리됨 — 비활성 포함 체크박스로 복원 가능`,'s');
+  else showToast(`${st.name} 숨김 처리됨 — 학생 목록 맨 아래 「숨긴 학생」에서 복원할 수 있어요`,'s');
 }
 async function restoreStudent(id) {
   const st = (students[currentClass]||[]).find(s=>s.id===id);
