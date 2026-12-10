@@ -917,9 +917,11 @@ button.pl-todo{border:none;background:none;font-family:inherit;text-align:left;c
   #tab-message>.card.collapsible{grid-column:2;grid-row:2;margin-top:0!important}
   #weekly-card>.card,#notice-card>.card{margin-top:0!important}
 }
-@media(min-width:1600px){
-  .content>.tab-page{max-width:1480px;margin-left:auto;margin-right:auto}
+@media(min-width:1180px){
+  .wk-split .wk-list{max-height:calc(100vh - 430px);min-height:300px}
+  .wk-top .wk-ai{width:auto;align-self:flex-start;padding:0 32px}
 }
+
 /* ── RESIZE HANDLES ── */
 .sb-resizer{position:fixed;top:0;left:var(--sidebar-w);width:5px;height:100vh;cursor:col-resize;z-index:200;background:transparent;transition:background .2s;user-select:none}
 .sb-resizer:hover,.sb-resizer.active{background:rgba(79,156,249,.35)}
@@ -1308,6 +1310,138 @@ button.dc-todo{cursor:pointer}
 .st-acts{padding-top:10px}
 .st-del{color:var(--red)}
 @media(prefers-reduced-motion:reduce){.st-cv{transition:none}}
+/* ═══ v1.24 PC — 빈 공간 없이 (폰은 그대로) ═══ */
+.d-day:empty{display:none}
+.cv-undo{display:flex;align-items:center;gap:8px;margin-top:12px;padding:6px 6px 6px 14px;border-radius:14px;background:rgba(52,211,153,.1);color:#6ee7b7;font-size:14px;font-weight:700}
+.cv-undo span{flex:1;min-width:0;display:flex;align-items:center;gap:6px}
+.cv-undo svg{flex-shrink:0}
+.cv-undo-btn{min-height:44px;padding:0 16px;border:none;border-radius:11px;background:var(--surface2);color:var(--text);font-family:inherit;font-size:14px;font-weight:700;cursor:pointer}
+.cv-undo-btn:hover{background:var(--surface3)}
+.dc-link.cv-clr{color:#fca5a5}
+@media(min-width:1180px){
+  /* 오늘 — 달력이 화면 높이를 꽉, 오른쪽 = 확인할 것 · 그날 카드 */
+  #tab-dashboard.active{display:grid;grid-template-columns:minmax(0,1fr) 360px;grid-template-rows:auto minmax(0,1fr);gap:16px 18px;height:calc(100vh - 116px);min-height:560px}
+  #tab-dashboard>#d-plan-card{grid-column:1;grid-row:1 / span 2;margin:0;min-height:0;display:flex;flex-direction:column}
+  #tab-dashboard>#d-brief-card{grid-column:2;grid-row:1;margin:0}
+  #tab-dashboard>#d-day{grid-column:2;grid-row:2;min-height:0;overflow-y:auto;border-radius:16px}
+  #d-day .dc-panel{background:var(--surface);border-radius:16px;padding:18px 18px 10px}
+  #d-plan{flex:1;min-height:0;display:flex;flex-direction:column}
+  .pv-calbox.fill{flex:1;min-height:0;display:flex;flex-direction:column;padding:16px 18px 14px}
+  .pv-calbox.fill .pv-m{font-size:24px}
+  .pv-calbox.fill .pv-chips{padding:8px 0 12px}
+  .pv-g.fill{flex:1;min-height:0;grid-template-columns:150px repeat(7,minmax(0,1fr))}
+  .pv-g.fill .pv-gh{padding:0 0 8px}
+  .pv-g.fill .pv-wk{justify-content:flex-start;padding:10px 10px 8px 4px}
+  .pv-gc.f{position:relative;display:flex;flex-direction:column;gap:4px;min-width:0;min-height:0;overflow:hidden;padding:5px 6px 6px;border-top:1px solid var(--line);border-left:1px solid var(--line);cursor:pointer;transition:background .12s}
+  .pv-gc.f:hover{background:rgba(255,255,255,.025)}
+  .pv-gc.f.sel{background:rgba(79,156,249,.1);box-shadow:inset 0 0 0 1.5px rgba(79,156,249,.6);border-radius:10px}
+  .pv-gc.f.vac{background:repeating-linear-gradient(135deg,rgba(255,255,255,.035) 0 6px,transparent 6px 12px)}
+  .pv-gtop{display:flex;align-items:center;gap:6px;min-height:30px}
+  .pv-dn{min-width:30px;height:30px;padding:0 7px;border:none;border-radius:999px;background:transparent;color:var(--text);font-family:inherit;font-size:14.5px;font-weight:600;cursor:pointer;flex-shrink:0}
+  .pv-dn:hover{background:var(--surface2)}
+  .pv-gc.f.today .pv-dn{background:var(--accent);color:#0d0f14;font-weight:800}
+  .pv-gc.f.out .pv-dn{color:var(--text3)}
+  .pv-gc.f.red:not(.today) .pv-dn{color:var(--red)}
+  .pv-gc.f.vac .pv-dn{color:var(--text2)}
+  .pv-hl{min-width:0;font-size:11.5px;font-weight:700;color:var(--red);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .pv-due{flex-shrink:0;width:7px;height:7px;margin:0 4px 0 auto;background:var(--orange);transform:rotate(45deg)}
+  .pv-vac{padding-left:6px;font-size:12.5px;font-weight:700;color:var(--text2)}
+  .pv-ccs{display:flex;flex-direction:column;gap:4px;min-height:0}
+  .pv-cc{display:flex;align-items:center;gap:6px;width:100%;min-height:26px;padding:0 8px;border:none;border-radius:8px;background:rgba(79,156,249,.13);color:#d6e7ff;font-family:inherit;font-size:12.5px;font-weight:700;text-align:left;cursor:pointer;white-space:nowrap;overflow:hidden}
+  .pv-cc:hover{background:rgba(79,156,249,.26)}
+  .pv-cc .t{flex-shrink:0;font-family:'DM Mono',monospace;font-size:11.5px;font-weight:500;color:#8cc0ff}
+  .pv-cc .n{min-width:0;overflow:hidden;text-overflow:ellipsis}
+  .pv-cc .r{flex-shrink:0;margin-left:auto;padding:1px 6px;border-radius:999px;background:rgba(248,113,113,.2);color:#fca5a5;font-style:normal;font-size:11px}
+  .pv-cc.mn{background:rgba(251,191,36,.13);color:#fde68a}.pv-cc.mn .t{color:#fbbf24}
+  .pv-cc.mk{background:rgba(52,211,153,.13);color:#a7f3d0}.pv-cc.mk .t{color:#6ee7b7}
+  .pv-cc.off{background:transparent;color:var(--text3);text-decoration:line-through}.pv-cc.off .t{color:var(--text3)}
+  /* 수업 — 목록 칸 + 반 화면이 나머지를 모두 */
+  .cv-wide{grid-template-columns:300px minmax(0,1fr)}
+  .cv-head .cv-nextl{min-height:36px;font-size:13.5px}
+  /* 보내기 — 종류별 칸 */
+  .sd-week{max-width:none}
+  .sd-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px;margin-bottom:14px}
+  .sd-tile{display:flex;flex-direction:column;align-items:stretch;gap:10px;min-height:176px;padding:16px 18px;border:none;border-radius:16px;background:var(--surface);color:var(--text);font-family:inherit;text-align:left;cursor:pointer;transition:background .12s}
+  .sd-tile:hover{background:var(--surface2)}
+  .sd-tile:disabled{cursor:default}
+  .sd-tile.empty{cursor:default;background:rgba(255,255,255,.025)}.sd-tile.empty:hover{background:rgba(255,255,255,.025)}
+  .sd-tile.empty .sd-t{color:var(--text2)}.sd-tile.empty .sd-ic{color:var(--text3)}
+  .sd-big b.none{font-family:inherit;font-size:17px;font-weight:700;color:var(--text3)}
+  .sd-th{display:flex;align-items:center;gap:10px}
+  .sd-th .sd-t{flex:1;min-width:0}
+  .sd-th .chev{flex-shrink:0;color:var(--text3)}
+  .sd-big{display:flex;align-items:baseline;gap:6px;margin-top:auto}
+  .sd-big b{font-family:'DM Mono',monospace;font-size:36px;font-weight:500;line-height:1}
+  .sd-big b.ok{font-family:inherit;font-size:19px;font-weight:800;color:#6ee7b7}
+  .sd-big span{font-size:14px;color:var(--text2)}
+  .sd-tile .sd-bar{margin-top:0}
+  .sd-tile.done .sd-bar i{background:var(--green)}
+  .sd-card,.sd-empty{max-width:none}
+  .sd-reps h2 .sd-rc{margin-left:10px;font-size:13px;font-weight:600;color:var(--text2)}
+  .sd-reps .sd-sub{display:grid;grid-template-columns:repeat(auto-fill,minmax(440px,1fr));column-gap:24px;padding:0 10px 6px}
+  /* 학생 — 왼쪽 반별 명단(여러 단), 오른쪽 판정 · 숙제 · 상담 */
+  #student-list-view{max-width:none;display:grid;grid-template-columns:minmax(0,1fr) 440px;grid-template-rows:auto minmax(0,1fr);column-gap:18px;align-items:start}
+  #stu-view{grid-column:1;grid-row:1 / span 2;columns:330px;column-gap:14px}
+  #stu-view>*{break-inside:avoid}
+  #stu-view>section[aria-label="주의"],#stu-view>.cv-foot{column-span:all}
+  #student-list-view>.stu-more-h{grid-column:2;grid-row:1;margin-top:0}
+  #student-list-view>.stu-watch{grid-column:2;grid-row:2}
+  .stu-watch .grid-2{grid-template-columns:1fr}
+  /* 학생 카드 — 카드들을 여러 단으로 */
+  .sdx-cards{columns:460px;column-gap:18px}
+  .sdx-cards>.grid-2{display:contents}
+  .sdx-cards .card{break-inside:avoid;margin-bottom:16px}
+  /* 더보기 — 묶음을 나란히 */
+  #tab-more.active{max-width:none}
+  #more-view{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:14px;align-items:start}
+  #more-view .mo-sec{margin:0}
+  #more-view .mo-foot{grid-column:1 / -1}
+  /* 비서 조직도 — 왼쪽 목록도 화면 안에서 스크롤 */
+  .org-split>div:first-child{position:sticky;top:0;max-height:calc(100vh - 116px);overflow-y:auto;border-radius:16px}
+  .org-split .org-row{padding-top:7px;padding-bottom:7px}
+}
+@media(min-width:1180px) and (max-width:1599px){
+  .pv-cc .t{display:none}
+  .pv-g.fill{grid-template-columns:118px repeat(7,minmax(0,1fr))}
+}
+@media(min-width:1180px) and (max-width:1439px){
+  #tab-dashboard.active{grid-template-columns:minmax(0,1fr) 300px}
+  .pv-g.fill{grid-template-columns:92px repeat(7,minmax(0,1fr))}
+  .pv-g.fill .pv-wk .sh{font-size:12px}
+  .pv-gc.f{padding:4px 4px 5px}
+  .pv-cc{padding:0 5px;font-size:11.5px;min-height:24px}
+  .pv-dn{font-size:13.5px}
+}
+@media(min-width:1360px){
+  /* 수업 — 출석 · 숙제 · 점수 세 칸 */
+  .cv-wide.tri{grid-template-columns:268px minmax(0,1fr);gap:20px}
+  .cv-tri{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;align-items:start}
+  .cv-col{min-width:0}
+  .cv-ch{display:flex;align-items:baseline;gap:8px;padding:4px 8px 0}
+  .cv-ch b{font-size:16px;font-weight:800}
+  .cv-ch span{font-size:13px;font-weight:700}
+  .cv-ch .ok{color:#6ee7b7}.cv-ch .mid{color:#fcd34d}.cv-ch .none{color:var(--text3)}
+  .cv-tri .cv-sec,.cv-tri .cv-bulk,.cv-tri .cv-list,.cv-tri .cv-undo{margin-top:10px}
+  .cv-tri .cv-line{min-height:50px}
+  .cv-tri .cv-line .nm,.cv-tri .cv-rt .nm{font-size:15px}
+  .cv-tri .cv-rt{min-height:52px}
+  .cv-tri .cv-rtb{min-width:56px;padding:0 10px}
+  .cv-tri .cv-opts.n4 .cv-opt{font-size:13.5px;padding:0 2px}
+  .cv-tri .cv-bulk-btn{min-height:50px;font-size:15px}
+  .cv-tri .cv-chips{flex-wrap:wrap;overflow:visible;padding-top:10px}
+  .cv-tri .cv-chip{min-height:34px;padding:0 12px;font-size:13px}
+  .cv-si{display:flex;align-items:center;gap:8px;min-height:52px;padding:0 6px 0 10px}
+  .cv-si+.cv-si{border-top:1px solid var(--line)}
+  .cv-si .nm{flex:1;min-width:0;font-size:15px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer}
+  .cv-si .tg{display:none;flex-shrink:0;padding:3px 8px;border-radius:999px;background:rgba(248,113,113,.14);color:#fca5a5;font-size:11.5px;font-weight:700}
+  .cv-si.fail .tg{display:inline-block}
+  .cv-sin{width:78px;height:40px;flex-shrink:0;box-sizing:border-box;padding:0 10px;border:1.5px solid #2e3550;border-radius:10px;background:var(--surface2);color:var(--text);font-family:'DM Mono',monospace;font-size:18px;text-align:right;outline:none}
+  .cv-sin:focus{border-color:var(--accent);background:#1d2335;box-shadow:0 0 0 3px rgba(79,156,249,.25)}
+  .cv-sin::placeholder{color:var(--text3)}
+  .cv-si.fail .cv-sin{color:#fca5a5}
+  .cv-kbd{text-align:left;padding:0 6px}
+}
+@media(prefers-reduced-motion:reduce){.pv-gc.f,.sd-tile{transition:none}}
 </style>
 </head>
 <body>
@@ -1412,6 +1546,7 @@ button.dc-todo{cursor:pointer}
         </div>
         <!-- 🗓 2027 수업 플랜 · 달력 (v1.20 새 디자인) -->
         <div class="card" id="d-plan-card"><div id="d-plan"></div></div>
+        <div id="d-day" class="d-day" aria-label="고른 날"></div>
         <!-- v1.20: 예전 대시보드의 숫자·발송·일정 칸은 숨김 (발송 = 보내기, 일정 = 업무 현황). 계산 코드가 쓰는 자리라 남겨 둠 -->
         <div id="d-hidden" hidden>
           <div class="card" id="d-send-card"><div class="card-header"><div class="card-title">📨 이번 주 발송</div><button class="btn btn-ghost btn-sm" onclick="goTab('send')">발송 화면</button></div><div id="d-send"></div></div>
@@ -1975,7 +2110,7 @@ button.dc-todo{cursor:pointer}
 <div class="toast" id="toast"></div>
 
 <script>
-const APP_VERSION = '1.23.0';
+const APP_VERSION = '1.24.0';
 document.addEventListener('DOMContentLoaded', function() {
   const el = document.getElementById('versionBadge');
   if(el) el.textContent = 'v' + APP_VERSION;
@@ -3672,6 +3807,7 @@ function renderSend() {
   const cw = currentWeek(), w = sendWeek || cw, rows = sendSummary(w);
   const live = rows.filter(function(r){ return r.n > 0; }), empty = rows.filter(function(r){ return !r.n; });
   const left = live.filter(function(r){ return r.n > r.sent; }).length;
+  if(isWide()) { el.innerHTML = sendWideHtml(w, cw, rows); return; }
   let h = '<div class="sd-week"><span>' + escHtml(weekRangeLabel(w)) + (w === cw ? ' · 이번 주' : '') + '</span>'
     + (w !== cw ? '<button type="button" class="btn-link" onclick="sendWeek=\'\';renderSend()">이번 주로</button>' : '')
     + '<button type="button" class="pv-arrow" aria-label="지난주" onclick="sendWeek=prevWeek(\'' + w + '\');renderSend()">' + PV_SVG.l + '</button>'
@@ -3689,6 +3825,28 @@ function renderSend() {
   h += '</section>';
   if(empty.length) h += '<div class="sd-empty">보낼 것 없음 — ' + empty.map(function(r){ return escHtml(r.t.replace(/\s*\(PDF\)/, '')); }).join(', ') + '</div>';
   el.innerHTML = h;
+}
+// PC 보내기 — 보낼 것마다 칸 하나 (남은 인원 크게), 학생별 리포트는 아래 목록
+function sendWideHtml(w, cw, rows) {
+  let h = '<div class="sd-week"><span>' + escHtml(weekRangeLabel(w)) + (w === cw ? ' · 이번 주' : '') + '</span>'
+    + (w !== cw ? '<button type="button" class="btn-link" onclick="sendWeek=\'\';renderSend()">이번 주로</button>' : '')
+    + '<button type="button" class="pv-arrow" aria-label="지난주" onclick="sendWeek=prevWeek(\'' + w + '\');renderSend()">' + PV_SVG.l + '</button>'
+    + '<button type="button" class="pv-arrow" aria-label="다음 주"' + (w >= cw ? ' disabled' : '') + ' onclick="sendWeek=nextWeek(\'' + w + '\');renderSend()">' + PV_SVG.r + '</button></div>';
+  const rep = rows.filter(function(r){ return r.k === 'report' && r.n > 0; })[0];
+  h += '<div class="sd-grid">' + rows.map(function(r){
+    const t = escHtml(r.t.replace(/\s*\(PDF\)/, ''));
+    if(!r.n) return '<div class="sd-tile empty"><span class="sd-th"><span class="sd-ic">' + sendSvg(r.k) + '</span><span class="sd-t">' + t + '</span></span>'
+      + '<span class="sd-big"><b class="none">대상 없음</b></span><span class="sd-s">' + escHtml(String(r.s || '').replace(/(📢|🤖)\s*/g, '')) + '</span></div>';
+    const lf = Math.max(0, r.n - r.sent), pct = Math.round(r.sent / r.n * 100), ln = sendLine(r);
+    const go = r.k === 'report' ? "document.getElementById('sd-reps').scrollIntoView({behavior:'smooth',block:'start'})" : r.go;
+    return '<button type="button" class="sd-tile' + (lf ? '' : ' done') + '"' + (go ? ' onclick="' + go + '"' : ' disabled') + '>'
+      + '<span class="sd-th"><span class="sd-ic">' + sendSvg(r.k) + '</span><span class="sd-t">' + t + '</span>' + (go ? CV_SVG.chev : '') + '</span>'
+      + '<span class="sd-big">' + (lf ? '<b>' + lf + '</b><span>' + (r.k === 'report' ? '개 안 보냄' : '명 남음') + '</span>' : '<b class="ok">모두 보냄 ✓</b>') + '</span>'
+      + '<span class="sd-bar"><i style="width:' + pct + '%"></i></span>'
+      + '<span class="sd-s ' + ln[1] + '">' + escHtml(ln[0]) + '</span></button>';
+  }).join('') + '</div>';
+  if(rep) h += '<section class="cv-card sd-reps" id="sd-reps" aria-label="학생별 리포트"><h2>학생별 리포트<span class="sd-rc">최근 3주 ' + rep.n + '개 · 보냄 ' + rep.sent + '개</span></h2>' + sendRepHtml(rep) + '</section>';
+  return h;
 }
 function renderDashSend() {
   const el = document.getElementById('d-send'); if(!el) return;
@@ -4271,7 +4429,7 @@ function stuClassWhen(c) {
 }
 function renderStudentList() {
   document.getElementById('student-detail-view').style.display = 'none';
-  document.getElementById('student-list-view').style.display = 'block';
+  document.getElementById('student-list-view').style.display = '';
   stuTopbar('');
   const el = document.getElementById('stu-view'); if(!el) return;
   const all = getStudents(null), cw = currentWeek();
@@ -4421,6 +4579,7 @@ function openStudentDetail(sid) {
         </div>
       </div>
     </div>
+    <div class="sdx-cards">
     <div class="grid-2">
       <div class="card"><div class="card-header"><div class="card-title">최근 3주 성적 변화</div></div><div style="overflow-x:auto">${chartHtml}</div></div>
       <div class="card"><div class="card-header"><div class="card-title">이번 주 숙제 현황 (${cw})</div></div><div class="card-body">
@@ -4436,6 +4595,7 @@ function openStudentDetail(sid) {
       <select class="fi fi-sm" id="detail-date-sel" onchange="renderDetailDateScores('${sid}')" style="width:auto">${scoreDates.length?scoreDates.map(d=>`<option>${d}</option>`).join(''):`<option>날짜 없음</option>`}</select>
     </div><div id="detail-week-scores" style="overflow-x:auto"></div></div>
     <div class="card"><div class="card-header"><div class="card-title">주차별 출석 여부</div></div>${attHtml}</div>
+    </div>
     <div class="cv-foot st-acts"><button type="button" class="btn btn-ghost" onclick="hideStudent('${sid}')">숨기기 (나중에 복원)</button><button type="button" class="btn btn-ghost st-del" onclick="deleteStudent('${sid}')">삭제</button></div>`;
   renderDetailDateScores(sid);
   stuTopbar(s.name);
@@ -8065,11 +8225,8 @@ function planLine(x, tk) {
 function planTitle(x, tk) { if(!x) return ''; if(x.vac) return '휴가'; return tk === 'K' ? x.t + ' · ' + x.s : x.t; }
 
 /* ── 카드 ── */
-function planWide() {
-  const card = document.getElementById('d-plan-card');
-  const w = card ? card.clientWidth : 0;
-  return w ? w >= 860 : window.innerWidth >= 1180;
-}
+// PC(1180px 이상) = 달력이 화면을 꽉 채우고 오른쪽에 확인할 것 · 그날 카드
+function planWide() { return window.innerWidth >= 1180; }
 function planDefaultYm() {
   const ms = planMonths(), w = planWeekOf(todayYmd()), ws = planWeeks();
   if(w) return w.ym;
@@ -8125,10 +8282,10 @@ function renderPlanCard() {
   const head = '<div class="pv-mhead"><h2 class="pv-m" aria-live="polite">' + mo + '월</h2><span class="pv-y">' + planYm.slice(0, 4) + '</span><span class="sp"></span>'
     + '<button type="button" class="pv-arrow" aria-label="이전 달"' + (mi > 0 ? '' : ' disabled') + ' onclick="planMonth(-1)">' + PV_SVG.l + '</button>'
     + '<button type="button" class="pv-arrow" aria-label="다음 달"' + (mi < ms.length - 1 ? '' : ' disabled') + ' onclick="planMonth(1)">' + PV_SVG.r + '</button></div>';
-  const cal = '<section class="pv-calbox" aria-label="수업 달력">' + head + planChipsHtml(planYm) + (wide ? planGridHtml() : planCalHtml()) + '</section>';
-  el.innerHTML = wide
-    ? '<div class="pv-wide">' + cal + '<div class="pv-panel">' + planDayCard(planSel, 'panel') + '</div></div>'
-    : '<div class="pv-today">' + planDayCard(planTodayDs(), 'card') + '</div>' + cal;
+  const cal = '<section class="pv-calbox' + (wide ? ' fill' : '') + '" aria-label="수업 달력">' + head + planChipsHtml(planYm) + (wide ? planGridHtml() : planCalHtml()) + '</section>';
+  const side = document.getElementById('d-day');
+  if(wide) { el.innerHTML = cal; if(side) side.innerHTML = planDayCard(planSel, 'panel'); }
+  else { el.innerHTML = '<div class="pv-today">' + planDayCard(planTodayDs(), 'card') + '</div>' + cal; if(side) side.innerHTML = ''; }
 }
 function planRefresh() {
   renderPlanCard();
@@ -8174,16 +8331,30 @@ function planWeekSum(x, tk) {
   return {wk: (x.pre ? x.pre + ' · ' : '') + (x.kind === 'SPK' ? 'SPK' : x.kind === 'TB' ? '티치백' : '새 학년'), c: x.kind === 'SPK' ? 'b' : x.kind === 'TB' ? 'p' : '', sh: x.t.split(' · ')[1] || x.t};
 }
 function planGridHtml() {
-  const tk = planTk(), due = planDueSet(), now = planMonOf(todayYmd());
-  let h = '<div class="pv-g"><div class="pv-gh l">주</div>' + PLAN_HEAD.map(function(t, i){ return '<div class="pv-gh' + (i === 6 ? ' sun' : '') + '">' + t + '</div>'; }).join('');
-  planMonthWeeks(planYm).forEach(function(w){
+  const tk = planTk(), due = planDueSet(), now = planMonOf(todayYmd()), ws = planMonthWeeks(planYm);
+  let h = '<div class="pv-g fill" style="grid-template-rows:auto repeat(' + ws.length + ',minmax(0,1fr))"><div class="pv-gh l">주</div>'
+    + PLAN_HEAD.map(function(t, i){ return '<div class="pv-gh' + (i === 6 ? ' sun' : '') + '">' + t + '</div>'; }).join('');
+  ws.forEach(function(w){
     const s = planWeekSum(w[tk], tk);
     h += '<div class="pv-wk' + (w.mon === now ? ' now' : '') + '"><span class="wk ' + s.c + '">' + escHtml(s.wk) + '</span><span class="sh">' + escHtml(s.sh) + '</span><span class="dt">' + escHtml(w.label) + '</span></div>';
-    for(let k = 0; k < 7; k++) {
-      const c = planCell(addDays(w.mon, k), due);
-      h += '<div class="pv-gc">' + planCellBtn(c, k, c.ds === planSel, true) + '</div>';
-    }
+    for(let k = 0; k < 7; k++) h += planFillCell(planCell(addDays(w.mon, k), due), k);
   });
+  return h + '</div>';
+}
+// PC 달력 한 칸: 날짜(누르면 오른쪽에 그날 카드) + 그날 반 (누르면 그 반 수업 화면)
+function planFillCell(c, k) {
+  const lbl = planCellLabel(c, k), sel = c.ds === planSel;
+  let h = '<div class="pv-gc f' + (c.today ? ' today' : '') + (sel ? ' sel' : '') + (c.vac ? ' vac' : '') + ((c.dow === 0 || c.hol) ? ' red' : '') + (c.ds.slice(0, 7) !== planYm ? ' out' : '') + '" onclick="planPick(\'' + c.ds + '\')">'
+    + '<div class="pv-gtop"><button type="button" class="pv-dn" onclick="event.stopPropagation();planPick(\'' + c.ds + '\')" aria-label="' + escHtml(planCellAria(c)) + '"' + (sel ? ' aria-pressed="true"' : '') + '>' + lbl + '</button>'
+    + (c.hol ? '<span class="pv-hl">' + escHtml(c.hol.n) + '</span>' : '') + (c.due ? '<i class="pv-due" title="마감" aria-hidden="true"></i>' : '') + '</div>';
+  if(c.vac) h += '<div class="pv-vac">휴가</div>';
+  else if(c.cl.length) h += '<div class="pv-ccs">' + c.cl.map(function(x){
+    const rt = x.off ? null : planRtInfo(x, c.ds), t = x.makeup ? '보강' : (x.time || '');
+    const label = x.cls + (t ? ' ' + t : '') + (x.off ? ' 휴원' : '') + (rt && rt.left ? ' · 재시험 ' + rt.left + '명' : '') + ' — 출석·숙제·점수 열기';
+    return '<button type="button" class="pv-cc' + (x.off ? ' off' : x.makeup ? ' mk' : c.mn ? ' mn' : '') + '" onclick="event.stopPropagation();planGo(\'' + escHtml(x.cls) + '\',\'' + c.ds + '\')" title="' + escHtml(label) + '" aria-label="' + escHtml(label) + '">'
+      + (t ? '<span class="t">' + escHtml(t) + '</span>' : '') + '<span class="n">' + escHtml(x.cls) + '</span>'
+      + (rt && rt.left ? '<i class="r">재 ' + rt.left + '</i>' : '') + '</button>';
+  }).join('') + '</div>';
   return h + '</div>';
 }
 function planPick(ds) {
@@ -9868,12 +10039,14 @@ function initCardResize() {
 ═══════════════════════════════════════════════════════ */
 let cvSel = null, cvStep = {}, cvOpen = '', cvSubj = '', cvKp = '', cvKpFresh = false, cvSaved = '', cvPickOn = false;
 const cvHwTimers = {};
-let cvScoreJob = null, cvDashTimer = null;
+let cvScoreJob = null, cvDashTimer = null, cvHwUndo = null, cvAttUndo = null;
 const CV_SVG = {
   chev: '<svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>',
   ok: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>'
 };
 function cvWide() { return window.innerWidth >= 1180; }
+// PC가 넉넉하면(1360px 이상) 출석 · 숙제 · 점수를 세 칸으로 한 번에
+function cvTri() { return window.innerWidth >= 1360; }
 function cvKeyOf(cls, date) { return cls + '|' + date; }
 function cvWeek() { return cvSel ? scoreWeekFor(cvSel.cls, cvSel.date).week : ''; }
 function cvRoster(cls, date) { return getStudents(cls).concat(getBogangStudentsForClass(cls, date)); }
@@ -9912,6 +10085,7 @@ function cvPart(label, k, n) { return n && k >= n ? [label + ' ✓', 'ok'] : k >
 function openClassDay(cls, date) {
   closeModal('modal-plan-day'); closeModal('modal-session');
   cvFlush();
+  if(!cvSel || cvSel.cls !== cls || cvSel.date !== date) { cvHwUndo = null; cvAttUndo = null; }
   cvSel = {cls: cls, date: date}; cvOpen = ''; cvKp = ''; cvKpFresh = false; cvSaved = ''; cvPickOn = false;
   const k = cvKeyOf(cls, date);
   if(!cvStep[k]) cvStep[k] = cvFirstStep(cls, date);
@@ -9962,8 +10136,11 @@ function cvRender() {
   if(cvSel && getAllClasses().indexOf(cvSel.cls) < 0) cvSel = null;
   if(wide && !cvSel) { const d = cvDefaultSel(); if(d) { cvSel = d; const k = cvKeyOf(d.cls, d.date); if(!cvStep[k]) cvStep[k] = cvFirstStep(d.cls, d.date); } }
   cvSyncLegacy();
-  if(wide) el.innerHTML = '<div class="cv-wide"><div class="cv-listpane">' + cvListHtml() + '</div><div class="cv-detail">' + (cvSel ? cvClassHtml() : '<div class="cv-none">왼쪽에서 반을 골라 주세요</div>') + '</div></div>';
+  // 점수 칸에 치던 중이면 다시 그린 뒤에도 그 칸 그대로
+  const ae = document.activeElement, keep = ae && ae.classList && ae.classList.contains('cv-sin') && el.contains(ae) ? {sid: ae.dataset.sid, a: ae.selectionStart, b: ae.selectionEnd} : null;
+  if(wide) el.innerHTML = '<div class="cv-wide' + (cvTri() ? ' tri' : '') + '"><div class="cv-listpane">' + cvListHtml() + '</div><div class="cv-detail">' + (cvSel ? cvClassHtml() : '<div class="cv-none">왼쪽에서 반을 골라 주세요</div>') + '</div></div>';
   else el.innerHTML = cvSel ? cvClassHtml() : cvListHtml();
+  if(keep) { const n = document.getElementById('cvs-' + keep.sid); if(n) { n.focus({preventScroll: true}); try { n.setSelectionRange(keep.a, keep.b); } catch(x) {} } }
   cvTopbar();
 }
 
@@ -10018,15 +10195,26 @@ function cvDashLater() { clearTimeout(cvDashTimer); cvDashTimer = setTimeout(fun
 function cvSetStep(st) { if(!cvSel) return; cvStep[cvKeyOf(cvSel.cls, cvSel.date)] = st; cvOpen = ''; cvRender(); }
 function cvToggle(key) { cvOpen = cvOpen === key ? '' : key; cvRender(); }
 function cvClassHtml() {
-  const cls = cvSel.cls, date = cvSel.date, sw = scoreWeekFor(cls, date), week = sw.week, wide = cvWide();
+  const cls = cvSel.cls, date = cvSel.date, sw = scoreWeekFor(cls, date), week = sw.week, wide = cvWide(), tri = wide && cvTri();
   const c = planClassesOn(date).filter(function(x){ return x.cls === cls; })[0] || {cls: cls, time: '', start: '', place: '304호실'};
   const ss = cvRoster(cls, date), p = cvProgress(cls, date);
   const k = cvKeyOf(cls, date), step = cvStep[k] || (cvStep[k] = cvFirstStep(cls, date));
+  const day = planClassesOn(date).filter(function(x){ return !x.off && !x.makeup; }), di = day.map(function(x){ return x.cls; }).indexOf(cls), nx = di >= 0 ? day[di + 1] : null;
   let h = '<div class="cv-head">' + (wide ? '<div class="cv-title">' + escHtml(cls) + '</div>' : '')
     + '<div class="cv-when">' + escHtml(planDayLong(date) + (c.time ? ' · ' + c.time : '') + (sw.makeup ? ' · 보강' : '')) + '</div>'
+    + (tri && nx ? '<button type="button" class="btn-link cv-nextl" onclick="openClassDay(\'' + escHtml(nx.cls) + '\',\'' + date + '\')">다음 수업 · ' + escHtml(nx.cls + (nx.time ? ' ' + nx.time : '')) + ' ›</button>' : '')
     + '<span class="cv-saved" id="cv-saved" role="status">' + cvSavedHtml() + '</span></div>';
   if(sw.block) return h + '<div class="dc-flag hol">' + escHtml(sw.block) + '</div>';
   if(!ss.length) return h + '<div class="cv-none">이 반에 학생이 없어요</div>';
+  if(tri) {
+    const sp = cvScoreProg(week, ss);
+    const col = function(key, t, a, n, body, pid){
+      return '<section class="cv-col" aria-label="' + t + '"><div class="cv-ch"><b>' + t + '</b><span' + (pid ? ' id="' + pid + '"' : '') + ' class="' + (n && a >= n ? 'ok' : a ? 'mid' : 'none') + '">' + (n ? (a >= n ? '✓ ' : '') + a + '/' + n : '') + '</span></div>' + body + '</section>';
+    };
+    return h + '<div class="cv-tri">' + col('att', '출석', p.a, p.n, cvRetestHtml(c, date, week, ss) + cvAttHtml(date, week, ss))
+      + col('hw', '숙제', p.h, p.hn, cvHwHtml(cls, date, week, ss))
+      + col('score', '점수', sp.a, sp.n, cvScoreHtml(date, week, ss, true), 'cv-sc-prog') + '</div>';
+  }
   h += '<div class="cv-steps" role="tablist" aria-label="수업 단계">' + [['att', '출석', p.a, p.n], ['hw', '숙제', p.h, p.hn], ['score', '점수', p.s, p.hn]].map(function(x){
     const on = step === x[0];
     return '<button type="button" role="tab" aria-selected="' + on + '" class="cv-step' + (on ? ' on' : '') + '" onclick="cvSetStep(\'' + x[0] + '\')"><span>' + x[1] + '</span>'
@@ -10035,7 +10223,6 @@ function cvClassHtml() {
   if(step === 'att') h += cvRetestHtml(c, date, week, ss) + cvAttHtml(date, week, ss);
   else if(step === 'hw') h += cvHwHtml(cls, date, week, ss);
   else h += cvScoreHtml(date, week, ss);
-  const day = planClassesOn(date).filter(function(x){ return !x.off && !x.makeup; }), i = day.map(function(x){ return x.cls; }).indexOf(cls), nx = i >= 0 ? day[i + 1] : null;
   if(nx) h += '<button type="button" class="cv-next" onclick="openClassDay(\'' + escHtml(nx.cls) + '\',\'' + date + '\')"><span>다음 수업 · ' + escHtml(nx.cls + (nx.time ? ' ' + nx.time : '')) + '</span>' + CV_SVG.chev + '</button>';
   return h;
 }
@@ -10075,6 +10262,8 @@ function cvAttHtml(date, week, ss) {
   let h = '';
   if(ss.every(function(s){ return !getAttStatus(s.id, date); }))
     h += '<div class="cv-bulk"><button type="button" class="cv-bulk-btn" onclick="cvBulkAtt()">' + CV_SVG.ok + '모두 출석</button><div class="cv-hint">다른 학생만 눌러서 바꾸면 돼요</div></div>';
+  else if(cvAttUndo && cvAttUndo.k === cvKeyOf(cvSel.cls, date))
+    h += '<div class="cv-undo" role="status"><span>' + CV_SVG.ok + cvAttUndo.ids.length + '명 출석으로 넣었어요</span><button type="button" class="cv-undo-btn" onclick="cvAttUndoBulk()">되돌리기</button></div>';
   const own = getAllClasses().filter(function(x){ return x !== cvSel.cls; });
   h += '<section class="cv-list" aria-label="출석">' + ss.map(function(s){
     const st = getAttStatus(s.id, date), bg = getAttBogangInfo(s.id, date), key = 'att|' + s.id, open = cvOpen === key;
@@ -10099,6 +10288,19 @@ function cvAttHtml(date, week, ss) {
   h += '<div class="cv-foot"><button type="button" class="dc-link" onclick="obsWholeClass()">반 전체 관찰 태그</button></div>';
   return h;
 }
+// 「모두 출석」 되돌리기 — 그때 넣은 학생만 빈칸으로
+function cvAttUndoBulk() {
+  const u = cvAttUndo; if(!u || !cvSel || u.k !== cvKeyOf(cvSel.cls, cvSel.date)) return;
+  cvAttUndo = null;
+  const date = cvSel.date;
+  u.ids.forEach(function(sid){
+    const s = cvFind(sid); if(!s || getAttStatus(sid, date) !== 'present') return;
+    attendance[sid][date] = '';
+    cvPost({action: 'saveAtt', name: s.name, cls: s.cls, date: date, status: ''});
+  });
+  cvOpen = ''; cvRender(); cvDashLater();
+  showToast('「모두 출석」을 되돌렸어요', 's');
+}
 function cvAttVal(v) { return typeof v === 'object' && v ? JSON.stringify(v) : (v || ''); }
 function cvSetAtt(sid, status) {
   if(!cvSel) return;
@@ -10117,6 +10319,7 @@ function cvBulkAtt() {
   if(!cvSel) return;
   const date = cvSel.date, list = cvRoster(cvSel.cls, date).filter(function(s){ return !getAttStatus(s.id, date); });
   list.forEach(function(s){ if(!attendance[s.id]) attendance[s.id] = {}; attendance[s.id][date] = 'present'; });
+  cvAttUndo = {k: cvKeyOf(cvSel.cls, date), ids: list.map(function(s){ return s.id; })};
   cvOpen = ''; cvRender();
   list.forEach(function(s){ cvPost({action: 'saveAtt', name: s.name, cls: s.cls, date: date, status: 'present'}); });
   showToast(list.length + '명 출석으로 넣었어요', 's');
@@ -10140,8 +10343,11 @@ function cvHwHtml(cls, date, week, ss) {
   const isK = currentClass === 'KG6';
   const here = ss.filter(function(s){ return cvHere(s, date); }), away = ss.filter(function(s){ return !cvHere(s, date); });
   let h = '';
-  if(here.length && here.every(function(s){ return !cvHwState(s, week).has; }))
+  const undo = cvHwUndo && cvHwUndo.k === cvKeyOf(cls, date) && cvHwUndo.week === week, anyRec = here.some(function(s){ return cvHwState(s, week).has; });
+  if(here.length && !anyRec)
     h += '<div class="cv-bulk"><button type="button" class="cv-bulk-btn" onclick="cvBulkHw()">' + CV_SVG.ok + '모두 다 해 옴</button><div class="cv-hint">안 해 온 학생만 눌러서 항목을 빼면 돼요</div></div>';
+  else if(undo)
+    h += '<div class="cv-undo" role="status"><span>' + CV_SVG.ok + cvHwUndo.n + '명 다 함으로 넣었어요</span><button type="button" class="cv-undo-btn" onclick="cvHwUndoBulk()">되돌리기</button></div>';
   h += '<section class="cv-list" aria-label="숙제">' + here.map(function(s){
     const st = cvHwState(s, week), key = 'hw|' + s.id, open = cvOpen === key;
     let pill;
@@ -10164,13 +10370,15 @@ function cvHwHtml(cls, date, week, ss) {
         const k = 'opt_' + it.key, on = !!(d[k] || {}).done;
         return '<button type="button" class="cv-chk' + (on ? ' on' : '') + '" aria-pressed="' + on + '" onclick="cvHwItem(\'' + s.id + '\',\'' + k + '\')"><span class="bx">✓</span><span class="tx">' + escHtml(it.label) + '</span><span class="pt">+200</span></button>';
       }).join('');
-      r += '</div><div class="cv-sub"><button type="button" class="dc-link" onclick="cvHwAll(\'' + s.id + '\',true)">모두 체크</button><button type="button" class="dc-link" onclick="cvHwAll(\'' + s.id + '\',false)">모두 지우기</button>'
+      r += '</div><div class="cv-sub"><button type="button" class="dc-link" onclick="cvHwAll(\'' + s.id + '\',true)">모두 체크</button><button type="button" class="dc-link" onclick="cvHwAll(\'' + s.id + '\',false)">모두 빼기</button>'
+        + (st.has ? '<button type="button" class="dc-link cv-clr" onclick="cvHwClear(\'' + s.id + '\')">기록 취소</button>' : '')
         + '<button type="button" class="dc-link" onclick="openHwModal(\'' + s.id + '\',\'' + week + '\',\'' + date + '\')">Market Day 직접 입력 ›</button></div>';
     }
     return r + '</div>';
   }).join('') + '</section>';
   if(away.length) h += '<div class="cv-away">' + away.map(function(s){ return escHtml(s.name); }).join(', ') + ' — 결석·보강이라 숙제에서 빠져요</div>';
-  h += '<div class="cv-foot"><button type="button" class="dc-link" onclick="openGradeNew({cls:\'' + escHtml(cls) + '\',date:\'' + date + '\'})">숙제 채점 (AI) ›</button><button type="button" class="dc-link" onclick="openHwFeedback(\'' + week + '\')">숙제 피드백 보내기 ›</button></div>';
+  h += '<div class="cv-foot"><button type="button" class="dc-link" onclick="openGradeNew({cls:\'' + escHtml(cls) + '\',date:\'' + date + '\'})">숙제 채점 (AI) ›</button><button type="button" class="dc-link" onclick="openHwFeedback(\'' + week + '\')">숙제 피드백 보내기 ›</button>'
+    + (anyRec && !undo ? '<button type="button" class="dc-link cv-clr" onclick="cvHwClearAll()">숙제 기록 모두 지우기</button>' : '') + '</div>';
   return h;
 }
 function cvHwEnsure(s, week) {
@@ -10217,10 +10425,43 @@ function cvBulkHw() {
   if(!cvSel) return;
   const date = cvSel.date, week = cvWeek();
   const list = cvRoster(cvSel.cls, date).filter(function(s){ return cvHere(s, date) && !cvHwState(s, week).has; });
+  const prev = {};
+  list.forEach(function(s){ const d0 = (homework[s.id] || {})[week]; prev[s.id] = d0 ? JSON.stringify(d0) : ''; });
   list.forEach(function(s){ const d = cvHwEnsure(s, week); cvHwKeys(s).forEach(function(k){ cvHwSet(s, d, k, true); }); });
+  cvHwUndo = {k: cvKeyOf(cvSel.cls, date), week: week, prev: prev, n: list.length};
   cvOpen = ''; cvRender();
   list.forEach(function(s){ cvHwSave(s, week, true); });
   showToast(list.length + '명 숙제 다 함으로 넣었어요', 's');
+}
+// 「모두 다 해 옴」 되돌리기 — 누르기 전 그대로 (기록이 없던 학생은 다시 빈칸)
+function cvHwUndoBulk() {
+  const u = cvHwUndo; if(!u || !cvSel || u.k !== cvKeyOf(cvSel.cls, cvSel.date)) return;
+  cvHwUndo = null;
+  Object.keys(u.prev).forEach(function(sid){
+    const s = cvFind(sid); if(!s) return;
+    if(!homework[sid]) homework[sid] = {};
+    homework[sid][u.week] = u.prev[sid] ? JSON.parse(u.prev[sid]) : {};
+    cvHwSave(s, u.week, true);
+  });
+  cvOpen = ''; cvRender();
+  showToast('「모두 다 해 옴」을 되돌렸어요', 's');
+}
+// 학생 한 명 숙제 기록 취소 → 빈칸(—)
+function cvHwClear(sid) {
+  const s = cvFind(sid), week = cvWeek(); if(!s) return;
+  if(!homework[sid]) homework[sid] = {};
+  homework[sid][week] = {};
+  cvOpen = ''; cvRender(); cvHwSave(s, week, true);
+  showToast(s.name + ' 숙제 기록을 지웠어요', 's');
+}
+function cvHwClearAll() {
+  if(!cvSel) return;
+  const week = cvWeek(), list = cvRoster(cvSel.cls, cvSel.date).filter(function(s){ return cvHere(s, cvSel.date) && cvHwState(s, week).has; });
+  if(!list.length) return;
+  if(!confirm(list.length + '명의 이번 숙제 기록을 모두 지울까요? (빈칸으로 돌아가요)')) return;
+  list.forEach(function(s){ homework[s.id][week] = {}; cvHwSave(s, week, true); });
+  cvHwUndo = null; cvOpen = ''; cvRender();
+  showToast(list.length + '명 숙제 기록을 지웠어요', 's');
 }
 // 점수 — 과목 칩 + 숫자판 (누르면 그 학생, 「다음」 = 다음 학생)
 function cvSubjNow() { const subs = getSubjects(); return subs.indexOf(cvSubj) >= 0 ? cvSubj : (cfg().retestSubject || subs[0]); }
@@ -10232,13 +10473,27 @@ function cvKpSid() {
   const m = list.filter(function(s){ return cvScoreVal(s.id, week, subj) === ''; })[0];
   return m ? m.id : '';
 }
-function cvScoreHtml(date, week, ss) {
+function cvScoreProg(week, ss) {
+  const subj = cvSubjNow(), list = (ss || []).filter(function(s){ return cvHere(s, cvSel.date); });
+  return {a: list.filter(function(s){ return cvScoreVal(s.id, week, subj) !== ''; }).length, n: list.length};
+}
+function cvScoreHtml(date, week, ss, inp) {
   const subj = cvSubjNow(), isRt = subj === cfg().retestSubject, mdp = subj === 'MarketDay Points';
-  const list = ss.filter(function(s){ return cvHere(s, date); }), away = ss.filter(function(s){ return !cvHere(s, date); }), sel = cvKpSid();
+  const list = ss.filter(function(s){ return cvHere(s, date); }), away = ss.filter(function(s){ return !cvHere(s, date); }), sel = inp ? '' : cvKpSid();
   let h = '<div class="cv-chips" role="group" aria-label="과목">' + getSubjects().map(function(t){
     return '<button type="button" class="cv-chip' + (t === subj ? ' on' : '') + '" aria-pressed="' + (t === subj) + '" onclick="cvSetSubj(\'' + escHtml(t) + '\')">' + escHtml(subjShort(t)) + '</button>';
   }).join('') + '</div>';
   if(isRt && list.length) h += '<div class="cv-cut">' + escHtml(subjShort(subj)) + ' · ' + getRetestCutoff(list[0].cls, list[0].id) + '점부터 통과 — 아래는 재시험으로 표시돼요</div>';
+  if(inp) {
+    h += '<section class="cv-list cv-sinl" aria-label="' + escHtml(subj) + ' 점수">' + list.map(function(s){
+      const v = cvScoreVal(s.id, week, subj), fail = isRt && v !== '' && +v < getRetestCutoff(s.cls, s.id);
+      return '<div class="cv-si' + (fail ? ' fail' : '') + '"><label class="nm" for="cvs-' + s.id + '">' + escHtml(s.name) + '</label><span class="tg">재시험</span>'
+        + '<input id="cvs-' + s.id + '" class="cv-sin" type="text" inputmode="numeric" autocomplete="off" spellcheck="false" maxlength="' + (mdp ? 5 : 3) + '" data-sid="' + s.id + '" value="' + escHtml(v) + '" placeholder="—" aria-label="' + escHtml(s.name + ' ' + subjShort(subj)) + ' 점수" oninput="cvSinInput(this)" onkeydown="cvSinKey(event,this)" onmousedown="cvSinDown(event,this)" onfocus="this.select()"></div>';
+    }).join('') + '</section>';
+    h += '<div class="cv-hint cv-kbd">숫자를 치고 Enter → 다음 학생 · ↑↓로 이동' + (mdp ? ' · Market Day는 100보다 클 수 있어요' : '') + '</div>';
+    if(away.length) h += '<div class="cv-away">' + away.map(function(s){ return escHtml(s.name); }).join(', ') + ' — 결석·보강이라 점수에서 빠져요</div>';
+    return h + '<div class="cv-foot"><button type="button" class="dc-link" onclick="goTab(\'scores\')">성적 표 보기 ›</button></div>';
+  }
   h += '<section class="cv-list" aria-label="' + escHtml(subj) + ' 점수">' + list.map(function(s){
     const v = cvScoreVal(s.id, week, subj), on = s.id === sel, fail = isRt && v !== '' && +v < getRetestCutoff(s.cls, s.id);
     return '<button type="button" class="cv-sc' + (on ? ' on' : '') + '" aria-pressed="' + on + '" onclick="cvKpPick(\'' + s.id + '\')"><span class="nm">' + escHtml(s.name) + '</span>'
@@ -10255,17 +10510,50 @@ function cvScoreHtml(date, week, ss) {
   h += '<div class="cv-foot"><button type="button" class="dc-link" onclick="goTab(\'scores\')">성적 표 보기 ›</button></div>';
   return h;
 }
-function cvSetSubj(t) { cvFlush(); cvSubj = t; cvKp = ''; cvKpFresh = false; cvRender(); }
+function cvSetSubj(t) {
+  cvFlush(); cvSubj = t; cvKp = ''; cvKpFresh = false; cvRender();
+  if(cvWide() && cvTri()) { const f = [].slice.call(document.querySelectorAll('#cls-view .cv-sin')).filter(function(x){ return !x.value; })[0]; if(f) f.focus(); }
+}
 function cvKpPick(sid) { cvKp = sid; cvKpFresh = true; cvRender(); }
-function cvSetScore(sid, v) {
+function cvSetScore(sid, v, quiet) {
   const s = cvFind(sid), week = cvWeek(), subj = cvSubjNow(); if(!s) return;
   if(!scores[sid]) scores[sid] = [];
   const i = scores[sid].findIndex(function(x){ return x.week === week && x.type === subj; });
   if(v === '') { if(i >= 0) scores[sid].splice(i, 1); }
   else if(i >= 0) { scores[sid][i].score = +v; scores[sid][i].date = cvSel.date; scores[sid][i].cls = s.cls; }
   else scores[sid].push({week: week, type: subj, score: +v, date: cvSel.date, cls: s.cls, memo: ''});
-  cvRender();
+  if(!quiet) cvRender();
   if(v !== '') cvScoreSave();
+}
+// PC 점수 칸 — 숫자만, 100까지 (Market Day는 5자리까지)
+function cvSinInput(el) {
+  const sid = el.dataset.sid, mdp = cvSubjNow() === 'MarketDay Points';
+  let v = String(el.value || '').replace(/\D/g, '').slice(0, mdp ? 5 : 3);
+  if(!mdp && v !== '' && +v > 100) v = v.slice(0, -1);
+  if(v.length > 1) v = String(+v);
+  if(el.value !== v) el.value = v;
+  cvSetScore(sid, v, true);
+  cvSinMark(el);
+}
+function cvSinMark(el) {
+  const s = cvFind(el.dataset.sid), subj = cvSubjNow(), v = el.value, row = el.closest('.cv-si');
+  if(row && s) row.classList.toggle('fail', subj === cfg().retestSubject && v !== '' && +v < getRetestCutoff(s.cls, s.id));
+  const pr = document.getElementById('cv-sc-prog');
+  if(pr && cvSel) { const p = cvScoreProg(cvWeek(), cvRoster(cvSel.cls, cvSel.date)); pr.textContent = p.n ? (p.a >= p.n ? '✓ ' : '') + p.a + '/' + p.n : ''; pr.className = p.n && p.a >= p.n ? 'ok' : p.a ? 'mid' : 'none'; }
+}
+// 처음 누를 때는 칸 전체 선택 (바로 새 점수로 덮어쓰기)
+function cvSinDown(e, el) { if(document.activeElement !== el) { e.preventDefault(); el.focus(); } }
+function cvSinKey(e, el) {
+  if(e.isComposing || e.keyCode === 229) return;
+  const k = e.key;
+  if(k === 'Enter' || k === 'ArrowDown' || (k === 'Tab' && !e.shiftKey)) { e.preventDefault(); cvSinMove(el, 1); }
+  else if(k === 'ArrowUp' || (k === 'Tab' && e.shiftKey)) { e.preventDefault(); cvSinMove(el, -1); }
+  else if(k === 'Escape') { e.preventDefault(); el.blur(); }
+}
+function cvSinMove(el, d) {
+  const all = [].slice.call(document.querySelectorAll('#cls-view .cv-sin')), n = all[all.indexOf(el) + d];
+  if(n) { n.focus(); return; }
+  if(d > 0) { el.blur(); cvFlush(); showToast('점수를 모두 넣었어요', 's'); }
 }
 function cvScoreSave() {
   if(cvScoreJob) clearTimeout(cvScoreJob.t);
@@ -10295,6 +10583,11 @@ function cvKpDel() {
   if(cvKpFresh) { cvKpFresh = false; cvSetScore(sid, ''); return; }
   cvSetScore(sid, cur.slice(0, -1));
 }
+function cvKpPrev() {
+  const list = cvScoreList(); if(!list.length) return;
+  const i = list.map(function(s){ return s.id; }).indexOf(cvKpSid()), p = i > 0 ? list[i - 1] : i < 0 ? list[list.length - 1] : null;
+  if(p) { cvKp = p.id; cvKpFresh = true; cvRender(); }
+}
 function cvKpNext() {
   const sid = cvKpSid(); if(!sid) return;
   const list = cvScoreList(), i = list.map(function(s){ return s.id; }).indexOf(sid), week = cvWeek(), subj = cvSubjNow();
@@ -10304,10 +10597,23 @@ function cvKpNext() {
   cvKp = nx.id; cvKpFresh = true; cvRender();
 }
 document.addEventListener('visibilitychange', function(){ if(document.visibilityState === 'hidden') cvFlush(); });
+// 숫자판 화면(폰·좁은 PC)에서도 키보드 숫자 · Backspace · Enter(다음) · ↑(앞 학생)
+document.addEventListener('keydown', function(e){
+  if(curTab !== 'attendance' || !cvSel || (cvWide() && cvTri())) return;
+  if((cvStep[cvKeyOf(cvSel.cls, cvSel.date)] || '') !== 'score') return;
+  if(e.ctrlKey || e.metaKey || e.altKey || e.isComposing) return;
+  const t = e.target; if(t && (/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName) || t.isContentEditable)) return;
+  if(document.querySelector('.modal-overlay.open')) return;
+  const k = e.key;
+  if(/^[0-9]$/.test(k)) { e.preventDefault(); cvKpIn(k); }
+  else if(k === 'Backspace' || k === 'Delete') { e.preventDefault(); cvKpDel(); }
+  else if(k === 'Enter' || k === 'ArrowDown' || k === 'Tab') { e.preventDefault(); cvKpNext(); }
+  else if(k === 'ArrowUp') { e.preventDefault(); cvKpPrev(); }
+});
 window.addEventListener('pagehide', cvFlush);
 (function(){
   let t = null, last = null;
-  window.addEventListener('resize', function(){ clearTimeout(t); t = setTimeout(function(){ const w = cvWide(); if(w !== last) { last = w; if(curTab === 'attendance') cvRender(); } }, 150); });
+  window.addEventListener('resize', function(){ clearTimeout(t); t = setTimeout(function(){ const w = cvWide() + '|' + cvTri(); if(w !== last) { last = w; if(curTab === 'attendance') cvRender(); } }, 150); });
 })();
 
 function addCardResizeHandles() {
