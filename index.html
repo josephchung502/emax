@@ -1232,6 +1232,61 @@ button.dc-todo{cursor:pointer}
 .cv-next span{flex:1}
 .cv-next .chev{color:var(--text2)}
 @media(max-width:640px){.cv-opts.n4 .cv-opt{font-size:14px;padding:0 4px}}
+
+/* ═══ v1.22 보내기 · 주별 피드백 ═══ */
+.sd-week{display:flex;align-items:center;gap:4px;max-width:680px;padding:0 2px 10px 6px}
+.sd-week>span{flex:1;font-size:13.5px;color:var(--text2)}
+.sd-card{max-width:680px}
+.sd-row{display:flex;align-items:center;gap:12px;width:100%;min-height:76px;padding:10px;border:none;border-radius:12px;background:transparent;color:var(--text);font-family:inherit;text-align:left;cursor:pointer}
+.sd-row:hover{background:var(--surface2)}
+.sd-row:disabled{cursor:default}
+.sd-ic{width:40px;height:40px;flex-shrink:0;display:flex;align-items:center;justify-content:center;border-radius:12px;background:var(--surface2);color:#8cc0ff}
+.sd-m{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}
+.sd-t{font-size:16px;font-weight:700}
+.sd-s{font-size:13px;font-weight:600;line-height:1.45;color:var(--text2)}
+.sd-s.red{color:#fca5a5}.sd-s.ok{color:#6ee7b7}
+.sd-bar{display:block;height:4px;margin-top:2px;border-radius:2px;background:#262c42;overflow:hidden}
+.sd-bar i{display:block;height:100%;border-radius:2px;background:var(--green)}
+.sd-row .chev{flex-shrink:0;color:var(--text3)}
+.sd-sub{padding:0 10px 8px 62px}
+.sd-rep{display:flex;align-items:center;gap:6px;min-height:50px;border-top:1px solid var(--line)}
+.sd-rep .sd-rt{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13.5px;color:#c3cad6}
+.sd-rep b{color:var(--text)}
+.sd-empty{max-width:680px;padding:2px 10px 0;font-size:13px;line-height:1.5;color:var(--text2)}
+.nt-card{padding:12px 8px 14px 18px}
+.nt-head{display:flex;align-items:center;gap:2px}
+.nt-head .card-title{flex:1}
+.nt-s{margin-top:4px;padding-right:10px;font-size:14px;line-height:1.55;color:#dfe4ee}
+.nt-s.warn{color:#fcd34d}
+.nt-m{margin-top:2px;font-size:12px;color:var(--text2)}
+.nt-form{padding:8px 10px 0 0;display:flex;flex-direction:column;gap:10px}
+.wk-card .card-header{border-bottom:none;padding-bottom:4px}
+.wk-nav{display:flex;align-items:center;gap:4px}
+.wk-top{display:flex;flex-direction:column;gap:10px;padding:4px 16px 10px}
+.wk-top .cv-chips{padding:0}
+.wk-top .cv-chip{background:var(--surface2)}
+.wk-top .cv-chip.on{background:var(--accent)}
+.wk-sum{font-size:13.5px;color:#c3cad6}
+.wk-sum .warn{color:#fcd34d}
+.wk-ai{width:100%;min-height:48px;font-size:15px}
+.wk-re{align-self:flex-start;margin-top:-4px}
+.wk-pend{padding:10px 12px;border-radius:12px;background:rgba(251,191,36,.1);color:#fcd34d;font-size:13.5px;font-weight:600}
+.wk-gh{display:flex;align-items:baseline;gap:8px;padding:14px 18px 2px;font-size:14px;font-weight:800}
+.wk-gh span{font-size:12.5px;font-weight:500;color:var(--text2)}
+.wf-row{margin:0 8px}
+.wf-row+.wf-row{border-top:1px solid var(--line)}
+.wk-st2{flex-shrink:0;font-size:13.5px;font-weight:700;color:var(--text2)}
+.wk-st2.ready{color:#8cc0ff}.wk-st2.ok{color:#6ee7b7}
+.wk-x{padding:0 4px 12px}
+.wk-msg{margin:0;max-height:46vh;overflow-y:auto;padding:12px 14px;border-radius:12px;background:var(--surface2);font-family:inherit;font-size:14px;line-height:1.65;color:#dfe4ee;white-space:pre-wrap}
+.wk-btns{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.wk-btns .btn{min-height:44px}
+.wk-btns .wk-go{flex:1 1 140px}
+.wk-split{border-top:1px solid var(--line)}
+.wk-list{border-right-color:var(--line)}
+.wk-li{min-height:48px;padding:0 14px;border-bottom:none;font-size:14px}
+.wk-li .badge{display:none}
+.wk-li.on{background:rgba(79,156,249,.12)}
 </style>
 </head>
 <body>
@@ -1524,7 +1579,7 @@ button.dc-todo{cursor:pointer}
           <div id="notice-card"></div>
           <div id="weekly-card"></div>
           <div class="card collapsible" data-ck="msglib" style="margin-top:16px">
-            <div class="card-header"><div class="card-title"><span class="chev">▸</span> 📚 자주 쓰는 문구 <span class="wk-sub" style="font-weight:400">이 기기에 저장</span></div><button class="btn btn-ghost btn-sm" onclick="openMsgLibModal()">관리</button></div>
+            <div class="card-header"><div class="card-title"><span class="chev">▸</span> 자주 쓰는 문구 <span class="wk-sub" style="font-weight:400">이 기기에 저장</span></div><button class="btn btn-ghost btn-sm" onclick="openMsgLibModal()">관리</button></div>
             <div style="padding:6px 14px 14px" id="msg-lib-preview"></div>
           </div>
       </div>
@@ -1894,7 +1949,7 @@ button.dc-todo{cursor:pointer}
 <div class="toast" id="toast"></div>
 
 <script>
-const APP_VERSION = '1.21.0';
+const APP_VERSION = '1.22.0';
 document.addEventListener('DOMContentLoaded', function() {
   const el = document.getElementById('versionBadge');
   if(el) el.textContent = 'v' + APP_VERSION;
@@ -3561,23 +3616,51 @@ function sendTileHtml(r) {
     + (r.go ? '<button class="btn ' + (left ? 'btn-primary' : 'btn-ghost') + ' btn-sm st-go" onclick="event.stopPropagation();' + r.go + '">열기</button>' : '')
     + '</div>';
 }
+const SEND_ICON = {
+  retest: 'M3.5 12a8.5 8.5 0 0 1 14.6-5.9L20.5 8.5M20.5 3.5v5h-5M20.5 12a8.5 8.5 0 0 1-14.6 5.9L3.5 15.5M3.5 20.5v-5h5',
+  hwfb: 'M9 3.5h6v3H9zM15 5h3a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1h3M9 13.5l2 2 4-4',
+  weekly: 'M21 12a8 8 0 0 1-11.6 7.1L4 20.5l1.4-5.1A8 8 0 1 1 21 12z',
+  mnm: 'M4 5h16v14H4zM4 9h16M9 13h6',
+  report: 'M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8zM14 3v5h5M9 13h6M9 17h4'
+};
+let sendRepOpen = false;
+function sendSvg(k) { return '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' + (SEND_ICON[k] || SEND_ICON.weekly) + '"/></svg>'; }
+function sendLine(r) {
+  const left = Math.max(0, r.n - r.sent), s = String(r.s || '').replace(/(📢|🤖)\s*/g, '').replace(/\s*—\s*AI 비서에게 맡기기/, '');
+  if(r.n && !left) return ['모두 보냄 ✓ · ' + r.n + '명', 'ok'];
+  return [[r.sent ? '보냄 ' + r.sent + '/' + r.n : '', s].filter(Boolean).join(' · '), r.k === 'weekly' ? '' : 'red'];
+}
+function sendRepHtml(r) {
+  return '<div class="sd-sub">' + r.list.map(function(rec){
+    const st = getStudents(null).find(function(z){ return z.name === rec['이름'] && z.cls === rec['반']; }) || {name: rec['이름'], cls: rec['반']};
+    const sent = rec['상태'] === '보냄';
+    return '<div class="sd-rep"><span class="sd-rt"><b>' + escHtml(rec['이름']) + '</b> ' + escHtml(String(rec['내용'] || '').slice(0, 30)) + '</span>'
+      + '<button type="button" class="btn btn-ghost btn-sm" onclick="openReport(\'' + reportIdOf(rec) + '\',\'' + escHtml(st.name + ' · ' + rec['내용']).replace(/'/g, '') + '\', \'' + rec.id + '\')">열기</button>'
+      + '<button type="button" class="btn btn-sm ' + (sent ? 'btn-green' : 'btn-ghost') + '" onclick="markReportSent(\'' + rec.id + '\',' + (!sent) + ')">' + (sent ? '보냄 ✓' : '보냄 표시') + '</button></div>';
+  }).join('') + '</div>';
+}
 function renderSend() {
   const el = document.getElementById('send-view'); if(!el) return;
   const cw = currentWeek(), w = sendWeek || cw, rows = sendSummary(w);
-  const nav = '<div style="display:flex;gap:6px;align-items:center"><button class="btn btn-ghost btn-sm" onclick="sendWeek=prevWeek(\'' + w + '\');renderSend()">◀</button>'
-    + (w !== cw ? '<button class="btn btn-ghost btn-sm" onclick="sendWeek=\'\';renderSend()">이번 주</button>' : '')
-    + '<button class="btn btn-ghost btn-sm"' + (w >= cw ? ' disabled' : '') + ' onclick="sendWeek=nextWeek(\'' + w + '\');renderSend()">▶</button></div>';
-  const left = sendPending(rows);
-  const head = '<div class="card-header"><div class="card-title">📨 ' + (w === cw ? '이번 주' : '') + ' 학부모 발송 · ' + weekRangeLabel(w) + '</div>' + nav + '</div>'
-    + '<div class="rts-help" style="margin:10px 16px 2px">' + (left ? '안 보낸 안내 ' + left + '건 (주별 피드백 제외)' : '보낼 안내를 모두 보냈어요 ✓') + ' · 각 화면에서 문구 확인 → 카톡 보내기 → 보냄 표시</div>';
-  if(isWide()) {
-    const rep = rows.find(function(r){ return r.k === 'report'; });
-    el.innerHTML = '<div class="card">' + head + '<div class="snd-grid">' + rows.filter(function(r){ return r.k !== 'report'; }).map(sendTileHtml).join('') + '</div></div>'
-      + (rep ? '<div class="card"><div class="card-header"><div class="card-title">' + rep.ic + ' ' + escHtml(rep.t) + (rep.n ? ' <span class="cnt-pill' + (rep.n > rep.sent ? ' red' : '') + '">' + Math.max(0, rep.n - rep.sent) + '</span>' : '') + '</div><span class="wk-sub">' + escHtml(rep.s || '') + '</span></div>'
-        + (rep.list && rep.list.length ? sendRowHtml(rep, false).replace(/^[\s\S]*?<div class="snd-sub">/, '<div class="snd-sub" style="padding:6px 16px 12px">') : '<div class="wk-empty" style="padding:12px 16px">최근 3주에 들어온 학생별 리포트가 없어요</div>') + '</div>' : '');
-    return;
-  }
-  el.innerHTML = '<div class="card">' + head + rows.map(function(r){ return sendRowHtml(r, false); }).join('') + '</div>';
+  const live = rows.filter(function(r){ return r.n > 0; }), empty = rows.filter(function(r){ return !r.n; });
+  const left = live.filter(function(r){ return r.n > r.sent; }).length;
+  let h = '<div class="sd-week"><span>' + escHtml(weekRangeLabel(w)) + (w === cw ? ' · 이번 주' : '') + '</span>'
+    + (w !== cw ? '<button type="button" class="btn-link" onclick="sendWeek=\'\';renderSend()">이번 주로</button>' : '')
+    + '<button type="button" class="pv-arrow" aria-label="지난주" onclick="sendWeek=prevWeek(\'' + w + '\');renderSend()">' + PV_SVG.l + '</button>'
+    + '<button type="button" class="pv-arrow" aria-label="다음 주"' + (w >= cw ? ' disabled' : '') + ' onclick="sendWeek=nextWeek(\'' + w + '\');renderSend()">' + PV_SVG.r + '</button></div>';
+  h += '<section class="cv-card sd-card" aria-label="보낼 것"><h2>보낼 것' + (left ? '<span class="ck-n">' + left + '</span>' : '') + '</h2>';
+  if(!live.length) h += '<div class="cv-none">이 주에 보낼 것이 없어요</div>';
+  live.forEach(function(r){
+    const ln = sendLine(r), pct = r.n ? Math.round(r.sent / r.n * 100) : 0, isRep = r.k === 'report';
+    const go = isRep ? 'sendRepOpen=!sendRepOpen;renderSend()' : r.go;
+    h += '<button type="button" class="sd-row"' + (go ? ' onclick="' + go + '"' : ' disabled') + (isRep ? ' aria-expanded="' + sendRepOpen + '"' : '') + '>'
+      + '<span class="sd-ic">' + sendSvg(r.k) + '</span><span class="sd-m"><span class="sd-t">' + escHtml(r.t.replace(/\s*\(PDF\)/, '')) + '</span>'
+      + '<span class="sd-s ' + ln[1] + '">' + escHtml(ln[0]) + '</span><span class="sd-bar"><i style="width:' + pct + '%"></i></span></span>' + (go ? CV_SVG.chev : '') + '</button>';
+    if(isRep && sendRepOpen && r.list && r.list.length) h += sendRepHtml(r);
+  });
+  h += '</section>';
+  if(empty.length) h += '<div class="sd-empty">보낼 것 없음 — ' + empty.map(function(r){ return escHtml(r.t.replace(/\s*\(PDF\)/, '')); }).join(', ') + '</div>';
+  el.innerHTML = h;
 }
 function renderDashSend() {
   const el = document.getElementById('d-send'); if(!el) return;
@@ -5299,22 +5382,27 @@ function renderWeeklyCard() {
   const list = all.filter(function(s){ return !wkv.cls || s.cls === wkv.cls; });
   const ready = list.filter(function(s){ return weeklyText(s, w) !== null; }).length, sent = list.filter(function(s){ return sendIsSent(weeklySentId(s, w)); }).length;
   const nt = getNotice(w), pend = weeklyPending(w);
-  const nav = '<div style="display:flex;gap:6px;align-items:center"><button class="btn btn-ghost btn-sm" onclick="wkv.week=prevWeek(\'' + w + '\');noticeWeek=wkv.week;renderNoticeCard();renderWeeklyCard()">◀</button>'
-    + (w !== cw ? '<button class="btn btn-ghost btn-sm" onclick="wkv.week=\'\';noticeWeek=\'\';renderNoticeCard();renderWeeklyCard()">이번 주</button>' : '')
-    + '<button class="btn btn-ghost btn-sm"' + (w >= cw ? ' disabled' : '') + ' onclick="wkv.week=nextWeek(\'' + w + '\');noticeWeek=wkv.week;renderNoticeCard();renderWeeklyCard()">▶</button></div>';
-  let x = '<div class="card" style="margin-top:16px"><div class="card-header"><div class="card-title">💬 주별 종합 피드백 · ' + weekRangeLabel(w) + '</div>' + nav + '</div><div class="card-body" style="padding:12px 16px">'
-    + '<div class="rt-pick" style="flex-wrap:wrap;margin-bottom:10px"><button class="stage' + (!wkv.cls ? ' on' : '') + '" onclick="wkv.cls=\'\';renderWeeklyCard()">전체 ' + all.length + '</button>'
-    + classes.map(function(c){ const n = all.filter(function(s){ return s.cls === c; }), r = n.filter(function(s){ return weeklyText(s, w) !== null; }).length;
-        return '<button class="stage' + (wkv.cls === c ? ' on' : '') + '" onclick="wkv.cls=\'' + c + '\';renderWeeklyCard()">' + escHtml(c) + ' ' + r + '/' + n.length + '</button>'; }).join('') + '</div>'
-    + '<div class="rts-help" style="margin:0 0 10px">개인 문안 ' + ready + '/' + list.length + '명 · 보냄 ' + sent + '명 — 인사·📢 공통 안내·시험 범위·감사 인사는 앱이 붙여요. 문안을 읽어 보고 ✏️ 고치기 → 카톡 보내기.'
-    + (nt.line || nt.focus ? '' : '<br><span style="color:var(--yellow)">📢 위 공통 안내가 아직 비어 있어요 — 먼저 써 두면 모든 메시지에 같이 들어가요.</span>') + '</div>'
-    + '<div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px">'
-    + (pend ? '<span class="badge b-yellow" style="padding:6px 10px">🤖 AI 비서가 쓰는 중 (' + escHtml(pend['상태'] || '접수') + ') — 끝나면 알림이 와요</span>'
-            : '<button class="btn btn-primary btn-sm" onclick="askWeeklyAi()">🤖 AI 비서에게 ' + (wkv.cls ? escHtml(wkv.cls) + ' ' : '') + (ready ? '다시 ' : '') + '맡기기 (' + list.length + '명)</button>')
-    + '<button class="btn btn-ghost btn-sm" onclick="weeklyReload()">↻ 새로 확인</button></div></div>';
-  if(!list.length) x += '<div class="wk-empty" style="padding:12px 16px">이 주에 수업이 있는 학생이 없어요</div>';
+  const go = function(x){ return 'wkv.week=' + x + ';noticeWeek=wkv.week;wkv.open={};renderNoticeCard();renderWeeklyCard()'; };
+  const nav = '<div class="wk-nav">' + (w !== cw ? '<button type="button" class="btn-link" onclick="' + go("''") + '">이번 주로</button>' : '')
+    + '<button type="button" class="pv-arrow" aria-label="지난주" onclick="' + go("prevWeek('" + w + "')") + '">' + PV_SVG.l + '</button>'
+    + '<button type="button" class="pv-arrow" aria-label="다음 주"' + (w >= cw ? ' disabled' : '') + ' onclick="' + go("nextWeek('" + w + "')") + '">' + PV_SVG.r + '</button></div>';
+  let x = '<div class="card wk-card"><div class="card-header"><div class="card-title">' + escHtml(weekRangeLabel(w)) + (w === cw ? ' · 이번 주' : '') + '</div>' + nav + '</div><div class="wk-top">'
+    + (classes.length > 1 ? '<div class="cv-chips" role="group" aria-label="반"><button type="button" class="cv-chip' + (!wkv.cls ? ' on' : '') + '" onclick="wkv.cls=\'\';wkv.open={};renderWeeklyCard()">전체 ' + all.length + '</button>'
+      + classes.map(function(c){ const n = all.filter(function(s){ return s.cls === c; }), r = n.filter(function(s){ return weeklyText(s, w) !== null; }).length;
+          return '<button type="button" class="cv-chip' + (wkv.cls === c ? ' on' : '') + '" onclick="wkv.cls=\'' + c + '\';wkv.open={};renderWeeklyCard()">' + escHtml(c) + ' ' + r + '/' + n.length + '</button>'; }).join('') + '</div>' : '')
+    + '<div class="wk-sum">개인 문안 ' + ready + '/' + list.length + '명 · 보냄 ' + sent + '명' + (nt.line || nt.focus ? '' : ' · <span class="warn">공통 안내 아직</span>') + '</div>'
+    + (pend ? '<div class="wk-pend">AI가 문안을 쓰는 중 (' + escHtml(pend['상태'] || '접수') + ') — 끝나면 알림이 와요</div>'
+            : '<button type="button" class="btn ' + (ready ? 'btn-ghost' : 'btn-primary') + ' wk-ai" onclick="askWeeklyAi()">AI에게 ' + (wkv.cls ? escHtml(wkv.cls) + ' ' : '') + (ready ? '다시 ' : '') + '맡기기 · ' + list.length + '명</button>')
+    + '<button type="button" class="btn-link wk-re" onclick="weeklyReload()">새로 확인</button></div>';
+  if(!list.length) x += '<div class="cv-none">이 주에 수업이 있는 학생이 없어요</div>';
   else if(isWide()) x += weeklySplitHtml(list, w);
-  else x += list.map(function(s){ return weeklyRowHtml(s, w); }).join('');
+  else {
+    const groups = [...new Set(list.map(function(s){ return s.cls; }))];
+    x += groups.map(function(c){
+      const g = list.filter(function(s){ return s.cls === c; }), k = g.filter(function(s){ return sendIsSent(weeklySentId(s, w)); }).length;
+      return (groups.length > 1 || !wkv.cls ? '<div class="wk-gh">' + escHtml(c) + '<span>보냄 ' + k + '/' + g.length + '</span></div>' : '') + g.map(function(s){ return weeklyRowHtml(s, w); }).join('');
+    }).join('') + '<div style="height:8px"></div>';
+  }
   el.innerHTML = x + '</div>';
 }
 function weeklyList(w) { return weeklyStudents(w).filter(function(s){ return !wkv.cls || s.cls === wkv.cls; }); }
@@ -5338,14 +5426,14 @@ function weeklySplitHtml(list, w) {
       + '<div class="wk-acts" style="justify-content:flex-end"><button class="btn btn-ghost btn-sm" onclick="wkv.edit=\'\';renderWeeklyCard()">취소</button><button class="btn btn-primary btn-sm" onclick="weeklySaveEdit(\'' + s.id + '\')">저장</button></div>';
   } else if(t === null) {
     r += '<div class="wk-empty" style="padding:28px 0;text-align:center">아직 개인 문안이 없어요 — 위에서 AI 비서에게 맡기거나 직접 써요</div>'
-      + '<div class="wk-acts" style="justify-content:center"><button class="btn btn-primary btn-sm" onclick="weeklyEdit(\'' + s.id + '\')">✏️ 직접 쓰기</button></div>';
+      + '<div class="wk-acts" style="justify-content:center"><button class="btn btn-primary btn-sm" onclick="weeklyEdit(\'' + s.id + '\')">직접 쓰기</button></div>';
   } else {
     r += '<pre class="comment-box wk-pre">' + escHtml(weeklyMsg(s, w)) + '</pre>'
-      + '<div class="wk-acts"><button class="btn btn-ghost btn-sm" onclick="weeklyEdit(\'' + s.id + '\')">✏️ 고치기</button><span style="flex:1"></span>'
-      + '<button class="btn btn-ghost btn-sm" onclick="weeklyCopy(\'' + s.id + '\')">📋 복사</button>'
+      + '<div class="wk-acts"><button class="btn btn-ghost btn-sm" onclick="weeklyEdit(\'' + s.id + '\')">고치기</button><span style="flex:1"></span>'
+      + '<button class="btn btn-ghost btn-sm" onclick="weeklyCopy(\'' + s.id + '\')">복사</button>'
       + (ok ? '<button class="btn btn-green btn-sm" onclick="weeklyMark(\'' + s.id + '\',false)">✓ 보냄 (취소)</button>'
             : '<button class="btn btn-primary btn-sm" onclick="weeklyDoneNext(\'' + s.id + '\')">✓ 보냄 표시하고 다음</button>') + '</div>'
-      + '<div class="rts-help" style="margin:8px 0 0">PC: 📋 복사 → PC 카카오톡 학부모 대화방에 붙여넣기 → ✓ 보냄 표시하고 다음</div>';
+      + '<div class="cv-hint" style="text-align:left">복사 → PC 카카오톡 학부모 대화방에 붙여넣기 → 보냄 표시하고 다음</div>';
   }
   return '<div class="wk-split"><div class="wk-list">' + left + '</div><div class="wk-detail">' + r + '</div></div>';
 }
@@ -5365,24 +5453,44 @@ try { window.matchMedia('(min-width: 1180px)').addEventListener('change', functi
   if(on('message')) renderWeeklyCard(); if(on('send')) renderSend(); if(on('org')) renderOrg();
 }); } catch(e) {}
 function weeklyRowHtml(s, w) {
-  const t = weeklyText(s, w), ok = sendIsSent(weeklySentId(s, w)), open = wkv.open[s.id], ed = wkv.edit === s.id;
-  const first = t === null ? '' : String(t).split('\n').map(function(l){ return l.replace(/^[•·\-▪>»\s]+/, '').trim(); }).filter(Boolean)[0] || '';
-  let x = '<div class="rt-row' + (ok ? ' sent' : '') + '" style="flex-wrap:wrap"><div class="rt-who" style="cursor:pointer;flex:1;min-width:0" onclick="wkv.open[\'' + s.id + '\']=!wkv.open[\'' + s.id + '\'];renderWeeklyCard()">'
-    + '<span class="rt-name">' + escHtml(s.name) + '</span><span class="badge b-blue">' + escHtml(s.cls) + '</span>'
-    + (t === null ? '<span class="badge b-yellow">문안 없음</span>' : '<span class="wk-sub" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:46vw">' + escHtml(first) + '</span>') + '</div>'
-    + '<div class="rt-actions">'
-    + (t === null ? '<button class="btn btn-ghost btn-sm" onclick="weeklyEdit(\'' + s.id + '\')">✏️ 직접 쓰기</button>'
-       : '<button class="btn btn-primary btn-sm" onclick="weeklyShare(\'' + s.id + '\')">카톡 보내기</button><button class="btn btn-ghost btn-sm" onclick="weeklyCopy(\'' + s.id + '\')">📋</button>')
-    + '<button class="btn btn-sm ' + (ok ? 'btn-green' : 'btn-ghost') + '"' + (t === null && !ok ? ' disabled' : '') + ' onclick="weeklyMark(\'' + s.id + '\',' + (!ok) + ')">' + (ok ? '✓ 보냄' : '보냄 표시') + '</button></div></div>';
+  const t = weeklyText(s, w), ok = sendIsSent(weeklySentId(s, w)), ed = wkv.edit === s.id, open = !!wkv.open[s.id] || ed;
+  const st = ok ? ['보냄 ✓', 'ok'] : t === null ? ['문안 없음', 'none'] : ['보낼 준비', 'ready'];
+  let x = '<div class="wf-row' + (open ? ' open' : '') + '" id="wkrow-' + s.id + '"><button type="button" class="cv-line" aria-expanded="' + open + '" onclick="weeklyToggle(\'' + s.id + '\')">'
+    + '<span class="nm">' + escHtml(s.name) + '</span><span class="wk-st2 ' + st[1] + '">' + st[0] + '</span></button>';
   if(ed) {
-    x += '<div style="padding:0 16px 12px"><div class="rts-help" style="margin:0 0 6px">개인 피드백만 고쳐요: "• " 줄 2~4개 + 마지막 ">> " 다짐 한 줄 (다짐 줄이 없으면 앱이 기본 다짐을 넣어요)</div>'
-      + '<textarea class="fi" id="wk-edit-ta" style="min-height:150px;font-size:13px">' + escHtml(t === null ? '• \n>> ' : t) + '</textarea>'
-      + '<div style="display:flex;gap:6px;margin-top:6px;justify-content:flex-end"><button class="btn btn-ghost btn-sm" onclick="wkv.edit=\'\';renderWeeklyCard()">취소</button><button class="btn btn-primary btn-sm" onclick="weeklySaveEdit(\'' + s.id + '\')">저장</button></div></div>';
-  } else if(open && t !== null) {
-    x += '<div style="padding:0 16px 12px"><pre class="comment-box" style="font-size:12px;white-space:pre-wrap;margin:0">' + escHtml(weeklyMsg(s, w)) + '</pre>'
-      + '<div style="display:flex;justify-content:flex-end;margin-top:6px"><button class="btn btn-ghost btn-sm" onclick="weeklyEdit(\'' + s.id + '\')">✏️ 고치기</button></div></div>';
+    x += '<div class="wk-x"><div class="cv-hint" style="text-align:left;margin:0 0 6px">개인 피드백만 고쳐요: "• " 줄 2~4개 + 마지막 ">> " 다짐 한 줄</div>'
+      + '<textarea class="fi" id="wk-edit-ta" style="min-height:180px;font-size:14px;line-height:1.6">' + escHtml(t === null ? '• \n>> ' : t) + '</textarea>'
+      + '<div class="wk-btns"><button type="button" class="btn btn-primary" onclick="weeklySaveEdit(\'' + s.id + '\')">저장</button><button type="button" class="btn btn-ghost" onclick="wkv.edit=\'\';renderWeeklyCard()">취소</button></div></div>';
+  } else if(open) {
+    if(t === null) x += '<div class="wk-x"><div class="cv-none" style="padding:0 0 8px">아직 개인 문안이 없어요 — 위에서 AI에게 맡기거나 직접 써요</div><div class="wk-btns"><button type="button" class="btn btn-ghost" onclick="weeklyEdit(\'' + s.id + '\')">직접 쓰기</button></div></div>';
+    else x += '<div class="wk-x"><pre class="wk-msg">' + escHtml(weeklyMsg(s, w)) + '</pre><div class="wk-btns">'
+      + '<button type="button" class="btn ' + (ok ? 'btn-ghost' : 'btn-primary wk-go') + '" onclick="weeklyShareNext(\'' + s.id + '\')">' + (ok ? '다시 보내기' : '카톡 보내기') + '</button>'
+      + '<button type="button" class="btn btn-ghost" onclick="weeklyCopy(\'' + s.id + '\')">복사</button>'
+      + '<button type="button" class="btn btn-ghost" onclick="weeklyEdit(\'' + s.id + '\')">고치기</button>'
+      + '<button type="button" class="btn btn-ghost" onclick="' + (ok ? 'weeklyMark(\'' + s.id + '\',false)' : 'weeklyMarkNext(\'' + s.id + '\')') + '">' + (ok ? '보냄 취소' : '보냄 표시') + '</button></div></div>';
   }
-  return x;
+  return x + '</div>';
+}
+function weeklyToggle(sid) { const was = !!wkv.open[sid] || wkv.edit === sid; wkv.open = {}; wkv.edit = ''; if(!was) wkv.open[sid] = true; renderWeeklyCard(); }
+// 보내고 나면 다음 보낼 학생을 펼쳐 둠
+function weeklyOpenNext(sid) {
+  const w = wkv.week || currentWeek(), list = weeklyList(w), i = list.findIndex(function(s){ return s.id === sid; });
+  const next = list.slice(i + 1).concat(list.slice(0, Math.max(0, i))).find(function(s){ return weeklyText(s, w) !== null && !sendIsSent(weeklySentId(s, w)); });
+  wkv.open = {}; if(next) wkv.open[next.id] = true;
+  renderWeeklyCard();
+  if(next) setTimeout(function(){ const el = document.getElementById('wkrow-' + next.id); if(el) el.scrollIntoView({behavior: 'smooth', block: 'center'}); }, 60);
+  else showToast('준비된 문안을 모두 보냈어요 ✓', 's');
+}
+async function weeklyMarkNext(sid) { await weeklyMark(sid, true); weeklyOpenNext(sid); }
+async function weeklyShareNext(sid) {
+  const s = wkStu(sid), w = wkv.week || currentWeek(); if(!s || weeklyText(s, w) === null) return;
+  const msg = weeklyMsg(s, w);
+  if(navigator.share) {
+    try { await navigator.share({text: msg}); }
+    catch(e) { if(e && e.name === 'AbortError') return; copyText(msg, '공유가 안 돼서 복사했어요 — 카톡에 붙여넣어 주세요'); }
+  } else copyText(msg, s.name + ' 메시지 복사됨 — 카톡에 붙여넣어 보내요');
+  await weeklyMark(sid, true);
+  weeklyOpenNext(sid);
 }
 function wkStu(sid) { return getStudents(null).find(function(s){ return s.id === sid; }); }
 function weeklyEdit(sid) { wkv.edit = sid; wkv.sel = sid; wkv.open[sid] = true; renderWeeklyCard(); setTimeout(function(){ const ta = document.getElementById('wk-edit-ta'); if(ta) ta.focus(); }, 30); }
@@ -7234,25 +7342,30 @@ function schedBriefLines() {
 function noticeKey(w) { return 'notice|' + currentClass + '|' + (w || currentWeek()); }
 function getNotice(w) { try { return JSON.parse(appSettings[noticeKey(w)] || '{}') || {}; } catch(e) { return {}; } }
 let noticeWeek = '';
+let noticeOpen = false;
 function renderNoticeCard() {
   const el = document.getElementById('notice-card'); if(!el) return;
   if(!noticeWeek) noticeWeek = currentWeek();
-  const n = getNotice(noticeWeek), w = noticeWeek;
-  const weeks = [prevWeek(currentWeek()), currentWeek()];
-  el.innerHTML = '<div class="card" style="margin-top:16px"><div class="card-header"><div class="card-title">📢 주별 피드백 공통 안내 <span class="wk-sub" style="font-weight:400">' + escHtml(cfg().label) + ' 모든 반 동일 · 반 이름 없이</span></div>'
-    + '<span class="rt-pick">' + weeks.map(function(x){ return '<button class="stage' + (x === w ? ' on' : '') + '" onclick="noticeWeek=\'' + x + '\';renderNoticeCard()">' + (x === currentWeek() ? '이번 주' : '지난 주') + '</button>'; }).join('') + '</span></div>'
-    + '<div class="card-body" style="padding:12px 16px">'
-    + '<div class="rts-help" style="margin:0 0 8px">' + escHtml(weekRangeLabel(w)) + (n.src === 'AI' ? ' · AI 초안 ' + escHtml(n.at || '') : (n.at ? ' · 저장 ' + escHtml(n.at) : '')) + ' — 학생별 주별 피드백 맨 위 한 줄과 아래 두 칸에 그대로 들어가요.</div>'
-    + '<div class="form-group"><label>이번 주 한 줄 (무엇을 했는지)</label><input class="fi" id="nt-line" value="' + escHtml(n.line || '') + '" placeholder="예: 이번 주에는 관계대명사와 RE3 Unit 5를 중심으로 공부했습니다."></div>'
-    + '<div class="form-group" style="margin-top:8px"><label>이번 주 수업 안내 (집중한 내용 · 반 전체 피드백)</label><textarea class="fi" id="nt-focus" rows="4" placeholder="• 집중한 내용…&#10;• 반 전체 피드백…">' + escHtml(n.focus || '') + '</textarea></div>'
-    + '<div class="form-group" style="margin-top:8px"><label>시험 범위 안내 (시험 있는 주만)</label><textarea class="fi" id="nt-exam" rows="2" placeholder="• 11월 월내문 · 11/21(토) · 범위 …">' + escHtml(n.exam || '') + '</textarea></div>'
-    + '<div class="rts-row" style="margin-top:10px"><button class="btn btn-primary btn-sm" onclick="saveNotice()">저장</button>'
-    + '<button class="btn btn-ghost btn-sm" onclick="askNoticeDraft()">AI 비서에게 초안 맡기기</button></div></div></div>';
+  const n = getNotice(noticeWeek), w = noticeWeek, has = !!(n.line || n.focus || n.exam);
+  if(!noticeOpen) {
+    el.innerHTML = '<div class="card nt-card"><div class="nt-head"><div class="card-title">공통 안내</div>'
+      + '<button type="button" class="btn-link" onclick="noticeOpen=true;renderNoticeCard()">' + (has ? '고치기' : '쓰기') + '</button>'
+      + '<button type="button" class="btn-link" onclick="askNoticeDraft()">AI 초안</button></div>'
+      + '<div class="nt-s' + (has ? '' : ' warn') + '">' + (has ? escHtml(n.line || String(n.focus || n.exam).split('\n')[0]) : '아직 안 썼어요 — 쓰면 모든 메시지 맨 위에 같이 들어가요') + '</div>'
+      + '<div class="nt-m">' + escHtml(weekRangeLabel(w)) + (n.src === 'AI' ? ' · AI 초안 ' + escHtml(n.at || '') : (n.at ? ' · 저장 ' + escHtml(n.at) : '')) + '</div></div>';
+    return;
+  }
+  el.innerHTML = '<div class="card nt-card"><div class="nt-head"><div class="card-title">공통 안내 · ' + escHtml(weekRangeLabel(w)) + '</div></div>'
+    + '<div class="nt-form"><div class="form-group"><label>이번 주 한 줄 (무엇을 했는지)</label><input class="fi" id="nt-line" value="' + escHtml(n.line || '') + '" placeholder="예: 이번 주에는 관계대명사와 RE3 Unit 5를 중심으로 공부했습니다."></div>'
+    + '<div class="form-group"><label>수업 안내 (집중한 내용 · 반 전체 피드백)</label><textarea class="fi" id="nt-focus" rows="4" placeholder="• 집중한 내용…&#10;• 반 전체 피드백…">' + escHtml(n.focus || '') + '</textarea></div>'
+    + '<div class="form-group"><label>시험 범위 안내 (시험 있는 주만)</label><textarea class="fi" id="nt-exam" rows="2" placeholder="• 11월 월내문 · 11/21(토) · 범위 …">' + escHtml(n.exam || '') + '</textarea></div>'
+    + '<div class="wk-btns"><button type="button" class="btn btn-primary" onclick="saveNotice()">저장</button><button type="button" class="btn btn-ghost" onclick="noticeOpen=false;renderNoticeCard()">취소</button><button type="button" class="btn btn-ghost" onclick="askNoticeDraft()">AI 초안 맡기기</button></div></div></div>';
 }
 async function saveNotice() {
   const w = noticeWeek || currentWeek(), id = noticeKey(w);
   const v = {line: document.getElementById('nt-line').value.trim(), focus: document.getElementById('nt-focus').value.trim(), exam: document.getElementById('nt-exam').value.trim(), src: '직접', at: nowStamp()};
   appSettings[id] = JSON.stringify(v);
+  noticeOpen = false;
   renderNoticeCard();
   const res = await saveRecord('appSettings', {id: id, '반구분': currentClass, '값': appSettings[id], '수정': nowStamp()});
   if(res && res.ok) showToast('공통 안내 저장됨 — 이번 주 피드백에 들어가요', 's');
