@@ -1137,6 +1137,101 @@ button.dc-todo{cursor:pointer}
 }
 @media(max-width:640px){.topbar .tb-compose{display:flex}}
 #d-brief-card>.card-rh,#d-plan-card>.card-rh{display:none!important}
+/* ═══ v1.21 수업 — 반 하나에서 출석 · 숙제 · 점수 ═══ */
+.seg-bar{display:none!important}
+.cv-date{padding:0 6px 10px;font-size:13.5px;color:var(--text2)}
+.cv-card{margin-bottom:12px;padding:6px;border-radius:16px;background:var(--surface)}
+.cv-card h2{margin:0;padding:10px 10px 4px;display:flex;align-items:center;font-size:15px;font-weight:800}
+.cv-row{display:flex;align-items:center;gap:12px;width:100%;min-height:64px;padding:8px 10px;border:none;border-radius:12px;background:transparent;color:var(--text);font-family:inherit;text-align:left;cursor:pointer}
+.cv-row:hover,.cv-row.sel{background:var(--surface2)}
+.cv-row .t{width:50px;flex-shrink:0;font-family:'DM Mono',monospace;font-size:14px;color:var(--text2)}
+.cv-row .m{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
+.cv-row .n{font-size:16px;font-weight:700}
+.cv-row .p{display:flex;flex-wrap:wrap;gap:2px 10px;font-size:12.5px;font-weight:600}
+.cv-row .p .ok{color:#6ee7b7}.cv-row .p .mid{color:#fcd34d}.cv-row .p .none{color:var(--text2)}.cv-row .p .rt{color:#fca5a5}
+.cv-row .chev{flex-shrink:0;color:var(--text3)}
+.cv-otherbtn{min-height:52px}
+.cv-otherbtn .n{font-size:15px;font-weight:600}
+.cv-pick{display:flex;flex-wrap:wrap;gap:8px;padding:4px 10px 12px}
+.cv-pick .fi{width:auto;min-height:44px}
+.cv-none{padding:6px 12px 12px;font-size:13.5px;color:var(--text2)}
+.cv-foot{display:flex;flex-wrap:wrap;gap:4px 10px;padding:6px 2px 0}
+.cv-wide{display:grid;grid-template-columns:340px minmax(0,640px);gap:24px;align-items:start}
+.cv-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap;min-height:40px;margin:0 2px 10px}
+.cv-title{width:100%;font-size:22px;font-weight:800;letter-spacing:-.3px}
+.cv-when{flex:1;min-width:0;font-size:13px;color:var(--text2)}
+.cv-saved{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;color:var(--text2);white-space:nowrap}
+.cv-saved .dot{width:7px;height:7px;border-radius:50%;background:var(--green)}
+.cv-saved .dot.ing{background:var(--accent)}.cv-saved .dot.wait{background:var(--yellow)}.cv-saved .dot.err{background:var(--red)}
+.cv-steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;padding:4px;border-radius:14px;background:var(--surface)}
+.cv-step{min-height:44px;display:flex;align-items:center;justify-content:center;gap:6px;border:none;border-radius:11px;background:transparent;color:var(--text2);font-family:inherit;font-size:15px;font-weight:600;cursor:pointer}
+.cv-step.on{background:#262c42;color:var(--text);font-weight:800}
+.cv-step b{font-size:12.5px;font-weight:800}.cv-step b.ok{color:#6ee7b7}.cv-step b.mid{color:#fcd34d}
+.cv-sec{margin-top:12px;padding:12px 12px 4px 14px;border-radius:16px;background:var(--surface)}
+.cv-sec h3{margin:0;display:flex;align-items:baseline;gap:8px;font-size:15px;font-weight:800}
+.cv-sec h3 span{font-size:12.5px;font-weight:500;color:var(--text2)}
+.cv-rt{display:flex;align-items:center;gap:8px;min-height:56px}
+.cv-rt .nm{flex:1;min-width:0;font-size:16px;font-weight:600}
+.cv-rtb{min-height:44px;min-width:64px;padding:0 12px;border-radius:11px;border:1px solid #2e3550;background:var(--surface2);color:var(--text);font-family:inherit;font-size:14px;font-weight:700;cursor:pointer}
+.cv-rtb.on.pass{border-color:transparent;background:var(--green);color:#0d0f14}
+.cv-rtb.on.fail{border-color:transparent;background:var(--red);color:#0d0f14}
+.cv-bulk{margin-top:12px}
+.cv-bulk-btn{width:100%;min-height:54px;display:flex;align-items:center;justify-content:center;gap:8px;border:none;border-radius:14px;background:var(--accent);color:#0d0f14;font-family:inherit;font-size:16px;font-weight:800;cursor:pointer}
+.cv-hint{margin-top:8px;text-align:center;font-size:13px;color:var(--text2)}
+.cv-list{margin-top:12px;padding:4px 6px;border-radius:16px;background:var(--surface)}
+.cv-item+.cv-item{border-top:1px solid var(--line)}
+.cv-line{display:flex;align-items:center;gap:10px;width:100%;min-height:56px;padding:0 10px;border:none;background:transparent;color:var(--text);font-family:inherit;text-align:left;cursor:pointer}
+.cv-line .nm{flex:1;min-width:0;display:flex;align-items:center;flex-wrap:wrap;gap:4px 8px;font-size:16px;font-weight:600}
+.cv-line .tag{font-style:normal;padding:1px 8px;border-radius:999px;background:rgba(251,146,60,.14);color:#fdba74;font-size:11.5px;font-weight:700}
+.cv-pill{flex-shrink:0;min-width:56px;box-sizing:border-box;padding:4px 10px;border-radius:999px;text-align:center;font-size:13.5px;font-weight:600;color:var(--text2)}
+.cv-pill.empty{border:1px dashed #3a4160}
+.cv-pill.mid{background:rgba(251,191,36,.14);color:#fcd34d;font-weight:700}
+.cv-pill.bad{background:rgba(248,113,113,.14);color:#fca5a5;font-weight:700}
+.cv-pill.info{background:rgba(79,156,249,.15);color:#8cc0ff;font-weight:700}
+.cv-opts{display:grid;gap:6px;padding:0 8px 10px}
+.cv-opts.n3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.cv-opts.n4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.cv-opt{min-height:46px;border-radius:12px;border:1px solid #2e3550;background:var(--surface2);color:var(--text);font-family:inherit;font-size:14.5px;font-weight:700;cursor:pointer}
+.cv-opt.on{border-color:transparent;color:#0d0f14}
+.cv-opt.on.present{background:var(--accent)}.cv-opt.on.late{background:var(--yellow)}.cv-opt.on.absent{background:var(--red)}.cv-opt.on.bogang{background:#8cc0ff}
+.cv-bo{display:flex;flex-wrap:wrap;gap:6px;padding:0 8px 10px}
+.cv-bo .fi{width:auto;min-height:44px;flex:1 1 140px}
+.cv-sub{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;padding:0 8px 10px}
+.cv-sub .obs-chip{min-height:36px}
+.cv-chks{padding:0 8px 2px}
+.cv-chk{display:flex;align-items:center;gap:10px;width:100%;min-height:44px;padding:0 4px;border:none;background:transparent;color:var(--text);font-family:inherit;font-size:14px;text-align:left;cursor:pointer}
+.cv-chk .bx{width:22px;height:22px;flex-shrink:0;display:flex;align-items:center;justify-content:center;border-radius:7px;border:1.5px solid var(--text2);font-size:14px;font-weight:800;color:transparent}
+.cv-chk.on .bx{background:var(--green);border-color:var(--green);color:#0d0f14}
+.cv-chk .tx{flex:1;min-width:0}
+.cv-chk .pt{flex-shrink:0;font-family:'DM Mono',monospace;font-size:12.5px;color:var(--text2)}
+.cv-chk-h{padding:10px 4px 2px;font-size:12.5px;font-weight:700;color:#c4b5fd}
+.cv-auto{padding:6px 4px;font-size:13px;color:#6ee7b7}
+.cv-away{margin-top:10px;padding:0 6px;font-size:13px;line-height:1.5;color:var(--text2)}
+.cv-chips{display:flex;gap:6px;overflow-x:auto;padding:12px 2px 2px;scrollbar-width:none}
+.cv-chips::-webkit-scrollbar{display:none}
+.cv-chip{flex-shrink:0;min-height:38px;padding:0 14px;border:none;border-radius:999px;background:var(--surface);color:var(--text2);font-family:inherit;font-size:13.5px;font-weight:700;cursor:pointer;white-space:nowrap}
+.cv-chip.on{background:var(--accent);color:#0d0f14}
+.cv-cut{margin-top:10px;padding:0 6px;font-size:13px;color:var(--text2)}
+.cv-sc{display:flex;align-items:center;gap:10px;width:100%;min-height:54px;padding:0 12px;border:none;border-radius:12px;background:transparent;color:var(--text);font-family:inherit;text-align:left;cursor:pointer}
+.cv-sc+.cv-sc{margin-top:2px}
+.cv-sc.on{background:var(--surface2);box-shadow:inset 0 0 0 2px var(--accent)}
+.cv-sc .nm{flex:1;min-width:0;font-size:16px;font-weight:600}
+.cv-sc .tg{flex-shrink:0;padding:3px 9px;border-radius:999px;background:rgba(248,113,113,.14);color:#fca5a5;font-size:12px;font-weight:700}
+.cv-sc .v{min-width:52px;flex-shrink:0;text-align:right;font-family:'DM Mono',monospace;font-size:20px;font-weight:500}
+.cv-sc .v.empty{color:var(--text3)}
+.cv-kp{margin-top:12px;padding:12px;border-radius:16px;background:var(--surface)}
+.cv-kp-top{display:flex;align-items:center;gap:8px;padding:0 4px 10px}
+.cv-kp-top .lb{flex:1;min-width:0;font-size:14px;color:#c3cad6}
+.cv-kp-top .val{min-width:60px;text-align:right;font-family:'DM Mono',monospace;font-size:30px;font-weight:500}
+.cv-keys{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.cv-key{min-height:52px;border:none;border-radius:12px;background:var(--surface2);color:var(--text);font-family:'DM Mono',monospace;font-size:22px;font-weight:500;cursor:pointer}
+.cv-key:active{background:var(--surface3)}
+.cv-key.del{background:transparent;color:var(--text2);font-family:inherit;font-size:14px;font-weight:700}
+.cv-key.next{background:var(--accent);color:#0d0f14;font-family:inherit;font-size:15px;font-weight:800}
+.cv-next{margin-top:14px;width:100%;min-height:52px;display:flex;align-items:center;gap:10px;padding:0 16px;border:none;border-radius:14px;background:var(--surface2);color:var(--text);font-family:inherit;font-size:15px;font-weight:700;text-align:left;cursor:pointer}
+.cv-next span{flex:1}
+.cv-next .chev{color:var(--text2)}
+@media(max-width:640px){.cv-opts.n4 .cv-opt{font-size:14px;padding:0 4px}}
 </style>
 </head>
 <body>
@@ -1193,7 +1288,7 @@ button.dc-todo{cursor:pointer}
     </div>
     <nav class="nav" aria-label="메뉴">
       <button type="button" class="nav-item active" data-group="dashboard" onclick="goTab('dashboard')"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4M12 16a4 4 0 1 0 0-8 4 4 0 0 0 0 8z"/></svg><span>오늘</span></button>
-      <button type="button" class="nav-item" data-group="class" onclick="goTab(lastClassTab)"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3.5h6v3H9zM15 5h3a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1h3M9 13.5l2 2 4-4"/></svg><span>수업</span></button>
+      <button type="button" class="nav-item" data-group="class" onclick="goTab('attendance')"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3.5h6v3H9zM15 5h3a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1h3M9 13.5l2 2 4-4"/></svg><span>수업</span></button>
       <button type="button" class="nav-item" data-group="send" onclick="goTab('send')"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 3L10 14M21 3l-7 18-4-7-7-4z"/></svg><span>보내기</span><span class="nav-badge" id="nav-send-badge"></span></button>
       <button type="button" class="nav-item" data-group="students" onclick="goTab('students')"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 20v-1.5a3.5 3.5 0 0 0-3.5-3.5h-5A3.5 3.5 0 0 0 4 18.5V20M10 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM20 20v-1.5a3.5 3.5 0 0 0-2.5-3.35M15.5 4.15a3.5 3.5 0 0 1 0 6.7"/></svg><span>학생</span></button>
       <button type="button" class="nav-item" data-group="more" onclick="goTab('more')"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg><span>더보기</span></button>
@@ -1208,7 +1303,7 @@ button.dc-todo{cursor:pointer}
   <!-- 모바일 하단 네비게이션 -->
   <nav class="mobile-nav" id="mobile-nav" aria-label="메뉴">
     <button type="button" class="mn-item active" data-group="dashboard" onclick="goTab('dashboard')"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4M12 16a4 4 0 1 0 0-8 4 4 0 0 0 0 8z"/></svg><span>오늘</span></button>
-    <button type="button" class="mn-item" data-group="class" onclick="goTab(lastClassTab)"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3.5h6v3H9zM15 5h3a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1h3M9 13.5l2 2 4-4"/></svg><span>수업</span></button>
+    <button type="button" class="mn-item" data-group="class" onclick="goTab('attendance')"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3.5h6v3H9zM15 5h3a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1h3M9 13.5l2 2 4-4"/></svg><span>수업</span></button>
     <button type="button" class="mn-item" data-group="send" onclick="goTab('send')"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 3L10 14M21 3l-7 18-4-7-7-4z"/></svg><span>보내기</span><span class="mn-badge" id="mn-send-badge"></span></button>
     <button type="button" class="mn-item" data-group="students" onclick="goTab('students')"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 20v-1.5a3.5 3.5 0 0 0-3.5-3.5h-5A3.5 3.5 0 0 0 4 18.5V20M10 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM20 20v-1.5a3.5 3.5 0 0 0-2.5-3.35M15.5 4.15a3.5 3.5 0 0 1 0 6.7"/></svg><span>학생</span></button>
     <button type="button" class="mn-item" data-group="more" onclick="goTab('more')"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg><span>더보기</span></button>
@@ -1382,7 +1477,10 @@ button.dc-todo{cursor:pointer}
 
       <!-- ══════════ ATTENDANCE ══════════ -->
       <div class="tab-page" id="tab-attendance">
-        <div class="seg-bar"><button data-seg="attendance" onclick="goTab('attendance')">📅 출석·숙제</button><button data-seg="scores" onclick="goTab('scores')">📊 성적</button></div>
+        <div id="grade-strip" style="display:none"></div>
+        <div id="cls-view"></div>
+        <!-- v1.21: 예전 출석/숙제 표와 재시험 카드는 숨김 (계산·관찰 태그·채점이 쓰는 반·날짜 칸이라 남겨 둠) -->
+        <div id="att-legacy" hidden>
         <div class="card collapsible" data-ck="retest" id="d-retest-card" style="display:none;margin-bottom:18px">
           <div class="card-header"><div class="card-title"><span class="chev">▸</span> 🔁 VOC 재시험 대상자 — 이번 주<span class="cnt-pill red" id="d-retest-pill"></span></div><div style="display:flex;gap:6px;flex-wrap:wrap"><button class="btn btn-ghost btn-sm" id="rt-save-all" onclick="saveAllRetests()">💾 전체 저장하기</button><button class="btn btn-ghost btn-sm" onclick="openRetestSender()">📨 재시험 안내</button></div></div>
           <div id="d-retest-list" style="max-height:360px;overflow-y:auto"></div>
@@ -1400,7 +1498,7 @@ button.dc-todo{cursor:pointer}
               <button class="btn btn-primary btn-sm" id="att-save-btn" onclick="saveAttendance()">💾 저장</button>
             </div>
           </div>
-          <div id="grade-strip" style="display:none"></div>
+          
           <div style="padding:6px 14px;background:rgba(79,156,249,.05);border-bottom:1px solid var(--border);font-size:12px;color:var(--text3);flex-shrink:0">
             💡 보강 가는 학생: <b style="color:var(--text2)">보강→</b> 버튼 클릭 → 반 선택 (현재 선택된 날짜로 자동 기록됨)
           </div>
@@ -1412,7 +1510,7 @@ button.dc-todo{cursor:pointer}
           <div id="att-bogang-footer" class="att-bogang-footer"></div>
           <div class="card-rh" id="att-card-rh"></div>
         </div>
-        <!-- HW 상세 모달 아래에서 -->
+        </div>
       </div>
 
       <!-- ══════════ REPORT ══════════ -->
@@ -1796,7 +1894,7 @@ button.dc-todo{cursor:pointer}
 <div class="toast" id="toast"></div>
 
 <script>
-const APP_VERSION = '1.20.0';
+const APP_VERSION = '1.21.0';
 document.addEventListener('DOMContentLoaded', function() {
   const el = document.getElementById('versionBadge');
   if(el) el.textContent = 'v' + APP_VERSION;
@@ -2338,11 +2436,11 @@ function isRetestDone(sid, displayWeek, cls) {
 /* ═══════════════════════════════════════════════════════
    NAVIGATION
 ═══════════════════════════════════════════════════════ */
-const pageTitles = {dashboard:'오늘',send:'보내기',work:'업무 현황',org:'비서 조직도',students:'학생',scores:'수업',attendance:'수업',report:'리포트',message:'주별 피드백',more:'더보기'};
+const pageTitles = {dashboard:'오늘',send:'보내기',work:'업무 현황',org:'비서 조직도',students:'학생',scores:'성적 표',attendance:'수업',report:'리포트',message:'주별 피드백',more:'더보기'};
 // 아이폰 하단 5칸: 홈 · 수업(출석·숙제/성적) · 발송 · 학생 · 더보기
 const TAB_GROUP = {dashboard:'dashboard', attendance:'class', scores:'class', send:'send', message:'send', report:'send', students:'students', work:'more', org:'more', more:'more'};
 // v1.20: 하위 화면 → 위쪽 「뒤로」가 가는 곳 (보내기·더보기에서 열었으면 그 화면으로)
-const TAB_PARENT = {message:'send', report:'send', work:'more', org:'more'};
+const TAB_PARENT = {message:'send', report:'send', work:'more', org:'more', scores:'attendance'};
 let curTab = 'dashboard', tabBackTo = '';
 let lastClassTab = 'attendance';
 function openMoreMenu() { goTab('more'); }
@@ -2390,12 +2488,16 @@ function renderMore() {
     }).join('') + '</section>';
   }).join('') + '<div class="mo-foot">eMAX 학생관리 v' + APP_VERSION + '</div>';
 }
-function goBack() { goTab(tabBackTo || TAB_PARENT[curTab] || 'dashboard'); }
+function goBack() {
+  if(curTab === 'attendance' && cvSel && !cvWide()) { cvBack(); return; }
+  goTab(tabBackTo || TAB_PARENT[curTab] || 'dashboard');
+}
 function toggleTrack() { switchTrack(currentClass === 'KG6' ? 'G5TFS' : 'KG6'); }
 function goTab(id, el) {
   closeModal('modal-more');
   const tabEl = document.getElementById('tab-'+id); if(!tabEl) return;
   const sameTab = tabEl.classList.contains('active');
+  if(curTab === 'attendance' && id !== 'attendance' && typeof cvFlush === 'function') cvFlush();
   if(TAB_PARENT[id]) { if(!sameTab) tabBackTo = (curTab === 'send' || curTab === 'more') ? curTab : TAB_PARENT[id]; } else tabBackTo = '';
   curTab = id;
   document.querySelectorAll('.tab-page').forEach(t=>t.classList.remove('active'));
@@ -2423,7 +2525,7 @@ function goTab(id, el) {
     initScoreSelects(); renderScoreEntry(); renderScoreView();
     if(gasUrl && Date.now() - _lastScoresLoad > 120000) { _lastScoresLoad = Date.now(); loadScoresFromSheets(true).then(()=>{ renderScoreView(); }); }
   }
-  if(id==='attendance') { initAttSelects(); renderAttList(); renderGradeStrip(); }
+  if(id==='attendance') { initAttSelects(); cvRender(); renderGradeStrip(); }
   if(id==='report') initReport();
   if(id==='work') renderWork();
   if(id==='org') { orgView = ''; renderOrg(); }
@@ -2451,6 +2553,7 @@ function enterClass(cls) {
   renderTrackSeg();
   renderPlanCard();
   const tbc = document.getElementById('topbarClass'); if(tbc) tbc.textContent = cfg().label;
+  cvSel = null; cvOpen = ''; cvPickOn = false;
   const tbt = document.getElementById('tbTrk'); if(tbt) { tbt.innerHTML = escHtml(cfg().label) + TRK_CHEV; tbt.setAttribute('aria-label', '반 바꾸기 — 지금 ' + cfg().label); }
   if(curTab === 'more') renderMore();
   // 대시보드 로딩 중 상태 표시
@@ -3355,6 +3458,7 @@ function renderDashboard() {
   hwRefreshCount();
   renderDashboardHwConsult();
   renderDashSend();
+  if(curTab === 'attendance' && typeof cvRender === 'function') cvRender();
 }
 function setPill(id, n, red) { const el = document.getElementById(id); if(!el) return; el.textContent = n ? String(n) : ''; el.style.display = n ? '' : 'none'; el.classList.toggle('red', !!red && n > 0); }
 /* 대시보드 카드 접기 (접힘 상태는 이 기기에 기억, 기본은 접힘) */
@@ -3815,7 +3919,9 @@ function setSessionAtt(sid, date, st) {
   attendance[sid][date] = st;
   sessionAttDirty.add(sid);
 }
-function openSession(cls, date, week) {
+// v1.21: 예전 「수업 창」 대신 새 수업 화면 (예전 창은 openSessionModal로 남겨 둠)
+function openSession(cls, date, week) { openClassDay(cls, date); }
+function openSessionModal(cls, date, week) {
   const sw = scoreWeekFor(cls, date);
   if(sw.block) { showToast(sw.block, 'e'); return; }
   week = sw.week;
@@ -7927,7 +8033,7 @@ function planPick(ds) {
   if(planWide()) { planSel = ds; planMemoEdit = ''; renderPlanCard(); }
   else planOpenDay(ds);
 }
-function planGo(cls, ds) { closeModal('modal-plan-day'); openSession(cls, ds, dateToWeek(ds)); }
+function planGo(cls, ds) { openClassDay(cls, ds); }
 function planOpenDay(ds, keep) {
   if(!keep) planMemoEdit = '';
   planModalDs = ds;
@@ -9596,6 +9702,457 @@ function initCardResize() {
     });
   });
 }
+/* ═══════════════════════════════════════════════════════
+   📋 수업 (v1.21 새 디자인 「단순하게」) — 반 하나를 열면 출석 · 숙제 · 점수를 차례로
+   - 목록: 오늘 수업 · 끝내지 못한 수업(지난 7일, 출석 빈칸) · 다른 날짜·반 열기   (PC = 왼쪽 목록 + 오른쪽 반)
+   - 반: 단계 버튼 / 「모두 출석」「모두 다 해 옴」으로 한 번에 → 다른 학생만 눌러서 바꿈 / 점수는 숫자판 + 「다음」
+   - 저장: 누를 때마다 바로 (출석·재시험은 그 학생, 숙제는 0.5초 쉬면 그 학생, 점수는 0.9초 쉬면 반 한꺼번에)
+     저장 방식은 예전 그대로 (saveAtt · saveRetest · saveHw · saveScores) — 예전 출석/숙제 표는 숨겨 두고 반·날짜만 맞춰 둠
+═══════════════════════════════════════════════════════ */
+let cvSel = null, cvStep = {}, cvOpen = '', cvSubj = '', cvKp = '', cvKpFresh = false, cvSaved = '', cvPickOn = false;
+const cvHwTimers = {};
+let cvScoreJob = null, cvDashTimer = null;
+const CV_SVG = {
+  chev: '<svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>',
+  ok: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>'
+};
+function cvWide() { return window.innerWidth >= 1180; }
+function cvKeyOf(cls, date) { return cls + '|' + date; }
+function cvWeek() { return cvSel ? scoreWeekFor(cvSel.cls, cvSel.date).week : ''; }
+function cvRoster(cls, date) { return getStudents(cls).concat(getBogangStudentsForClass(cls, date)); }
+function cvFind(sid) {
+  const r = cvSel ? cvRoster(cvSel.cls, cvSel.date).filter(function(s){ return s.id === sid; })[0] : null;
+  return r || (students[currentClass] || []).filter(function(s){ return s.id === sid; })[0] || null;
+}
+function cvHere(s, date) { const st = getAttStatus(s.id, date); return st !== 'absent' && st !== 'bogang'; }
+function cvHwKeys(s) { return getHwItems(s.cls, s.id).map(function(h){ return currentClass === 'KG6' ? h.key : h; }); }
+function cvHwState(s, week) {
+  const d = (homework[s.id] || {})[week] || {}, keys = cvHwKeys(s);
+  const has = keys.some(function(k){ return d[k] && typeof d[k] === 'object'; });
+  const done = keys.filter(function(k){ return (d[k] || {}).done; }).length;
+  return {has: has, done: done, n: keys.length, total: currentClass === 'KG6' ? calcHwTotal(s.id, week, s.cls) : null};
+}
+function cvScoreVal(sid, week, subj) {
+  const x = (scores[sid] || []).filter(function(r){ return r.week === week && r.type === subj; })[0];
+  return x && x.score !== '' && x.score != null ? String(x.score) : '';
+}
+function cvProgress(cls, date) {
+  const sw = scoreWeekFor(cls, date), week = sw.week, ss = cvRoster(cls, date), subj = cfg().retestSubject;
+  const here = ss.filter(function(s){ return cvHere(s, date); });
+  return {
+    n: ss.length, a: ss.filter(function(s){ return !!getAttStatus(s.id, date); }).length,
+    hn: here.length, h: here.filter(function(s){ return cvHwState(s, week).has; }).length,
+    s: here.filter(function(s){ return cvScoreVal(s.id, week, subj) !== ''; }).length,
+    week: week, block: sw.block, makeup: sw.makeup
+  };
+}
+function cvFirstStep(cls, date) {
+  const p = cvProgress(cls, date);
+  return p.a < p.n ? 'att' : (p.hn && p.h < p.hn) ? 'hw' : 'score';
+}
+function cvPart(label, k, n) { return n && k >= n ? [label + ' ✓', 'ok'] : k > 0 ? [label + ' ' + k + '/' + n, 'mid'] : [label + ' –', 'none']; }
+// 다른 화면(오늘 달력·일정 카드)에서 반을 누르면 여기로
+function openClassDay(cls, date) {
+  closeModal('modal-plan-day'); closeModal('modal-session');
+  cvFlush();
+  cvSel = {cls: cls, date: date}; cvOpen = ''; cvKp = ''; cvKpFresh = false; cvSaved = ''; cvPickOn = false;
+  const k = cvKeyOf(cls, date);
+  if(!cvStep[k]) cvStep[k] = cvFirstStep(cls, date);
+  if(curTab !== 'attendance') goTab('attendance'); else { cvRender(); cvTop(); }
+}
+function cvBack() { cvFlush(); cvSel = null; cvOpen = ''; cvRender(); cvTop(); }
+function cvTop() {
+  const content = document.querySelector('.content'); if(content && !cvWide()) content.scrollTop = 0;
+}
+// 폰에서 반을 열면 위쪽 제목 = 반 이름 + 뒤로
+function cvTopbar() {
+  if(curTab !== 'attendance') return;
+  const on = !!cvSel && !cvWide();
+  document.getElementById('pageTitle').textContent = on ? cvSel.cls : '수업';
+  const bk = document.getElementById('tbBack');
+  if(bk) { bk.classList.toggle('on', on); if(on) bk.setAttribute('aria-label', '뒤로 — 수업 목록'); }
+}
+// 예전 화면 기능(관찰 태그·숙제 채점·숙제 피드백)이 보는 반·날짜 칸을 맞춰 둠
+function cvSyncLegacy() {
+  if(!cvSel) return;
+  const c = document.getElementById('att-class'), d = document.getElementById('att-date');
+  if(c) { if(![].some.call(c.options, function(o){ return o.value === cvSel.cls; })) c.innerHTML = getAllClasses().map(function(x){ return '<option>' + x + '</option>'; }).join(''); c.value = cvSel.cls; }
+  if(d) d.value = cvSel.date;
+}
+function cvDefaultSel() {
+  const t = todayYmd(), today = isHoliday(t) ? [] : planClassesOn(t).filter(function(c){ return !c.off; });
+  if(today.length) return {cls: today[0].cls, date: t};
+  const late = cvLateList();
+  return late.length ? {cls: late[0].c.cls, date: late[0].ds} : null;
+}
+function cvLateList() {
+  const out = [], t = todayYmd();
+  for(let i = 1; i <= 7 && out.length < 5; i++) {
+    const ds = addDays(t, -i);
+    if(isHoliday(ds)) continue;
+    planClassesOn(ds).forEach(function(c){
+      if(c.off || c.makeup || out.length >= 5) return;
+      const p = cvProgress(c.cls, ds);
+      if(!p.block && p.n && p.a < p.n) out.push({c: c, ds: ds});
+    });
+  }
+  return out;
+}
+function cvRender() {
+  const el = document.getElementById('cls-view'); if(!el) return;
+  if(!CLASS_CONFIG[currentClass]) return;
+  const wide = cvWide();
+  if(cvSel && getAllClasses().indexOf(cvSel.cls) < 0) cvSel = null;
+  if(wide && !cvSel) { const d = cvDefaultSel(); if(d) { cvSel = d; const k = cvKeyOf(d.cls, d.date); if(!cvStep[k]) cvStep[k] = cvFirstStep(d.cls, d.date); } }
+  cvSyncLegacy();
+  if(wide) el.innerHTML = '<div class="cv-wide"><div class="cv-listpane">' + cvListHtml() + '</div><div class="cv-detail">' + (cvSel ? cvClassHtml() : '<div class="cv-none">왼쪽에서 반을 골라 주세요</div>') + '</div></div>';
+  else el.innerHTML = cvSel ? cvClassHtml() : cvListHtml();
+  cvTopbar();
+}
+
+/* ── 목록 ── */
+function cvRowHtml(c, ds, extraDate) {
+  const p = cvProgress(c.cls, ds), sel = cvWide() && cvSel && cvSel.cls === c.cls && cvSel.date === ds;
+  let parts;
+  if(c.off) parts = [['휴원', 'none']];
+  else if(!p.a && !p.h && !p.s) {
+    const rt = planTk() === 'K' ? planRtInfo(c, ds) : null;
+    parts = [rt && rt.left ? ['재시험 ' + rt.left + '명' + (rt.time ? ' · ' + rt.time : ''), 'rt'] : ['시작 전', 'none']];
+  } else parts = [cvPart('출석', p.a, p.n), cvPart('숙제', p.h, p.hn), cvPart('점수', p.s, p.hn)];
+  const t = extraDate ? planMd(ds) : (c.makeup ? '보강' : (c.time || '—'));
+  return '<button type="button" class="cv-row' + (sel ? ' sel' : '') + '" onclick="openClassDay(\'' + escHtml(c.cls) + '\',\'' + ds + '\')" aria-label="' + escHtml(c.cls + ' ' + planDateLong(ds) + ' 열기') + '">'
+    + '<span class="t">' + escHtml(t) + '</span><span class="m"><span class="n">' + escHtml(c.cls) + '</span><span class="p">'
+    + parts.map(function(x){ return '<span class="' + x[1] + '">' + escHtml(x[0]) + '</span>'; }).join('') + '</span></span>' + CV_SVG.chev + '</button>';
+}
+function cvListHtml() {
+  const t = todayYmd(), today = isHoliday(t) ? [] : planClassesOn(t);
+  let h = '<div class="cv-date">' + escHtml(planDayLong(t)) + (isHoliday(t) ? ' · 휴가' : '') + '</div>';
+  h += '<section class="cv-card" aria-label="오늘 수업"><h2>오늘 수업</h2>'
+    + (today.length ? today.map(function(c){ return cvRowHtml(c, t); }).join('') : '<div class="cv-none">오늘은 ' + escHtml(cfg().label) + ' 수업이 없어요</div>') + '</section>';
+  const late = cvLateList();
+  if(late.length) h += '<section class="cv-card" aria-label="끝내지 못한 수업"><h2>끝내지 못한 수업<span class="ck-n">' + late.length + '</span></h2>'
+    + late.map(function(x){ return cvRowHtml(x.c, x.ds, true); }).join('') + '</section>';
+  h += '<section class="cv-card cv-other"><button type="button" class="cv-row cv-otherbtn" aria-expanded="' + cvPickOn + '" onclick="cvPickOn=!cvPickOn;cvRender()"><span class="m"><span class="n">다른 날짜·반 열기</span></span>' + CV_SVG.chev + '</button>';
+  if(cvPickOn) h += '<div class="cv-pick"><select class="fi" id="cv-pick-cls" aria-label="반">' + getAllClasses().map(function(c){ return '<option' + (cvSel && cvSel.cls === c ? ' selected' : '') + '>' + escHtml(c) + '</option>'; }).join('') + '</select>'
+    + '<input type="date" class="fi" id="cv-pick-date" aria-label="날짜" value="' + (cvSel ? cvSel.date : t) + '"><button type="button" class="btn btn-primary" onclick="cvPickGo()">열기</button></div>';
+  h += '</section>';
+  h += '<div class="cv-foot"><button type="button" class="dc-link" onclick="goTab(\'scores\')">성적 표 보기 ›</button><button type="button" class="dc-link" onclick="cvReload()">Sheets에서 다시 불러오기</button></div>';
+  return h;
+}
+function cvPickGo() {
+  const c = document.getElementById('cv-pick-cls'), d = document.getElementById('cv-pick-date');
+  if(!c || !d || !d.value) { showToast('날짜를 골라 주세요', 'w'); return; }
+  openClassDay(c.value, d.value);
+}
+async function cvReload() { await loadAttHwFromSheets(); if(typeof loadScoresFromSheets === 'function') { try { await loadScoresFromSheets(true); } catch(e) {} } cvRender(); }
+
+/* ── 반 화면 ── */
+function cvSavedHtml() {
+  const m = {ing: ['ing', '저장 중'], ok: ['ok', '저장됨'], wait: ['wait', '저장 대기'], err: ['err', '저장 안 됨']}[cvSaved] || ['ok', '자동 저장'];
+  return '<i class="dot ' + m[0] + '"></i>' + m[1];
+}
+function cvSavedSet(st) { cvSaved = st; const e = document.getElementById('cv-saved'); if(e) e.innerHTML = cvSavedHtml(); }
+function cvPost(payload) {
+  cvSavedSet('ing');
+  return postToSheets(payload).then(function(r){ cvSavedSet(r && r.queued ? 'wait' : (r && r.ok === false ? 'err' : 'ok')); return r; },
+    function(){ cvSavedSet('err'); });
+}
+function cvDashLater() { clearTimeout(cvDashTimer); cvDashTimer = setTimeout(function(){ try { renderDashboard(); } catch(e) {} }, 1500); }
+function cvSetStep(st) { if(!cvSel) return; cvStep[cvKeyOf(cvSel.cls, cvSel.date)] = st; cvOpen = ''; cvRender(); }
+function cvToggle(key) { cvOpen = cvOpen === key ? '' : key; cvRender(); }
+function cvClassHtml() {
+  const cls = cvSel.cls, date = cvSel.date, sw = scoreWeekFor(cls, date), week = sw.week, wide = cvWide();
+  const c = planClassesOn(date).filter(function(x){ return x.cls === cls; })[0] || {cls: cls, time: '', start: '', place: '304호실'};
+  const ss = cvRoster(cls, date), p = cvProgress(cls, date);
+  const k = cvKeyOf(cls, date), step = cvStep[k] || (cvStep[k] = cvFirstStep(cls, date));
+  let h = '<div class="cv-head">' + (wide ? '<div class="cv-title">' + escHtml(cls) + '</div>' : '')
+    + '<div class="cv-when">' + escHtml(planDayLong(date) + (c.time ? ' · ' + c.time : '') + (sw.makeup ? ' · 보강' : '')) + '</div>'
+    + '<span class="cv-saved" id="cv-saved" role="status">' + cvSavedHtml() + '</span></div>';
+  if(sw.block) return h + '<div class="dc-flag hol">' + escHtml(sw.block) + '</div>';
+  if(!ss.length) return h + '<div class="cv-none">이 반에 학생이 없어요</div>';
+  h += '<div class="cv-steps" role="tablist" aria-label="수업 단계">' + [['att', '출석', p.a, p.n], ['hw', '숙제', p.h, p.hn], ['score', '점수', p.s, p.hn]].map(function(x){
+    const on = step === x[0];
+    return '<button type="button" role="tab" aria-selected="' + on + '" class="cv-step' + (on ? ' on' : '') + '" onclick="cvSetStep(\'' + x[0] + '\')"><span>' + x[1] + '</span>'
+      + (x[3] && x[2] >= x[3] ? '<b class="ok">✓</b>' : x[2] ? '<b class="mid">' + x[2] + '/' + x[3] + '</b>' : '') + '</button>';
+  }).join('') + '</div>';
+  if(step === 'att') h += cvRetestHtml(c, date, week, ss) + cvAttHtml(date, week, ss);
+  else if(step === 'hw') h += cvHwHtml(cls, date, week, ss);
+  else h += cvScoreHtml(date, week, ss);
+  const day = planClassesOn(date).filter(function(x){ return !x.off && !x.makeup; }), i = day.map(function(x){ return x.cls; }).indexOf(cls), nx = i >= 0 ? day[i + 1] : null;
+  if(nx) h += '<button type="button" class="cv-next" onclick="openClassDay(\'' + escHtml(nx.cls) + '\',\'' + date + '\')"><span>다음 수업 · ' + escHtml(nx.cls + (nx.time ? ' ' + nx.time : '')) + '</span>' + CV_SVG.chev + '</button>';
+  return h;
+}
+// 재시험 (출석 단계 맨 위) — 누르면 바로 저장, 한 번 더 누르면 미진행으로
+function cvRetestHtml(c, date, week, ss) {
+  const rows = ss.filter(function(s){ return !s.bogangFromCls && (getRetestTriggerWeek(s.id, week, s.cls) || isRetestDone(s.id, week, s.cls)); });
+  if(!rows.length) return '';
+  const dow = parseYmd(date).getDay();
+  const when = planTk() === 'K' ? ((minus20(c.start) ? planHm(minus20(c.start)) + ' · ' : '수업 20분 전 · ') + (c.place || '304호실')) : ((PLAN_RT_G5[dow] || '') + ' · ' + (appSettings['place|retest|G5TFS'] || '304호실'));
+  return '<section class="cv-sec" aria-label="재시험"><h3>재시험<span>' + escHtml(when) + '</span></h3>' + rows.map(function(s){
+    const tw = getRetestTriggerWeek(s.id, week, s.cls) || week, v = ((retests[s.id] || {})[tw] || {}).result || '';
+    return '<div class="cv-rt"><span class="nm">' + escHtml(s.name) + '</span>'
+      + '<button type="button" class="cv-rtb pass' + (v === 'pass' ? ' on' : '') + '" aria-pressed="' + (v === 'pass') + '" onclick="cvRt(\'' + s.id + '\',\'pass\')">통과</button>'
+      + '<button type="button" class="cv-rtb fail' + (v === 'fail' ? ' on' : '') + '" aria-pressed="' + (v === 'fail') + '" onclick="cvRt(\'' + s.id + '\',\'fail\')">미통과</button></div>';
+  }).join('') + '</section>';
+}
+async function cvRt(sid, v) {
+  const s = cvFind(sid), week = cvWeek(); if(!s) return;
+  const tw = getRetestTriggerWeek(sid, week, s.cls) || week, cur = ((retests[sid] || {})[tw] || {}).result || '';
+  cvSavedSet('ing');
+  const p = saveRetestResult(sid, week, cur === v ? '' : v);
+  cvRender();
+  const r = await p;
+  cvSavedSet(r && r.queued ? 'wait' : (r && r.ok === false ? 'err' : 'ok'));
+}
+// 출석
+const CV_ATT = [['present', '출석'], ['late', '지각'], ['absent', '결석'], ['bogang', '보강 →']];
+function cvAttPill(st, bg) {
+  if(!st) return '<span class="cv-pill empty">—</span>';
+  if(st === 'present') return '<span class="cv-pill">출석</span>';
+  if(st === 'late') return '<span class="cv-pill mid">지각</span>';
+  if(st === 'absent') return '<span class="cv-pill bad">결석</span>';
+  if(st === 'bogang') return '<span class="cv-pill info">보강 → ' + escHtml(((bg && bg.targetCls) || '반?') + (bg && bg.targetDate ? ' ' + planMd(bg.targetDate) : '')) + '</span>';
+  return '<span class="cv-pill">' + escHtml(st) + '</span>';
+}
+function cvAttHtml(date, week, ss) {
+  let h = '';
+  if(ss.every(function(s){ return !getAttStatus(s.id, date); }))
+    h += '<div class="cv-bulk"><button type="button" class="cv-bulk-btn" onclick="cvBulkAtt()">' + CV_SVG.ok + '모두 출석</button><div class="cv-hint">다른 학생만 눌러서 바꾸면 돼요</div></div>';
+  const own = getAllClasses().filter(function(x){ return x !== cvSel.cls; });
+  h += '<section class="cv-list" aria-label="출석">' + ss.map(function(s){
+    const st = getAttStatus(s.id, date), bg = getAttBogangInfo(s.id, date), key = 'att|' + s.id, open = cvOpen === key;
+    let r = '<div class="cv-item' + (open ? ' open' : '') + '"><button type="button" class="cv-line" aria-expanded="' + open + '" onclick="cvToggle(\'' + key + '\')">'
+      + '<span class="nm">' + escHtml(s.name) + (s.bogangFromCls ? '<i class="tag">보강 · ' + escHtml(s.bogangFromCls) + '</i>' : '') + '</span>' + cvAttPill(st, bg) + '</button>';
+    if(open) {
+      const opts = s.bogangFromCls ? CV_ATT.slice(0, 3) : CV_ATT;
+      r += '<div class="cv-opts n' + opts.length + '">' + opts.map(function(o){
+        return '<button type="button" class="cv-opt ' + o[0] + (st === o[0] ? ' on' : '') + '" aria-pressed="' + (st === o[0]) + '" onclick="cvSetAtt(\'' + s.id + '\',\'' + o[0] + '\')">' + o[1] + '</button>';
+      }).join('') + '</div>';
+      if(st === 'bogang') {
+        const cur = (bg && bg.targetCls) || '', other = cur && own.indexOf(cur) < 0;
+        r += '<div class="cv-bo"><select class="fi" aria-label="보강 갈 반" onchange="cvBoCls(\'' + s.id + '\',this)"><option value="">보강 갈 반</option>'
+          + own.map(function(x){ return '<option' + (cur === x ? ' selected' : '') + '>' + escHtml(x) + '</option>'; }).join('') + '<option value="__other__"' + (other ? ' selected' : '') + '>기타 선생님</option></select>'
+          + (other ? '<input type="text" class="fi" aria-label="선생님 이름" placeholder="선생님 이름" value="' + escHtml(cur) + '" onchange="cvBoOther(\'' + s.id + '\',this.value)">' : '')
+          + '<input type="date" class="fi" aria-label="보강 날짜" value="' + escHtml((bg && bg.targetDate) || '') + '" onchange="cvBoDate(\'' + s.id + '\',this.value)"></div>';
+      }
+      r += '<div class="cv-sub">' + obsChipHtml(s.id, week) + '</div>';
+    }
+    return r + '</div>';
+  }).join('') + '</section>';
+  h += '<div class="cv-foot"><button type="button" class="dc-link" onclick="obsWholeClass()">반 전체 관찰 태그</button></div>';
+  return h;
+}
+function cvAttVal(v) { return typeof v === 'object' && v ? JSON.stringify(v) : (v || ''); }
+function cvSetAtt(sid, status) {
+  if(!cvSel) return;
+  const date = cvSel.date, s = cvFind(sid); if(!s) return;
+  if(!attendance[sid]) attendance[sid] = {};
+  const cur = getAttStatus(sid, date);
+  let v;
+  if(status === 'bogang') v = cur === 'bogang' ? '' : {status: 'bogang', targetCls: '', targetDate: ''};
+  else v = cur === status ? '' : status;
+  attendance[sid][date] = v;
+  if(status !== 'bogang' || !v) cvOpen = '';
+  cvRender();
+  cvPost({action: 'saveAtt', name: s.name, cls: s.cls, date: date, status: cvAttVal(v)});
+}
+function cvBulkAtt() {
+  if(!cvSel) return;
+  const date = cvSel.date, list = cvRoster(cvSel.cls, date).filter(function(s){ return !getAttStatus(s.id, date); });
+  list.forEach(function(s){ if(!attendance[s.id]) attendance[s.id] = {}; attendance[s.id][date] = 'present'; });
+  cvOpen = ''; cvRender();
+  list.forEach(function(s){ cvPost({action: 'saveAtt', name: s.name, cls: s.cls, date: date, status: 'present'}); });
+  showToast(list.length + '명 출석으로 넣었어요', 's');
+}
+function cvBoSave(sid, patch) {
+  const date = cvSel.date, s = cvFind(sid); if(!s) return;
+  const cur = (attendance[sid] || {})[date], base = typeof cur === 'object' && cur ? cur : {status: 'bogang', targetCls: '', targetDate: ''};
+  if(!attendance[sid]) attendance[sid] = {};
+  attendance[sid][date] = Object.assign({}, base, {status: 'bogang'}, patch);
+  cvRender();
+  cvPost({action: 'saveAtt', name: s.name, cls: s.cls, date: date, status: JSON.stringify(attendance[sid][date])});
+}
+function cvBoCls(sid, sel) {
+  if(sel.value === '__other__') { const cur = (attendance[sid] || {})[cvSel.date]; if(typeof cur === 'object' && cur) { cur.targetCls = cur.targetCls && getAllClasses().indexOf(cur.targetCls) < 0 ? cur.targetCls : ' '; } cvRender(); return; }
+  cvBoSave(sid, {targetCls: sel.value});
+}
+function cvBoOther(sid, name) { cvBoSave(sid, {targetCls: String(name || '').trim()}); }
+function cvBoDate(sid, d) { cvBoSave(sid, {targetDate: d || ''}); }
+// 숙제
+function cvHwHtml(cls, date, week, ss) {
+  const isK = currentClass === 'KG6';
+  const here = ss.filter(function(s){ return cvHere(s, date); }), away = ss.filter(function(s){ return !cvHere(s, date); });
+  let h = '';
+  if(here.length && here.every(function(s){ return !cvHwState(s, week).has; }))
+    h += '<div class="cv-bulk"><button type="button" class="cv-bulk-btn" onclick="cvBulkHw()">' + CV_SVG.ok + '모두 다 해 옴</button><div class="cv-hint">안 해 온 학생만 눌러서 항목을 빼면 돼요</div></div>';
+  h += '<section class="cv-list" aria-label="숙제">' + here.map(function(s){
+    const st = cvHwState(s, week), key = 'hw|' + s.id, open = cvOpen === key;
+    let pill;
+    if(!st.has) pill = '<span class="cv-pill empty">—</span>';
+    else if(st.done >= st.n) pill = '<span class="cv-pill">다 함' + (isK ? ' · ' + st.total : '') + '</span>';
+    else if(!st.done) pill = '<span class="cv-pill bad">안 함' + (isK ? ' · ' + st.total : '') + '</span>';
+    else pill = '<span class="cv-pill mid">' + (isK ? '일부 · ' + st.total : '일부 ' + st.done + '/' + st.n) + '</span>';
+    let r = '<div class="cv-item' + (open ? ' open' : '') + '"><button type="button" class="cv-line" aria-expanded="' + open + '" onclick="cvToggle(\'' + key + '\')"><span class="nm">' + escHtml(s.name) + '</span>' + pill + '</button>';
+    if(open) {
+      const d = (homework[s.id] || {})[week] || {};
+      r += '<div class="cv-chks">' + getHwItems(s.cls, s.id).map(function(it){
+        const k = isK ? it.key : it, on = !!(d[k] || {}).done;
+        return '<button type="button" class="cv-chk' + (on ? ' on' : '') + '" aria-pressed="' + on + '" onclick="cvHwItem(\'' + s.id + '\',\'' + escHtml(k) + '\')"><span class="bx">✓</span><span class="tx">' + escHtml(isK ? it.label : it) + '</span>'
+          + (isK ? '<span class="pt">' + (it.max ? it.max + '점' : '선택') + '</span>' : '') + '</button>';
+      }).join('');
+      const auto = getAutoGivenPts(s.cls, s.id);
+      if(isK && auto) r += '<div class="cv-auto">기본 +' + auto + '점</div>';
+      const opt = getOptionalHwItems(s.cls, s.id);
+      if(opt.length) r += '<div class="cv-chk-h">선택 숙제 · 해 오면 Market Day +200</div>' + opt.map(function(it){
+        const k = 'opt_' + it.key, on = !!(d[k] || {}).done;
+        return '<button type="button" class="cv-chk' + (on ? ' on' : '') + '" aria-pressed="' + on + '" onclick="cvHwItem(\'' + s.id + '\',\'' + k + '\')"><span class="bx">✓</span><span class="tx">' + escHtml(it.label) + '</span><span class="pt">+200</span></button>';
+      }).join('');
+      r += '</div><div class="cv-sub"><button type="button" class="dc-link" onclick="cvHwAll(\'' + s.id + '\',true)">모두 체크</button><button type="button" class="dc-link" onclick="cvHwAll(\'' + s.id + '\',false)">모두 지우기</button>'
+        + '<button type="button" class="dc-link" onclick="openHwModal(\'' + s.id + '\',\'' + week + '\',\'' + date + '\')">Market Day 직접 입력 ›</button></div>';
+    }
+    return r + '</div>';
+  }).join('') + '</section>';
+  if(away.length) h += '<div class="cv-away">' + away.map(function(s){ return escHtml(s.name); }).join(', ') + ' — 결석·보강이라 숙제에서 빠져요</div>';
+  h += '<div class="cv-foot"><button type="button" class="dc-link" onclick="openGradeNew({cls:\'' + escHtml(cls) + '\',date:\'' + date + '\'})">숙제 채점 (AI) ›</button><button type="button" class="dc-link" onclick="openHwFeedback(\'' + week + '\')">숙제 피드백 보내기 ›</button></div>';
+  return h;
+}
+function cvHwEnsure(s, week) {
+  const sid = s.id, isK = currentClass === 'KG6';
+  if(!homework[sid]) homework[sid] = {};
+  if(!homework[sid][week]) homework[sid][week] = {};
+  const d = homework[sid][week];
+  getHwItems(s.cls, sid).forEach(function(h){ const k = isK ? h.key : h; if(!d[k] || typeof d[k] !== 'object') d[k] = isK ? {done: false, score: 0} : {done: false}; });
+  if(isK) getOptionalHwItems(s.cls, sid).forEach(function(h){ if(!d['opt_' + h.key]) d['opt_' + h.key] = {done: false}; });
+  if(cvSel) d._classDate = cvSel.date;
+  return d;
+}
+function cvHwSet(s, d, k, on) {
+  if(currentClass === 'KG6' && k.indexOf('opt_') !== 0) {
+    const h = getHwItems(s.cls, s.id).filter(function(x){ return x.key === k; })[0];
+    d[k] = {done: on, score: on ? ((h && h.max) || 0) : 0};
+  } else d[k] = {done: on};
+}
+function cvHwSave(s, week, now) {
+  const sid = s.id;
+  if(cvHwTimers[sid]) clearTimeout(cvHwTimers[sid].t);
+  const fn = function(){ delete cvHwTimers[sid]; cvPost({action: 'saveHw', name: s.name, cls: s.cls, week: week, total: calcHwTotal(sid, week, s.cls), detail: JSON.stringify(homework[sid][week] || {})}); cvDashLater(); };
+  if(now) { fn(); return; }
+  cvSavedSet('ing');
+  cvHwTimers[sid] = {t: setTimeout(fn, 500), fn: fn};
+}
+function cvFlush() {
+  Object.keys(cvHwTimers).forEach(function(k){ const x = cvHwTimers[k]; clearTimeout(x.t); x.fn(); });
+  if(cvScoreJob) { clearTimeout(cvScoreJob.t); const f = cvScoreJob.fn; cvScoreJob = null; f(); }
+}
+function cvHwItem(sid, k) {
+  const s = cvFind(sid), week = cvWeek(); if(!s) return;
+  const d = cvHwEnsure(s, week);
+  cvHwSet(s, d, k, !(d[k] || {}).done);
+  cvRender(); cvHwSave(s, week);
+}
+function cvHwAll(sid, on) {
+  const s = cvFind(sid), week = cvWeek(); if(!s) return;
+  const d = cvHwEnsure(s, week);
+  cvHwKeys(s).forEach(function(k){ cvHwSet(s, d, k, on); });
+  cvRender(); cvHwSave(s, week);
+}
+function cvBulkHw() {
+  if(!cvSel) return;
+  const date = cvSel.date, week = cvWeek();
+  const list = cvRoster(cvSel.cls, date).filter(function(s){ return cvHere(s, date) && !cvHwState(s, week).has; });
+  list.forEach(function(s){ const d = cvHwEnsure(s, week); cvHwKeys(s).forEach(function(k){ cvHwSet(s, d, k, true); }); });
+  cvOpen = ''; cvRender();
+  list.forEach(function(s){ cvHwSave(s, week, true); });
+  showToast(list.length + '명 숙제 다 함으로 넣었어요', 's');
+}
+// 점수 — 과목 칩 + 숫자판 (누르면 그 학생, 「다음」 = 다음 학생)
+function cvSubjNow() { const subs = getSubjects(); return subs.indexOf(cvSubj) >= 0 ? cvSubj : (cfg().retestSubject || subs[0]); }
+function cvScoreList() { return cvSel ? cvRoster(cvSel.cls, cvSel.date).filter(function(s){ return cvHere(s, cvSel.date); }) : []; }
+function cvKpSid() {
+  if(cvKp === '_done') return '';
+  const list = cvScoreList(), week = cvWeek(), subj = cvSubjNow();
+  if(cvKp && list.some(function(s){ return s.id === cvKp; })) return cvKp;
+  const m = list.filter(function(s){ return cvScoreVal(s.id, week, subj) === ''; })[0];
+  return m ? m.id : '';
+}
+function cvScoreHtml(date, week, ss) {
+  const subj = cvSubjNow(), isRt = subj === cfg().retestSubject, mdp = subj === 'MarketDay Points';
+  const list = ss.filter(function(s){ return cvHere(s, date); }), away = ss.filter(function(s){ return !cvHere(s, date); }), sel = cvKpSid();
+  let h = '<div class="cv-chips" role="group" aria-label="과목">' + getSubjects().map(function(t){
+    return '<button type="button" class="cv-chip' + (t === subj ? ' on' : '') + '" aria-pressed="' + (t === subj) + '" onclick="cvSetSubj(\'' + escHtml(t) + '\')">' + escHtml(subjShort(t)) + '</button>';
+  }).join('') + '</div>';
+  if(isRt && list.length) h += '<div class="cv-cut">' + escHtml(subjShort(subj)) + ' · ' + getRetestCutoff(list[0].cls, list[0].id) + '점부터 통과 — 아래는 재시험으로 표시돼요</div>';
+  h += '<section class="cv-list" aria-label="' + escHtml(subj) + ' 점수">' + list.map(function(s){
+    const v = cvScoreVal(s.id, week, subj), on = s.id === sel, fail = isRt && v !== '' && +v < getRetestCutoff(s.cls, s.id);
+    return '<button type="button" class="cv-sc' + (on ? ' on' : '') + '" aria-pressed="' + on + '" onclick="cvKpPick(\'' + s.id + '\')"><span class="nm">' + escHtml(s.name) + '</span>'
+      + (fail ? '<span class="tg">재시험</span>' : '') + '<span class="v' + (v === '' ? ' empty' : '') + '">' + (v === '' ? '—' : escHtml(v)) + '</span></button>';
+  }).join('') + '</section>';
+  if(away.length) h += '<div class="cv-away">' + away.map(function(s){ return escHtml(s.name); }).join(', ') + ' — 결석·보강이라 점수에서 빠져요</div>';
+  const st = sel ? list.filter(function(s){ return s.id === sel; })[0] : null, cur = st ? cvScoreVal(st.id, week, subj) : '';
+  h += '<section class="cv-kp" aria-label="숫자판"><div class="cv-kp-top"><span class="lb">' + (st ? escHtml(st.name) + ' · ' + escHtml(subjShort(subj)) : '모두 넣었어요 — 고칠 학생을 누르세요') + '</span><span class="val">' + (cur === '' ? '—' : escHtml(cur)) + '</span></div>'
+    + '<div class="cv-keys">' + ['1', '2', '3', '4', '5', '6', '7', '8', '9', 'del', '0', 'next'].map(function(x){
+      if(x === 'del') return '<button type="button" class="cv-key del" aria-label="한 글자 지우기" onclick="cvKpDel()">지움</button>';
+      if(x === 'next') return '<button type="button" class="cv-key next" aria-label="다음 학생" onclick="cvKpNext()">다음 ›</button>';
+      return '<button type="button" class="cv-key" onclick="cvKpIn(\'' + x + '\')">' + x + '</button>';
+    }).join('') + '</div>' + (mdp ? '<div class="cv-hint">Market Day는 점수가 100보다 클 수 있어요</div>' : '') + '</section>';
+  h += '<div class="cv-foot"><button type="button" class="dc-link" onclick="goTab(\'scores\')">성적 표 보기 ›</button></div>';
+  return h;
+}
+function cvSetSubj(t) { cvFlush(); cvSubj = t; cvKp = ''; cvKpFresh = false; cvRender(); }
+function cvKpPick(sid) { cvKp = sid; cvKpFresh = true; cvRender(); }
+function cvSetScore(sid, v) {
+  const s = cvFind(sid), week = cvWeek(), subj = cvSubjNow(); if(!s) return;
+  if(!scores[sid]) scores[sid] = [];
+  const i = scores[sid].findIndex(function(x){ return x.week === week && x.type === subj; });
+  if(v === '') { if(i >= 0) scores[sid].splice(i, 1); }
+  else if(i >= 0) { scores[sid][i].score = +v; scores[sid][i].date = cvSel.date; scores[sid][i].cls = s.cls; }
+  else scores[sid].push({week: week, type: subj, score: +v, date: cvSel.date, cls: s.cls, memo: ''});
+  cvRender();
+  if(v !== '') cvScoreSave();
+}
+function cvScoreSave() {
+  if(cvScoreJob) clearTimeout(cvScoreJob.t);
+  const cls = cvSel.cls, week = cvWeek(), ss = cvRoster(cls, cvSel.date);
+  const fn = function(){
+    cvScoreJob = null;
+    const items = [];
+    ss.forEach(function(s){ (scores[s.id] || []).filter(function(x){ return x.week === week; }).forEach(function(x){ items.push({cls: s.cls, name: s.name, week: x.week, type: x.type, score: x.score, date: x.date, memo: x.memo || ''}); }); });
+    if(items.length) cvPost({action: 'saveScores', cls: cls, week: week, scoreData: items});
+    cvDashLater();
+  };
+  cvSavedSet('ing');
+  cvScoreJob = {t: setTimeout(fn, 900), fn: fn};
+}
+function cvKpIn(d) {
+  const sid = cvKpSid(); if(!sid) return;
+  const subj = cvSubjNow(), mdp = subj === 'MarketDay Points';
+  const cur = cvKpFresh ? '' : cvScoreVal(sid, cvWeek(), subj), v = cur + d;
+  if(v.length > (mdp ? 5 : 3) || (!mdp && +v > 100)) return;
+  cvKp = sid; cvKpFresh = false;
+  cvSetScore(sid, String(+v));
+}
+function cvKpDel() {
+  const sid = cvKpSid(); if(!sid) return;
+  const cur = cvScoreVal(sid, cvWeek(), cvSubjNow());
+  cvKp = sid;
+  if(cvKpFresh) { cvKpFresh = false; cvSetScore(sid, ''); return; }
+  cvSetScore(sid, cur.slice(0, -1));
+}
+function cvKpNext() {
+  const sid = cvKpSid(); if(!sid) return;
+  const list = cvScoreList(), i = list.map(function(s){ return s.id; }).indexOf(sid), week = cvWeek(), subj = cvSubjNow();
+  let nx = i >= 0 && i < list.length - 1 ? list[i + 1] : null;
+  if(!nx) nx = list.filter(function(s){ return s.id !== sid && cvScoreVal(s.id, week, subj) === ''; })[0] || null;
+  if(!nx) { cvKp = '_done'; cvKpFresh = false; cvRender(); showToast('점수를 모두 넣었어요', 's'); return; }
+  cvKp = nx.id; cvKpFresh = true; cvRender();
+}
+document.addEventListener('visibilitychange', function(){ if(document.visibilityState === 'hidden') cvFlush(); });
+window.addEventListener('pagehide', cvFlush);
+(function(){
+  let t = null, last = null;
+  window.addEventListener('resize', function(){ clearTimeout(t); t = setTimeout(function(){ const w = cvWide(); if(w !== last) { last = w; if(curTab === 'attendance') cvRender(); } }, 150); });
+})();
+
 function addCardResizeHandles() {
   document.querySelectorAll('.card').forEach(function(card) {
     if (!card.querySelector('.card-rh')) {
