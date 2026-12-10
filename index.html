@@ -601,6 +601,142 @@ tr.changed td{background:rgba(79,156,249,.08)}
   .grid-4,.grid-3{grid-template-columns:repeat(2,1fr);gap:10px}
   .grid-2{grid-template-columns:1fr}
 }
+/* ── 🗓 2027 수업 플랜 · 달력 (v1.19) — 넓은 화면은 주 플랜 줄 + 반 칩, 폰은 작은 달력 + 그날 시트 ── */
+#d-plan-card .pl-head{padding:10px 12px 10px 18px}
+.pl-nav{display:flex;align-items:center;gap:2px}
+.pl-arrow{width:40px;height:40px;border-radius:10px;border:1px solid var(--border);background:var(--surface2);color:var(--text);font-family:inherit;font-size:22px;line-height:1;cursor:pointer}
+.pl-arrow:disabled{opacity:.3;cursor:default}
+.pl-month{min-width:92px;text-align:center;font-size:15px;font-weight:800}
+.pl-body{padding:12px 16px 16px;display:flex;flex-direction:column;gap:10px}
+.pl-load{padding:14px 18px;font-size:13px;color:var(--text2)}
+.pl-notes{display:grid;grid-template-columns:minmax(0,1fr);gap:2px 18px;background:var(--surface2);border-radius:10px;padding:8px 12px}
+.pl-notes.two{grid-template-columns:repeat(2,minmax(0,1fr))}
+.pl-note{display:flex;gap:8px;min-width:0;font-size:13px;line-height:1.5}
+.pl-note .k{flex-shrink:0;width:34px;padding-top:1px;font-size:11.5px;font-weight:700;color:var(--text2)}
+.pl-note .k.K{color:var(--yellow)}
+.pl-note .k.G{color:var(--accent)}
+.pl-legend{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;font-size:11.5px;color:var(--text2)}
+.pl-sw{display:inline-block;width:14px;height:10px;border-radius:3px;vertical-align:-1px;background:repeating-linear-gradient(135deg,var(--surface2) 0 3px,#3a4262 3px 6px)}
+.pl-hint{margin-left:auto}
+.pl-wk.vac,.pl-gc.vac,.pl-c.vac,.pl-box.vac,.pl-flag.vac{background:repeating-linear-gradient(135deg,var(--surface2) 0 5px,#252b44 5px 10px)}
+.pl-gwrap{overflow-x:auto}
+.pl-g{min-width:860px;display:grid;grid-template-columns:230px repeat(7,minmax(0,1fr));gap:4px}
+.pl-gh{text-align:center;font-size:11.5px;font-weight:700;color:var(--text2);padding:2px 0}
+.pl-gh.l{text-align:left;padding-left:4px}
+.pl-gh.sun{color:var(--red)}
+.pl-wk{display:flex;flex-direction:column;gap:3px;min-width:0;padding:8px 10px;border-radius:8px;background:var(--surface2);border:1px solid transparent}
+.pl-wk.now{border-color:var(--border2)}
+.pl-wk-t{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.pl-wk .lb{font-family:'DM Mono',monospace;font-size:11.5px;color:var(--text2)}
+.pl-wk .tt{font-size:14px;font-weight:800;line-height:1.35}
+.pl-wk .ln{font-size:12px;line-height:1.45;color:var(--text2)}
+.pl-wk.vac .tt,.pl-wk.vac .ln{color:#9aa3b5}
+.pl-gc{display:flex;flex-direction:column;gap:2px;min-width:0;min-height:90px;padding:4px;border-radius:8px;background:var(--surface2);border:1px solid transparent}
+.pl-gc.today{border-color:var(--accent)}
+.pl-gn{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:24px;padding:0 4px;border:none;border-radius:6px;background:transparent;color:var(--text);font-family:'DM Mono',monospace;font-size:13px;cursor:pointer}
+.pl-gn:hover{background:rgba(255,255,255,.06)}
+.pl-gn.red{color:var(--red)}
+.pl-gc.vac .pl-gn{color:#9aa3b5}
+.pl-gc.today .pl-gn>span:first-child{color:#8cc0ff;font-weight:700}
+.pl-gn .m{font-size:12px}
+.pl-chip{display:block;width:100%;min-height:24px;padding:2px 5px;border-radius:6px;border:1px solid rgba(79,156,249,.35);background:rgba(79,156,249,.1);color:#d4e5ff;font-family:inherit;font-size:11.5px;line-height:1.4;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer}
+.pl-chip:hover{background:rgba(79,156,249,.22)}
+.pl-chip.mk{border-color:rgba(52,211,153,.4);background:rgba(52,211,153,.1);color:#c6f6e3}
+.pl-tag{padding:0 4px;font-size:11px;line-height:1.5;color:#9aa3b5}
+.pl-tag.hol{color:var(--red)}
+.pl-tag.off{color:var(--yellow)}
+.pl-cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px}
+.pl-dh{text-align:center;font-size:11.5px;font-weight:700;color:var(--text2);padding-bottom:2px}
+.pl-dh.sun{color:var(--red)}
+.pl-c{position:relative;display:flex;flex-direction:column;align-items:flex-start;justify-content:space-between;height:46px;min-width:0;padding:5px 6px 6px;border-radius:8px;border:1px solid transparent;background:var(--surface2);color:var(--text);font-family:inherit;text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.pl-c .n{font-family:'DM Mono',monospace;font-size:12.5px;line-height:1.1}
+.pl-c .n.long{font-size:11px}
+.pl-c .d{font-size:7.5px;letter-spacing:1.5px;line-height:1;color:var(--accent)}
+.pl-c .d.off{font-size:10.5px;font-weight:700;letter-spacing:0;color:#9aa3b5}
+.pl-c .m{position:absolute;top:4px;right:5px;font-size:11px;line-height:1}
+.pl-c.red .n{color:var(--red)}
+.pl-c.vac .n{color:#9aa3b5}
+.pl-c.today .n{color:#8cc0ff;font-weight:700}
+.pl-c.sel{background:rgba(79,156,249,.2);border-color:var(--accent)}
+.pl-sheet{margin-top:4px;border:1px solid var(--border2);border-radius:12px;padding:14px}
+.pl-sh-head{margin-bottom:12px}
+.pl-sh-t{font-size:18px;font-weight:800;letter-spacing:-.3px}
+.pl-sh-s{margin-top:2px;font-size:12.5px;color:var(--text2)}
+.pl-day,.pl-cols,.pl-col{display:flex;flex-direction:column;gap:14px;min-width:0}
+.pl-day section{min-width:0}
+.pl-flag{border-radius:10px;padding:9px 12px;font-size:13px;font-weight:700;line-height:1.5}
+.pl-flag.vac{color:#c3cad6}
+.pl-flag.hol{background:rgba(248,113,113,.12);color:var(--red)}
+.pl-flag.off{background:rgba(251,191,36,.1);color:var(--yellow)}
+.pl-h3{margin:0 0 6px;font-size:12px;font-weight:700;color:var(--text2)}
+.pl-h3.g{color:var(--green)}
+.pl-cls{display:flex;align-items:center;gap:10px;padding:6px 8px 6px 12px;background:var(--surface2);border:1px solid var(--border);border-radius:10px}
+.pl-cls+.pl-cls{margin-top:6px}
+.pl-ct{width:44px;flex-shrink:0;font-family:'DM Mono',monospace;font-size:13px;color:var(--text2)}
+.pl-cm{flex:1;min-width:0}
+.pl-cn{font-size:14.5px;font-weight:700}
+.pl-cs{font-size:11.5px;line-height:1.4;color:var(--text2)}
+.pl-go{min-height:44px;flex-shrink:0;padding:0 12px;border-radius:9px;border:1px solid var(--accent);background:rgba(79,156,249,.12);color:#8cc0ff;font-family:inherit;font-size:13px;font-weight:700;cursor:pointer}
+.pl-box{padding:10px 12px;background:var(--surface2);border:1px solid var(--border);border-radius:12px}
+.pl-box.vac b{color:#c3cad6}
+.pl-box .pl-v{font-size:13px;color:#c3cad6;margin-top:2px}
+.pl-bt{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:4px}
+.pl-bt b{font-size:15.5px;font-weight:800;letter-spacing:-.2px}
+.pl-pre{font-family:'DM Mono',monospace;font-size:12px;color:var(--text2)}
+.pl-row{display:flex;gap:10px;padding:5px 0;border-top:1px dashed var(--border);font-size:13.5px;line-height:1.5}
+.pl-row .l{flex-shrink:0;width:48px;padding-top:2px;font-size:11.5px;font-weight:700;color:var(--text2)}
+.pl-row .v{min-width:0;overflow-wrap:anywhere}
+.pl-focus{padding:4px 12px 10px;background:rgba(52,211,153,.08);border:1px solid rgba(52,211,153,.28);border-radius:12px}
+.pl-focus .pl-row{border-top:none}
+.pl-focus .pl-row .l{color:var(--green)}
+.pl-more{margin-top:6px;width:100%;min-height:40px;border-radius:9px;border:1px solid rgba(52,211,153,.35);background:transparent;color:var(--green);font-family:inherit;font-size:13px;font-weight:700;cursor:pointer}
+.pl-rt{display:flex;gap:8px;font-size:13px;line-height:1.5}
+.pl-rt+.pl-rt{margin-top:4px}
+.pl-rt i{flex-shrink:0;width:6px;height:6px;margin-top:7px;border-radius:50%;background:var(--red)}
+.pl-note2{margin-top:4px;font-size:11.5px;color:var(--text2)}
+.pl-none{font-size:13px;color:var(--text2)}
+.pl-none.box{padding:11px 12px;border-radius:10px;background:var(--surface2)}
+.pl-todo{display:flex;align-items:flex-start;gap:8px;width:100%;padding:6px 0;font-size:13.5px;line-height:1.45;color:var(--text)}
+button.pl-todo{border:none;background:none;font-family:inherit;text-align:left;cursor:pointer;min-height:36px}
+.pl-ck,.pl-ck0{width:20px;height:20px;flex-shrink:0;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:800;color:#0d0f14}
+.pl-ck{border:1.5px solid var(--text2)}
+.pl-ck0{border:1.5px solid transparent}
+.pl-todo.on .pl-ck{background:var(--green);border-color:var(--green)}
+.pl-todo.on .t{color:var(--text2);text-decoration:line-through}
+.pl-mk{width:16px;flex-shrink:0;text-align:center;font-weight:700;color:var(--text2)}
+.pl-mk.md{color:var(--orange)}
+.pl-mk.ms{color:var(--green)}
+.pl-mk.mp{color:#c3cad6}
+.pl-mk.mh{color:var(--red)}
+.pl-mk.mv{color:#9aa3b5}
+.pl-todo .t{min-width:0;overflow-wrap:anywhere}
+.pl-memo{display:flex;align-items:center;gap:10px;padding:4px 4px 4px 12px;background:var(--surface2);border-radius:10px}
+.pl-memo .t{flex:1;min-width:0;font-size:13.5px;line-height:1.55;padding:6px 0;overflow-wrap:anywhere}
+.pl-memo .t.empty{font-size:12.5px;color:var(--text2)}
+.pl-link{min-height:40px;padding:0 12px;border:none;border-radius:8px;background:transparent;color:#8cc0ff;font-family:inherit;font-size:13px;font-weight:700;cursor:pointer;flex-shrink:0}
+.pl-ta{display:block;width:100%;min-height:84px;padding:8px 10px;border-radius:9px;border:1px solid var(--border);background:var(--surface2);color:var(--text);font-family:inherit;font-size:14px;line-height:1.5;resize:vertical;box-sizing:border-box}
+.pl-btns{display:flex;gap:6px;justify-content:flex-end;margin-top:6px}
+.pl-modal .pl-mhead{display:flex;align-items:flex-start;gap:10px;margin-bottom:14px}
+.pl-modal .pl-mhead>div{flex:1;min-width:0}
+.pl-modal .modal-title{margin-bottom:2px}
+.pl-msub{font-size:12.5px;line-height:1.5;color:var(--text2)}
+.pl-x{width:40px;height:40px;flex-shrink:0;border-radius:10px;border:1px solid var(--border);background:var(--surface2);color:var(--text);font-family:inherit;font-size:16px;cursor:pointer}
+.pl-dsec{margin-bottom:14px}
+.pl-dh2{margin-bottom:4px;font-size:12px;font-weight:700;color:var(--text2)}
+.pl-dl{font-size:14px;line-height:1.6;overflow-wrap:anywhere}
+.pl-dl.dim{font-size:12.5px;color:var(--text2)}
+.pl-dsec.hl{padding:8px 12px;border-radius:10px;background:rgba(52,211,153,.08);border:1px solid rgba(52,211,153,.28)}
+.pl-dsec.hl .pl-dh2,.pl-dsec.re .pl-dh2{color:var(--green)}
+.pl-q{padding:8px 12px;border-radius:8px;background:var(--surface2);font-size:14px;line-height:1.6;overflow-wrap:anywhere}
+@media(min-width:900px){#modal-plan-day .pl-cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;align-items:start}}
+@media(max-width:640px){
+  #d-plan-card .pl-head{padding:8px 8px 8px 14px}
+  .pl-arrow,.pl-x{width:44px;height:44px}
+  .pl-body{padding:10px 10px 12px}
+  .pl-sheet{padding:12px}
+  button.pl-todo,.pl-link,.pl-more{min-height:44px}
+  .pl-note{font-size:12.5px}
+}
 /* ── 하단 네비게이션 (모바일 전용) ── */
 .mobile-nav{display:none;position:fixed;bottom:0;left:0;right:0;height:56px;background:var(--surface);border-top:1px solid var(--border);z-index:200;align-items:stretch}
 .mn-item{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;cursor:pointer;color:var(--text3);font-size:9px;font-weight:500;padding:4px 2px;border:none;background:transparent;transition:color .15s;-webkit-tap-highlight-color:transparent;font-family:'Noto Sans KR',sans-serif}
@@ -896,13 +1032,14 @@ tr.changed td{background:rgba(79,156,249,.08)}
 
       <!-- ══════════ DASHBOARD ══════════ -->
       <div class="tab-page active" id="tab-dashboard">
-       <div class="dash-cols"><div class="dash-col">
         <div class="card" id="d-brief-card">
           <div class="card-header"><div class="card-title" id="d-brief-title">📣 오늘의 브리핑</div><button class="btn btn-ghost btn-sm" onclick="showBriefing()">크게 보기</button></div>
           <div id="d-brief"><div class="wk-empty" style="padding:12px 16px">데이터 로딩 중...</div></div>
         </div>
+        <!-- 🗓 2027 수업 플랜 · 달력 (브리핑 바로 아래, 전체 폭) -->
+        <div class="card" id="d-plan-card"><div id="d-plan"></div></div>
+       <div class="dash-cols"><div class="dash-col">
         <div class="card" id="d-send-card"><div class="card-header"><div class="card-title">📨 이번 주 발송</div><button class="btn btn-ghost btn-sm" onclick="goTab('send')">발송 화면</button></div><div id="d-send"></div></div>
-       </div><div class="dash-col">
         <div class="grid-4">
           <div class="stat-card"><div class="stat-label">총 학생</div><div class="stat-value" style="color:var(--accent)" id="d-total">—</div><div style="font-size:11px;color:var(--text3);margin-top:2px" id="d-total-sub"></div></div>
           <div class="stat-card"><div class="stat-label">이번 주 평균</div><div class="stat-value" style="color:var(--green)" id="d-avg">—</div><div class="stat-note" id="d-avg-sub"></div></div>
@@ -917,6 +1054,7 @@ tr.changed td{background:rgba(79,156,249,.08)}
         </div>
 
         <div id="scheduleRow" style="display:none"></div>
+       </div><div class="dash-col">
         <div class="grid-2">
           <div style="display:flex;flex-direction:column;gap:14px">
             <div class="card collapsible" data-ck="hw">
@@ -1246,6 +1384,20 @@ tr.changed td{background:rgba(79,156,249,.08)}
   </div>
 </div>
 
+<!-- 🗓 수업 플랜: 그날 시트 (넓은 화면에서 날짜를 누르면) · SPK·티치백 레슨 자세히 -->
+<div class="modal-overlay" id="modal-plan-day" onclick="if(event.target===this)closeModal('modal-plan-day')">
+  <div class="modal wide pl-modal" role="dialog" aria-labelledby="plan-day-title">
+    <div class="pl-mhead"><div><div class="modal-title" id="plan-day-title">그날 할 일</div><div class="pl-msub" id="plan-day-sub"></div></div><button type="button" class="pl-x" onclick="closeModal('modal-plan-day')" aria-label="닫기">✕</button></div>
+    <div id="plan-day-body"></div>
+  </div>
+</div>
+<div class="modal-overlay" id="modal-plan" onclick="if(event.target===this)closeModal('modal-plan')">
+  <div class="modal pl-modal" role="dialog" aria-labelledby="plan-d-title">
+    <div class="pl-mhead"><div><div class="modal-title" id="plan-d-title">레슨 자세히</div><div class="pl-msub" id="plan-d-sub"></div></div><button type="button" class="pl-x" onclick="closeModal('modal-plan')" aria-label="닫기">✕</button></div>
+    <div id="plan-d-body"></div>
+  </div>
+</div>
+
 <!-- JUDGE RULES (판정 기준) -->
 <div class="modal-overlay" id="modal-judge-rules">
   <div class="modal">
@@ -1439,7 +1591,7 @@ tr.changed td{background:rgba(79,156,249,.08)}
 <div class="toast" id="toast"></div>
 
 <script>
-const APP_VERSION = '1.18.2';
+const APP_VERSION = '1.19.0';
 document.addEventListener('DOMContentLoaded', function() {
   const el = document.getElementById('versionBadge');
   if(el) el.textContent = 'v' + APP_VERSION;
@@ -1827,6 +1979,13 @@ const HOLIDAYS = [
   ['2026-09-24','2026-09-26'],
   ['2026-10-03','2026-10-09'],
   ['2026-12-21','2026-12-26'],
+  // 2027 휴가 (수업 플랜 마스터 4장)
+  ['2027-02-08','2027-02-10'],
+  ['2027-05-01','2027-05-07'],
+  ['2027-07-17','2027-07-23'],
+  ['2027-09-13','2027-09-15'],
+  ['2027-10-04','2027-10-09'],
+  ['2027-12-23','2027-12-29'],
 ];
 const MAX_HOLIDAY_LOOKBACK = 6;
 function isHoliday(dateStr) {
@@ -1995,7 +2154,7 @@ function goTab(id, el) {
   const ctEl = document.querySelector('.content'); if(ctEl && !sameTab) ctEl.scrollTop = 0;
   if(id==='report' && typeof renderAiRepCard==='function') renderAiRepCard();
   if(id==='message' && typeof renderNoticeCard==='function') renderNoticeCard();
-  if(id==='dashboard') { if((students[currentClass]||[]).length) renderDashboard(); }
+  if(id==='dashboard') { renderPlanCard(); if((students[currentClass]||[]).length) renderDashboard(); }
   if(id==='students') { initStudentFilters(); renderStudentList(); }
   if(id==='scores') {
     initScoreSelects(); renderScoreEntry(); renderScoreView();
@@ -2026,6 +2185,7 @@ function enterClass(cls) {
   document.getElementById('sidebarClass').textContent = cfg().label;
   document.getElementById('footerClass').textContent = cfg().label;
   renderTrackSeg();
+  renderPlanCard();
   const tbc = document.getElementById('topbarClass'); if(tbc) tbc.textContent = cfg().label;
   // 대시보드 로딩 중 상태 표시
   const hwEl = document.getElementById('d-hw-incomplete');
@@ -2920,6 +3080,7 @@ function renderDashboard() {
   }
   renderJudgeCard();
   renderBriefCard();
+  renderPlanCard();
   if(orgActive()) renderOrg();
   renderDashboardHwIncomplete();
   hwRefreshCount();
@@ -7272,6 +7433,434 @@ function focusDiff(ids) {
   try { localStorage.setItem(k, JSON.stringify(st)); } catch(e) { /* 저장 안 돼도 브리핑은 계속 */ }
   return st.prevIds ? ids.filter(function(x){ return !st.prevIds.includes(x); }) : [];
 }
+/* ═══════════════════════════════════════════════════════
+   🗓 2027 수업 플랜 · 달력 (v1.19) — 대시보드 브리핑 바로 아래
+   - 데이터: plan2027.js (window.PLAN2027, 「2027_수업플랜_앱개발_마스터_v1」 4~7장)
+   - 넓은 화면(카드 폭 860px 이상) = 주 플랜 줄 + 날짜 칸에 반 이름 → 반 = 출석·숙제, 날짜 = 그날 시트(창)
+   - 좁은 화면(폰) = 작은 달력 + 고른 날의 그날 시트가 아래에 펼쳐짐
+   - 주 메모·할 일 체크: appSettings 'plan|트랙|월요일' → {"memo": "...", "done": ["항목 글"]} (모든 기기 같이)
+═══════════════════════════════════════════════════════ */
+let planYm = '', planSel = '', planMemoEdit = '', planModalDs = '', planWideLast = null;
+const PLAN_ACT = /^[□◆▶]/;
+const PLAN_RT_G5 = {4: '목 오후 3:30', 5: '금 오후 3:30', 6: '토 오전 9:30 · 오후 4:10'};
+function planTk() { return currentClass === 'KG6' ? 'K' : 'G'; }
+function planData() { return window.PLAN2027 || null; }
+function planWeeks() { const P = planData(); return P ? P.weeks : []; }
+function planMonths() { const P = planData(); return P ? Object.keys(P.months).sort() : []; }
+function planMonOf(ds) { const d = parseYmd(ds); return addDays(ds, -((d.getDay() + 6) % 7)); }
+function planWeekOf(ds) {
+  const P = planData(); if(!P) return null;
+  if(!P._byMon) { P._byMon = {}; P.weeks.forEach(function(w){ P._byMon[w.mon] = w; }); }
+  return P._byMon[planMonOf(ds)] || null;
+}
+function planLoad(cb) {
+  if(planData()) { if(cb) cb(); return; }
+  planLoad.cbs = (planLoad.cbs || []).concat(cb ? [cb] : []);
+  if(planLoad.busy) return;
+  planLoad.busy = true;
+  const s = document.createElement('script');
+  s.src = 'plan2027.js?v=' + APP_VERSION;
+  s.onload = function(){ planLoad.busy = false; const c = planLoad.cbs || []; planLoad.cbs = []; c.forEach(function(f){ try { f(); } catch(e) {} }); };
+  s.onerror = function(){
+    planLoad.busy = false; s.remove();
+    const el = document.getElementById('d-plan');
+    if(el) el.innerHTML = '<div class="pl-load">수업 플랜을 못 불러왔어요. <button type="button" class="pl-link" onclick="renderPlanCard()">다시 불러오기</button></div>';
+  };
+  document.head.appendChild(s);
+}
+function planToMin(t) { const m = String(t || '').match(/^(\d{1,2}):(\d{2})/); return m ? (+m[1]) * 60 + (+m[2]) : 9999; }
+function planHm(t) { const m = String(t || '').match(/^(\d{1,2}):(\d{2})/); return m ? (+m[1]) + ':' + m[2] : ''; }
+function planDateLong(ds) { const d = parseYmd(ds); return (d.getMonth()+1) + '월 ' + d.getDate() + '일 (' + DOW_KO[d.getDay()] + ')'; }
+function planMd(ds) { return mdLabel(ds); }
+// 그날 이 트랙에서 수업하는 반 (반설정 요일·시작 시간순) + 그날 보강
+function planClassesOn(ds) {
+  const dow = parseYmd(ds).getDay(), mine = getAllClasses(), out = [];
+  (classSettings || []).forEach(function(r){
+    const cls = String(r['반'] || '').trim();
+    if(!cls || String(r['사용'] || 'Y').trim().toUpperCase() === 'N') return;
+    if(r['반구분'] && r['반구분'] !== currentClass) return;
+    if(mine.indexOf(cls) < 0 || getClassDayOfWeek(cls) !== dow) return;
+    out.push({cls: cls, time: planHm(r['시작']), start: r['시작'] || '', place: r['재시험장소'] || '304호실', off: isClassOff(cls, ds)});
+  });
+  (schedRows || []).forEach(function(r){
+    if(r.k === '보강' && r.d === ds && r.cls && r.cls !== '전체' && schedMine(r) && mine.indexOf(r.cls) >= 0)
+      out.push({cls: r.cls, time: '', start: '', place: '', off: false, makeup: true, from: r.m || ''});
+  });
+  return out.sort(function(a, b){ return planToMin(a.start) - planToMin(b.start) || a.cls.localeCompare(b.cls); });
+}
+function planDueSet() {
+  const set = {};
+  reportItems.forEach(function(r){ if(r['마감'] && r['단계'] !== '발송 완료') set[r['마감']] = 1; });
+  inboxItems.forEach(function(r){ if(r['마감'] && r['상태'] !== '완료') set[r['마감']] = 1; });
+  return set;
+}
+function planCell(ds, dueSet) {
+  const P = planData(), tk = planTk(), w = planWeekOf(ds), x = w ? w[tk] : null;
+  const cl = planClassesOn(ds), run = cl.filter(function(c){ return !c.off; });
+  const vac = isHoliday(ds), hol = P.hol[ds] || null, d = parseYmd(ds);
+  let mark = '', mc = '';
+  if(tk === 'K' && x && !x.vac && x.mn && run.length) { mark = '★'; mc = 'var(--yellow)'; }
+  if((P.due[ds] || []).some(function(t){ return t[0] === tk || t[0] === 'C'; }) || (dueSet && dueSet[ds])) { mark = '◆'; mc = 'var(--orange)'; }
+  if(hol && run.length) { mark = '※'; mc = 'var(--red)'; }
+  return {ds: ds, d: d, dow: d.getDay(), vac: vac, hol: hol, cl: cl, run: run, mark: mark, mc: mc, today: ds === todayYmd()};
+}
+function planState(mon) { try { return JSON.parse(appSettings['plan|' + currentClass + '|' + mon] || '{}') || {}; } catch(e) { return {}; } }
+async function planSave(mon, st, msg) {
+  const key = 'plan|' + currentClass + '|' + mon;
+  appSettings[key] = JSON.stringify(st);
+  planRefresh();
+  const res = await saveRecord('appSettings', {id: key, '반구분': '', '값': appSettings[key], '수정': nowStamp()});
+  if(res && res.ok && msg) showToast(msg, 's');
+}
+function planBadgeHtml(x, tk) {
+  if(!x || x.vac) return '';
+  if(tk === 'K') return x.mn ? '<span class="badge b-yellow">★ 월내문</span>' : '';
+  if(x.kind === 'SPK') return '<span class="badge b-blue">SPK</span>';
+  if(x.kind === 'TB') return '<span class="badge b-purple">티치백</span>';
+  return '<span class="badge b-gray">2028</span>';
+}
+function planRowsOf(x, skip) { return (x.r || []).filter(function(p){ return !skip || skip.indexOf(p[0]) < 0; }); }
+function planLine(x, tk) {
+  if(!x) return '';
+  if(x.vac) return '휴가 — ' + x.s;
+  if(tk === 'K') return x.r.map(function(p){ return p[0] + ' ' + p[1]; }).join(' · ');
+  return planRowsOf(x, ['다시 쓰기', '워밍업']).map(function(p){ return (p[0] === '※' ? '※ ' : p[0] + ' ') + p[1]; }).join(' · ');
+}
+function planTitle(x, tk) { if(!x) return ''; if(x.vac) return '휴가'; return tk === 'K' ? x.t + ' · ' + x.s : x.t; }
+
+/* ── 카드 ── */
+function planWide() {
+  const card = document.getElementById('d-plan-card');
+  const w = card ? card.clientWidth : 0;
+  return w ? w >= 860 : window.innerWidth >= 1180;
+}
+function planDefaultYm() {
+  const ms = planMonths(), w = planWeekOf(todayYmd()), ws = planWeeks();
+  if(w) return w.ym;
+  return todayYmd() < ws[0].mon ? ms[0] : ms[ms.length - 1];
+}
+function planMonthWeeks(ym) { return planWeeks().filter(function(w){ return w.ym === ym; }); }
+function planDefaultSel(ym) {
+  const ws = planMonthWeeks(ym), t = todayYmd();
+  if(ws.some(function(w){ return t >= w.mon && t <= w.end; })) return t;
+  for(let i = 0; i < ws.length; i++) for(let k = 0; k < 7; k++) {
+    const ds = addDays(ws[i].mon, k);
+    if(!isHoliday(ds) && planClassesOn(ds).some(function(c){ return !c.off; })) return ds;
+  }
+  return ws.length ? ws[0].mon : t;
+}
+function renderPlanCard() {
+  const el = document.getElementById('d-plan'); if(!el) return;
+  if(!CLASS_CONFIG[currentClass]) return;
+  if(!planData()) {
+    if(!el.innerHTML) el.innerHTML = '<div class="pl-load">수업 플랜 불러오는 중...</div>';
+    planLoad(function(){ renderPlanCard(); try { renderBriefCard(); } catch(e) {} });
+    return;
+  }
+  const P = planData(), tk = planTk(), ms = planMonths();
+  if(!planYm || ms.indexOf(planYm) < 0) planYm = planDefaultYm();
+  if(!planSel || planMonthWeeks(planYm).every(function(w){ return planSel < w.mon || planSel > w.end; })) planSel = planDefaultSel(planYm);
+  const wide = planWide(); planWideLast = wide;
+  const mi = ms.indexOf(planYm), mo = parseInt(planYm.slice(5), 10);
+  let h = '<div class="card-header pl-head"><div class="card-title">🗓 수업 플랜</div>'
+    + '<div class="pl-nav"><button type="button" class="pl-arrow" aria-label="이전 달"' + (mi > 0 ? '' : ' disabled') + ' onclick="planMonth(-1)">‹</button>'
+    + '<div class="pl-month" aria-live="polite">2027년 ' + mo + '월</div>'
+    + '<button type="button" class="pl-arrow" aria-label="다음 달"' + (mi < ms.length - 1 ? '' : ' disabled') + ' onclick="planMonth(1)">›</button></div></div>';
+  h += '<div class="pl-body">';
+  const nt = P.months[planYm] || {}, notes = (nt[tk] || []).map(function(t){ return [tk === 'K' ? 'KG6' : 'G5', t, tk]; })
+    .concat((nt.C || []).map(function(t){ return ['공통', t, 'C']; }));
+  if(notes.length) h += '<div class="pl-notes' + (wide ? ' two' : '') + '">' + notes.map(function(n){
+    return '<div class="pl-note"><span class="k ' + n[2] + '">' + n[0] + '</span><span>' + escHtml(n[1]) + '</span></div>';
+  }).join('') + '</div>';
+  h += '<div class="pl-legend">' + (tk === 'K' ? '<span><b style="color:var(--yellow)">★</b> 월내문</span>' : '')
+    + '<span><b style="color:var(--orange)">◆</b> 마감</span><span><b style="color:var(--red)">※</b> 공휴일 수업</span>'
+    + '<span><b style="color:var(--accent)">●</b> 수업 반</span><span><i class="pl-sw"></i> 휴가</span>'
+    + (wide ? '<span class="pl-hint">반을 누르면 출석·숙제, 날짜를 누르면 그날 할 일</span>' : '') + '</div>';
+  h += wide ? planGridHtml() : planCalHtml();
+  h += '</div>';
+  el.innerHTML = h;
+}
+function planRefresh() {
+  renderPlanCard();
+  if(planModalDs && document.getElementById('modal-plan-day').classList.contains('open')) planOpenDay(planModalDs, true);
+}
+function planMonth(d) {
+  const ms = planMonths(), i = ms.indexOf(planYm) + d;
+  if(i < 0 || i >= ms.length) return;
+  planYm = ms[i]; planSel = planDefaultSel(planYm); planMemoEdit = '';
+  renderPlanCard();
+}
+const PLAN_HEAD = ['월', '화', '수', '목', '금', '토', '일'];
+// 넓은 화면 (시안 A): 왼쪽 주 플랜 칸 + 날짜 칸마다 반 이름
+function planGridHtml() {
+  const tk = planTk(), due = planDueSet(), now = planMonOf(todayYmd());
+  let h = '<div class="pl-gwrap"><div class="pl-g"><div class="pl-gh l">주 · 플랜</div>'
+    + PLAN_HEAD.map(function(t, i){ return '<div class="pl-gh' + (i === 6 ? ' sun' : '') + '">' + t + '</div>'; }).join('');
+  planMonthWeeks(planYm).forEach(function(w){
+    const x = w[tk];
+    h += '<div class="pl-wk' + (x.vac ? ' vac' : '') + (w.mon === now ? ' now' : '') + '">'
+      + '<div class="pl-wk-t"><span class="lb">' + escHtml(w.label) + (tk === 'G' && x.pre ? ' · ' + escHtml(x.pre) : '') + '</span>' + planBadgeHtml(x, tk) + '</div>'
+      + '<div class="tt">' + escHtml(planTitle(x, tk)) + '</div><div class="ln">' + escHtml(x.vac ? x.s : planLine(x, tk)) + '</div></div>';
+    for(let k = 0; k < 7; k++) {
+      const c = planCell(addDays(w.mon, k), due), d = c.d;
+      const num = (d.getDate() === 1 || (k === 0 && c.ds.slice(0, 7) !== planYm)) ? planMd(c.ds) : String(d.getDate());
+      h += '<div class="pl-gc' + (c.vac ? ' vac' : '') + (c.today ? ' today' : '') + '">'
+        + '<button type="button" class="pl-gn' + (c.dow === 0 || c.hol ? ' red' : '') + '" onclick="planOpenDay(\'' + c.ds + '\')" aria-label="' + escHtml(planDateLong(c.ds)) + ' 그날 할 일">'
+        + '<span>' + num + '</span>' + (c.mark ? '<span class="m" style="color:' + c.mc + '">' + c.mark + '</span>' : '') + '</button>'
+        + (c.hol ? '<span class="pl-tag hol">' + escHtml(c.hol.n) + '</span>' : '')
+        + (c.vac ? '<span class="pl-tag">휴가</span>' : '')
+        + c.run.map(function(x2){
+          return '<button type="button" class="pl-chip' + (x2.makeup ? ' mk' : '') + '" onclick="planGo(\'' + escHtml(x2.cls) + '\',\'' + c.ds + '\')" title="' + escHtml(x2.cls) + ' 출석·숙제">'
+            + (x2.makeup ? '보강 ' : (x2.time ? x2.time + ' ' : '')) + escHtml(x2.cls) + '</button>';
+        }).join('')
+        + c.cl.filter(function(x2){ return x2.off && !c.vac; }).map(function(x2){ return '<span class="pl-tag off">' + escHtml(x2.cls) + ' 휴원</span>'; }).join('')
+        + '</div>';
+    }
+  });
+  return h + '</div></div>';
+}
+// 좁은 화면 (시안 B): 작은 달력 + 고른 날의 그날 시트
+function planCalHtml() {
+  const due = planDueSet();
+  let h = '<div class="pl-cal">' + PLAN_HEAD.map(function(t, i){ return '<div class="pl-dh' + (i === 6 ? ' sun' : '') + '">' + t + '</div>'; }).join('');
+  planMonthWeeks(planYm).forEach(function(w){
+    for(let k = 0; k < 7; k++) {
+      const c = planCell(addDays(w.mon, k), due), d = c.d;
+      const lbl = (d.getDate() === 1 || (k === 0 && c.ds.slice(0, 7) !== planYm)) ? planMd(c.ds) : String(d.getDate());
+      const n = c.run.length;
+      h += '<button type="button" class="pl-c' + (c.vac ? ' vac' : '') + (c.dow === 0 || c.hol ? ' red' : '') + (c.today ? ' today' : '') + (c.ds === planSel ? ' sel' : '') + '"'
+        + ' onclick="planPick(\'' + c.ds + '\')" aria-label="' + escHtml(planDateLong(c.ds) + (n ? ' · 수업 ' + n + '반' : '') + (c.vac ? ' · 휴가' : '') + (c.hol ? ' · ' + c.hol.n : '') + (c.today ? ' · 오늘' : '')) + '"'
+        + (c.ds === planSel ? ' aria-pressed="true"' : '') + '>'
+        + '<span class="n' + (lbl.length > 3 ? ' long' : '') + '">' + lbl + '</span>'
+        + '<span class="d' + (n ? '' : ' off') + '">' + (n ? new Array(Math.min(n, 4) + 1).join('●') + (n > 4 ? '+' : '') : (c.vac ? '휴' : '')) + '</span>'
+        + (c.mark ? '<span class="m" style="color:' + c.mc + '">' + c.mark + '</span>' : '') + '</button>';
+    }
+  });
+  h += '</div>';
+  return h + '<div class="pl-sheet" id="pl-sheet"><div class="pl-sh-head"><div class="pl-sh-t">' + escHtml(planDateLong(planSel)) + '</div><div class="pl-sh-s">' + escHtml(planDaySub(planSel)) + '</div></div>' + planDayHtml(planSel) + '</div>';
+}
+function planPick(ds) { planSel = ds; planMemoEdit = ''; renderPlanCard(); }
+function planGo(cls, ds) { closeModal('modal-plan-day'); openSession(cls, ds, dateToWeek(ds)); }
+function planOpenDay(ds, keep) {
+  if(!keep) planMemoEdit = '';
+  planModalDs = ds; planSel = ds;
+  document.getElementById('plan-day-title').textContent = planDateLong(ds);
+  document.getElementById('plan-day-sub').textContent = planDaySub(ds);
+  document.getElementById('plan-day-body').innerHTML = planDayHtml(ds);
+  document.getElementById('modal-plan-day').classList.add('open');
+}
+
+/* ── 그날 시트 ── */
+function planDaySub(ds) {
+  const tk = planTk(), w = planWeekOf(ds); if(!w) return '';
+  const x = w[tk];
+  return w.label + ' 주 · ' + (x.vac ? '휴가 주' : tk === 'K' ? x.t + ' · ' + x.s : (x.pre ? x.pre + ' · ' : '') + (x.kind === 'SPK' ? 'SPK' : x.kind === 'TB' ? '티치백' : '새 학년'));
+}
+function planRetestHtml(ds, run) {
+  const tk = planTk(), dw = dateToWeek(ds), dow = parseYmd(ds).getDay(), lines = [];
+  const regular = run.filter(function(c){ return !c.makeup; });
+  if(!regular.length) return '<div class="pl-none">이날은 재시험 없음</div>';
+  const who = function(list, cls){
+    return list.map(function(s){ return escHtml(s.name) + (isRetestDone(s.id, dw, cls || s.cls) ? ' ✓' : ''); }).join(' · ');
+  };
+  if(tk === 'K') {
+    regular.forEach(function(c){
+      const list = getStudents(c.cls).filter(function(s){ return getRetestTriggerWeek(s.id, dw, c.cls); });
+      const t = minus20(c.start);
+      lines.push(escHtml(c.cls) + ' · ' + (t ? planHm(t) + ' · ' : '수업 20분 전 · ') + escHtml(c.place) + ' — ' + (list.length ? who(list, c.cls) : '대상 없음'));
+    });
+  } else {
+    if(!PLAN_RT_G5[dow]) return '<div class="pl-none">G5 재시험은 목·금·토</div>';
+    const list = getStudents(null).filter(function(s){ return getRetestTriggerWeek(s.id, dw, s.cls); });
+    const place = appSettings['place|retest|G5TFS'] || '304호실';
+    lines.push(PLAN_RT_G5[dow] + ' · ' + escHtml(place) + ' — ' + (list.length ? '지난주 미통과 ' + list.length + '명: ' + who(list) : '대상 없음'));
+  }
+  return lines.map(function(t){ return '<div class="pl-rt"><i></i><span>' + t + '</span></div>'; }).join('')
+    + '<div class="pl-note2">지난 수업 단어시험 점수 기준 · ✓ = 재시험 봄</div>';
+}
+function planTodoItems(ds) {
+  const tk = planTk(), w = planWeekOf(ds), out = [];
+  if(w) w.todo.forEach(function(t){ if(t[0] === tk || t[0] === 'C') out.push({t: t[1], week: true}); });
+  const y = addDays(ds, -1);
+  if(!isHoliday(y)) {
+    const yc = planClassesOn(y).filter(function(c){ return !c.off; });
+    if(yc.length) out.push({t: '▶ 주별 피드백 보내기 — ' + yc.map(function(c){ return c.cls; }).join(', ') + ' (어제 수업)'});
+  }
+  reportItems.forEach(function(r){ if(r['마감'] === ds && r['단계'] !== '발송 완료') out.push({t: '◆ 보고서 마감 — ' + (r['보고서'] || '') + (r['대상'] ? ' · ' + r['대상'] : '')}); });
+  inboxItems.forEach(function(r){ if(r['마감'] === ds && r['상태'] !== '완료') out.push({t: '◆ 마감 — ' + String(r['메모'] || r['내용'] || '').slice(0, 40)}); });
+  schedItemsOn(ds).forEach(function(r){ out.push({t: '📅 ' + schedLine(r)}); });
+  return out;
+}
+function planDayHtml(ds) {
+  const P = planData(), tk = planTk(), w = planWeekOf(ds);
+  if(!w) return '<div class="pl-none">2027 플랜 밖의 날이에요</div>';
+  const x = w[tk], vac = isHoliday(ds), hol = P.hol[ds] || null, cl = planClassesOn(ds);
+  const run = vac ? [] : cl.filter(function(c){ return !c.off; }), offs = vac ? [] : cl.filter(function(c){ return c.off; });
+  let h = '<div class="pl-day">';
+  // 1 휴가·휴원·공휴일
+  if(vac) h += '<div class="pl-flag vac">휴가·휴원 — 이날은 수업이 없어요' + (x.vac ? ' (진도 한 주 밀림)' : '') + '</div>';
+  if(hol) h += '<div class="pl-flag hol">' + escHtml(hol.n) + (run.length ? ' — 수업일 공휴일. 쉬기로 하면 📅 일정에 휴원을 넣어 주세요 (그 반만 한 주 밀림)' : ' — 공휴일') + '</div>';
+  if(offs.length) h += '<div class="pl-flag off">쉬는 반 — ' + offs.map(function(c){ return escHtml(c.cls); }).join(', ') + ' (휴원 일정)</div>';
+  // 2 오늘 수업 반
+  h += '<div class="pl-cols"><div class="pl-col"><section><h3 class="pl-h3">수업 반</h3>';
+  const dw = dateToWeek(ds);
+  if(run.length) h += run.map(function(c){
+    let note = '';
+    if(c.makeup) note = c.from ? planMd(c.from) + ' 수업 보강' : '보강';
+    else if(tk === 'K') {
+      const n = getStudents(c.cls).filter(function(s){ return getRetestTriggerWeek(s.id, dw, c.cls); }).length;
+      if(n) note = '재시험 ' + n + '명' + (minus20(c.start) ? ' · ' + planHm(minus20(c.start)) : '');
+    }
+    return '<div class="pl-cls"><div class="pl-ct">' + escHtml(c.makeup ? '보강' : (c.time || '—')) + '</div><div class="pl-cm"><div class="pl-cn">' + escHtml(c.cls) + '</div>'
+      + (note ? '<div class="pl-cs">' + escHtml(note) + '</div>' : '') + '</div>'
+      + '<button type="button" class="pl-go" onclick="planGo(\'' + escHtml(c.cls) + '\',\'' + ds + '\')">출석·숙제</button></div>';
+  }).join('');
+  else h += '<div class="pl-none box">' + (vac ? '휴가 — 수업 없음' : '이날은 ' + cfg().label + ' 수업이 없어요') + '</div>';
+  h += '</section>';
+  // 3·4 가르칠 내용 · 집중 포인트
+  if(x.vac) h += '<section><h3 class="pl-h3">가르칠 내용</h3><div class="pl-box vac"><b>휴가 주</b><div class="pl-v">' + escHtml(x.s) + '</div></div></section>';
+  else if(tk === 'K') {
+    h += '<section><h3 class="pl-h3">가르칠 내용 · 집중 포인트</h3><div class="pl-box"><div class="pl-bt"><b>' + escHtml(x.t + ' · ' + x.s) + '</b>' + planBadgeHtml(x, tk) + '</div>'
+      + x.r.map(function(p){ return '<div class="pl-row"><span class="l">' + escHtml(p[0]) + '</span><span class="v">' + escHtml(p[1]) + '</span></div>'; }).join('')
+      + '</div></section>';
+  } else {
+    const rows = planRowsOf(x, ['체크', '다시 쓰기', '워밍업']);
+    h += '<section><h3 class="pl-h3">가르칠 내용</h3><div class="pl-box"><div class="pl-bt"><b>' + escHtml(x.t) + '</b>' + (x.pre ? '<span class="pl-pre">' + escHtml(x.pre) + '</span>' : '') + planBadgeHtml(x, tk) + '</div>'
+      + rows.map(function(p){ return '<div class="pl-row"><span class="l">' + escHtml(p[0]) + '</span><span class="v">' + escHtml(p[1]) + '</span></div>'; }).join('')
+      + '</div></section>';
+  }
+  h += '</div><div class="pl-col">';
+  if(tk === 'G' && !x.vac) h += planFocusHtml(x);
+  // 5 재시험
+  h += '<section><h3 class="pl-h3">재시험</h3>' + (run.length ? planRetestHtml(ds, run) : '<div class="pl-none">이날은 재시험 없음</div>') + '</section>';
+  // 6 할 일
+  const st = planState(w.mon), done = st.done || [], items = planTodoItems(ds);
+  h += '<section><h3 class="pl-h3">할 일</h3>';
+  if(items.length) h += items.map(function(it, i){
+    const act = it.week && PLAN_ACT.test(it.t), on = act && done.indexOf(it.t) >= 0;
+    const mk = it.t.charAt(0), body = it.t.replace(/^[□◆▶·※▒📅]\s*/, '');
+    const icon = '<span class="pl-mk m' + ({'◆':'d','▶':'s','□':'p','※':'h','▒':'v'}[mk] || '') + '">' + (mk === '📅' ? '📅' : /[□◆▶·※▒]/.test(mk) ? mk : '·') + '</span>';
+    if(act) return '<button type="button" class="pl-todo act' + (on ? ' on' : '') + '" aria-pressed="' + on + '" onclick="planToggle(\'' + w.mon + '\',' + i + ',\'' + ds + '\')"><span class="pl-ck">' + (on ? '✓' : '') + '</span>' + icon + '<span class="t">' + escHtml(body) + '</span></button>';
+    return '<div class="pl-todo"><span class="pl-ck0"></span>' + icon + '<span class="t">' + escHtml(body) + '</span></div>';
+  }).join('');
+  else h += '<div class="pl-none">정해진 할 일 없음</div>';
+  h += '</section>';
+  // 7 메모 (주별)
+  h += '<section><h3 class="pl-h3">이 주 메모</h3>';
+  if(planMemoEdit === w.mon) h += '<textarea id="pl-memo-ta" class="pl-ta" rows="3" placeholder="숙제표 진도, 바뀐 일정 등">' + escHtml(st.memo || '') + '</textarea>'
+    + '<div class="pl-btns"><button type="button" class="btn btn-ghost btn-sm" onclick="planMemoEdit=\'\';planRefresh()">취소</button><button type="button" class="btn btn-primary btn-sm" onclick="planMemoSave(\'' + w.mon + '\')">저장</button></div>';
+  else h += '<div class="pl-memo"><div class="t' + (st.memo ? '' : ' empty') + '">' + (st.memo ? escHtml(st.memo).replace(/\n/g, '<br>') : '숙제표 진도, 바뀐 일정 등을 적어 두는 곳 — 모든 기기에 같이 보여요') + '</div>'
+    + '<button type="button" class="pl-link" onclick="planMemoOpen(\'' + w.mon + '\')">' + (st.memo ? '고치기' : '쓰기') + '</button></div>';
+  h += '</section></div></div></div>';
+  return h;
+}
+function planFocusHtml(x) {
+  const P = planData(), rows = [];
+  const re = (x.r.filter(function(p){ return p[0] === '다시 쓰기'; })[0] || [])[1];
+  const warm = (x.r.filter(function(p){ return p[0] === '워밍업'; })[0] || [])[1];
+  let btn = '';
+  if(x.kind === 'SPK') {
+    const s = P.spk[x.k - 1];
+    rows.push(['체크', s.check]);
+    if(s.fix[0]) rows.push(['실수', s.fix[0]]);
+    btn = '배우는 것 · 실수 고치기 · 예시 보기';
+  } else if(x.kind === 'TB') {
+    const t = P.tb[x.k - 1];
+    rows.push(['기법', t.name + ' · ' + t.stage]);
+    rows.push(['예시', t.ex[0] ? t.ex[0][1] : '과학 주제가 정해지면 예시를 넣어요']);
+    btn = '기법 예시 · 다시 쓰기 보기';
+  }
+  if(re) rows.push(['다시 쓰기', re]);
+  if(warm) rows.push(['워밍업', warm]);
+  if(!rows.length) return '';
+  return '<section><h3 class="pl-h3 g">집중 포인트</h3><div class="pl-focus">'
+    + rows.map(function(p){ return '<div class="pl-row"><span class="l">' + escHtml(p[0]) + '</span><span class="v">' + escHtml(p[1]) + '</span></div>'; }).join('')
+    + (btn ? '<button type="button" class="pl-more" onclick="planDetail(\'' + x.kind + '\',' + x.k + ')">' + btn + ' ›</button>' : '')
+    + '</div></section>';
+}
+function planToggle(mon, i, ds) {
+  const t = (planTodoItems(ds)[i] || {}).t; if(!t) return;
+  const st = planState(mon), done = (st.done || []).slice(), k = done.indexOf(t);
+  if(k >= 0) done.splice(k, 1); else done.push(t);
+  st.done = done; planSave(mon, st);
+}
+function planMemoOpen(mon) {
+  planMemoEdit = mon; planRefresh();
+  setTimeout(function(){ const all = document.querySelectorAll('#pl-memo-ta'); const t = all[all.length - 1]; if(t) t.focus(); }, 30);
+}
+function planMemoSave(mon) {
+  const all = document.querySelectorAll('#pl-memo-ta'); let ta = null;
+  all.forEach(function(t){ if(t.offsetParent) ta = t; });
+  if(!ta) ta = all[0];
+  if(!ta) return;
+  const st = planState(mon); st.memo = ta.value.replace(/\s+$/, ''); planMemoEdit = '';
+  planSave(mon, st, planMd(mon) + ' 주 메모 저장됨');
+}
+
+/* ── SPK · 티치백 레슨 자세히 ── */
+function planDetail(kind, k) {
+  const P = planData(); if(!P) return;
+  const sec = function(t, body, c){ return body ? '<div class="pl-dsec' + (c ? ' ' + c : '') + '"><div class="pl-dh2">' + t + '</div>' + body + '</div>' : ''; };
+  const lines = function(a){ return (a || []).filter(Boolean).map(function(s){ return '<div class="pl-dl">' + escHtml(s) + '</div>'; }).join(''); };
+  const quotes = function(a){ return (a || []).length ? '<div class="pl-q">' + a.map(escHtml).join('<br>') + '</div>' : ''; };
+  let title, sub, body = '';
+  if(kind === 'SPK') {
+    const s = P.spk[k - 1], stg = P.stages.filter(function(x){ return x.name === s.stage; })[0] || {};
+    title = 'SPK #' + s.k + ' · ' + s.name;
+    sub = s.week + ' · ' + s.set + ' (' + s.type + ') · ' + s.stage;
+    body = sec('배우는 것', lines(s.learn)) + sec('실수 고치기', lines(s.fix)) + sec('이 세트로', quotes(s.ex))
+      + sec('발표 체크', '<div class="pl-dl"><b>' + escHtml(s.check) + '</b></div>', 'hl')
+      + sec('다시 쓰기', s.re ? '<div class="pl-dl">← ' + escHtml(s.re) + '</div><div class="pl-dl dim">' + escHtml(P.rule) + '</div>' : '', 're')
+      + sec('이어지는 회', s.next ? '<div class="pl-dl">→ ' + escHtml(s.next) + '</div>' : '')
+      + sec('워밍업 · 비고', lines(s.rem))
+      + sec('이 단계', lines(['역량: ' + (stg.cap || ''), '진행 조건: ' + (stg.cond || '')].concat(stg.carry ? ['끝나면 상시 체크: ' + stg.carry] : [])));
+  } else {
+    const t = P.tb[k - 1], key = '티치백 #' + k + ' ';
+    title = '티치백 #' + t.k + ' · ' + t.name;
+    sub = t.week + ' · ' + t.stage + ' · 주제 ' + t.sci;
+    const into = P.links.filter(function(L){ return L.to.indexOf(key) === 0; });
+    const outof = P.links.filter(function(L){ return (L.from + ' ').indexOf(key) >= 0; });
+    body = sec('핵심 용어', t.terms ? '<div class="pl-dl">' + escHtml(t.terms) + '</div>' : '')
+      + (t.ex.length ? t.ex.map(function(e){ return sec(e[0], quotes([e[1]])); }).join('') : sec('예시', '<div class="pl-dl dim">과학 주제가 정해지면 예시를 넣어요</div>'))
+      + sec('다시 쓰기', into.map(function(L){
+        return '<div class="pl-dl"><b>← ' + escHtml(L.from) + '</b></div>' + (L.reuse ? '<div class="pl-dl">다시 쓸 것: ' + escHtml(L.reuse) + '</div>' : '')
+          + (L.add ? '<div class="pl-dl">더하는 것: ' + escHtml(L.add) + '</div>' : '') + (L.check ? '<div class="pl-dl">발표 체크: ' + escHtml(L.check) + '</div>' : '')
+          + (L.ex ? '<div class="pl-dl dim">예시 (' + escHtml(L.ex[0]) + ')</div>' + quotes([L.ex[1]]) : '');
+      }).join('') + (into.length ? '<div class="pl-dl dim">' + escHtml(P.rule) + '</div>' : ''), 're')
+      + sec('이어지는 회', outof.map(function(L){ return '<div class="pl-dl">→ <b>' + escHtml(L.to) + '</b></div>' + (L.reuse ? '<div class="pl-dl dim">' + escHtml(L.reuse) + '</div>' : ''); }).join(''));
+  }
+  document.getElementById('plan-d-title').textContent = title;
+  document.getElementById('plan-d-sub').textContent = sub;
+  document.getElementById('plan-d-body').innerHTML = body;
+  document.getElementById('modal-plan').classList.add('open');
+}
+// 브리핑 「오늘」에 넣는 플랜 한 줄
+function planBriefLine() {
+  const P = planData(); if(!P) return '';
+  const ws = P.weeks, t = todayYmd(), tk = planTk();
+  let w = null, head = '';
+  if(t < ws[0].mon) { w = ws[0]; head = '2027 첫 주(' + planMd(w.mon) + ') 플랜 — '; }
+  else {
+    const d = parseYmd(t), next = d.getDay() === 0;
+    w = planWeekOf(next ? addDays(t, 1) : t);
+    head = (next ? '다음 주' : '이번 주') + ' 플랜 — ';
+  }
+  if(!w) return '';
+  const x = w[tk];
+  if(x.vac) return head + '휴가 (' + x.s + ')';
+  if(tk === 'K') return head + x.t + ' · ' + planLine(x, tk) + (x.mn ? ' · ★ 월내문' : '');
+  const key = x.kind === 'SPK' ? x.r.filter(function(p){ return p[0] === '체크'; })[0] : x.r.filter(function(p){ return p[0] === '주제'; })[0];
+  return head + (x.pre ? x.pre + ' · ' : '') + x.t + (key ? ' (' + key[0] + ': ' + key[1] + ')' : '');
+}
+(function(){
+  let t = null;
+  const onResize = function(){ clearTimeout(t); t = setTimeout(function(){ if(planData() && document.getElementById('d-plan') && planWide() !== planWideLast) renderPlanCard(); }, 150); };
+  window.addEventListener('resize', onResize);
+  document.addEventListener('DOMContentLoaded', function(){
+    const card = document.getElementById('d-plan-card');
+    if(card && window.ResizeObserver) new ResizeObserver(onResize).observe(card);
+  });
+})();
 function buildBriefing() {
   const now = new Date(), today = todayYmd(), dow = now.getDay(), sec = [];
   const short = function(r){ return String(r['메모'] || r['내용'] || '').slice(0, 40); };
@@ -7284,9 +7873,10 @@ function buildBriefing() {
   const todays = classSettings.filter(function(r){ return String(r['사용']||'Y').toUpperCase() !== 'N' && DOW_KO.indexOf(String(r['요일']).charAt(0)) === dow && !isClassOff(r['반'], today); })
     .map(function(r){ return r['반'] + (r['시작'] ? ' ' + r['시작'] : ''); });
   const dueToday = due.filter(function(x){ return x.d === today; }), late = due.filter(function(x){ return x.d < today; });
-  const sl = schedBriefLines();
+  const sl = schedBriefLines(), pbl = planBriefLine();
   sec.push({k:'오늘', n:dueToday.length + late.length + sl.length, items:[]
     .concat(sl)
+    .concat(pbl ? ['🗓 ' + pbl] : [])
     .concat(todays.length ? ['오늘 수업: ' + todays.join(', ')] : [])
     .concat(dueToday.map(function(x){ return '오늘 마감 — ' + x.t; }))
     .concat(late.map(function(x){ return '⏰ 밀린 일 — ' + x.t + ' (마감 ' + mdLabel(x.d, true) + ')'; })), go:"goTab('work')"});
