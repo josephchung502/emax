@@ -2111,7 +2111,7 @@ button.dc-todo{cursor:pointer}
 <div class="toast" id="toast"></div>
 
 <script>
-const APP_VERSION = '1.25.1';
+const APP_VERSION = '1.25.2';
 document.addEventListener('DOMContentLoaded', function() {
   const el = document.getElementById('versionBadge');
   if(el) el.textContent = 'v' + APP_VERSION;
@@ -8425,6 +8425,7 @@ function planDayCard(ds, mode) {
     subs = [[x.ex ? ['문법', g] : null, ['단어', planRow(x, '단어')], ['독해', planRow(x, '독해')]].filter(function(p){ return p && p[1]; }).map(function(p){ return p[0] + ' ' + p[1]; }).concat(x.s ? [x.s] : []).join(' · ')];
     if(planRow(x, '시험')) subs.push('시험 ' + planRow(x, '시험'));
     if(planRow(x, '내신기출')) subs.push('내신기출 ' + planRow(x, '내신기출'));
+    if(x.rng) subs.push(x.rng);
   } else if(x.kind === 'SPK') {
     kick = 'SPK #' + x.k; kc = 'b'; title = x.t.split(' · ')[1] || x.t; focus = planRow(x, '체크');
     subs = [planRow(x, '자료'), planRow(x, '과학') ? '과학 ' + planRow(x, '과학') : ''];
