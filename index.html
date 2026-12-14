@@ -1594,7 +1594,7 @@ button.dc-todo{cursor:pointer}
             <div class="card-body">
               <div class="rp-form">
                 <select class="fi fi-sm" id="rp-type" style="width:auto"></select>
-                <input type="text" class="fi fi-sm" id="rp-target" placeholder="대상 (예: G6-42M · WK12)">
+                <input type="text" class="fi fi-sm" id="rp-target" placeholder="대상 (예: G6-41M · WK12)">
                 <input type="number" class="fi fi-sm" id="rp-count" placeholder="인원" min="0" style="width:72px">
                 <input type="date" class="fi fi-sm" id="rp-due" style="width:auto" title="마감">
                 <button class="btn btn-primary btn-sm" onclick="addReportItem()">+ 추가</button>
@@ -1803,7 +1803,7 @@ button.dc-todo{cursor:pointer}
       <div class="form-group"><label>반 (이름만 있는 줄)</label><select class="fi" id="bk-cls" onchange="bulkPreview()"></select></div>
       <div class="form-group"><label>등록일 (기본)</label><input class="fi" type="date" id="bk-reg"></div>
     </div>
-    <textarea class="fi" id="bk-text" rows="7" style="width:100%;font-family:inherit;resize:vertical" placeholder="G6-42M	김민준&#10;G6-42M	이서아&#10;G6-32M	박지호" oninput="bulkPreview()"></textarea>
+    <textarea class="fi" id="bk-text" rows="7" style="width:100%;font-family:inherit;resize:vertical" placeholder="G6-41M	김민준&#10;G6-41M	이서아&#10;G6-32M	박지호" oninput="bulkPreview()"></textarea>
     <div id="bk-sum" class="bk-sum"></div>
     <div id="bk-list" class="bk-list"></div>
     <div class="modal-footer">
@@ -2111,7 +2111,7 @@ button.dc-todo{cursor:pointer}
 <div class="toast" id="toast"></div>
 
 <script>
-const APP_VERSION = '1.26.2';
+const APP_VERSION = '1.26.3';
 document.addEventListener('DOMContentLoaded', function() {
   const el = document.getElementById('versionBadge');
   if(el) el.textContent = 'v' + APP_VERSION;
@@ -2185,7 +2185,7 @@ document.addEventListener('DOMContentLoaded', function() {
 const CLASS_CONFIG = {
   'G5TFS': {
     label: 'G5 TFS',
-    classes: ['G5-22TH','G5-42F','G5-46SA'],
+    classes: ['G5-36TH','G5-43TH','G5-31F','G5-42F','G5-38SA','G5-46SA'],   // 2027
     subjects: ['VOC Test','Gram HW','GraSP','Sci HW','Sci Test','Sci Teachback','TFL Reading','Grammar Test','TFL Speaking','Novel','MarketDay Points'],
     hwItems: ['VOC HW','Sci HW','Adv Reading HW','TFL RCT Sum','GR HW','GR Sum','GR 오답노트','Novel HW','Sci Teachback Script','Grasp','Review+'],
     retestSubject: 'VOC Test',
@@ -2193,7 +2193,7 @@ const CLASS_CONFIG = {
   },
   'KG6': {
     label: 'KG6',
-    classes: ['G6-42M','G6-32M','G6-33T','G6-45T','G6-35W','G6-47W','G6-34TH','G6-43F','G6-36S'],
+    classes: ['G6-32M','G6-41M','G6-22TU','G6-45TU'],   // 2027
     subjects: ['VOC Test','수능토플독해','내신기출','숙제','문법시험','월내문','MarketDay Points'],
     hwItems: [
       {key:'root_front',label:'Root 어휘 앞/뒤 10개씩',max:10},
@@ -2523,7 +2523,7 @@ function getClassDayOfWeek(cls) {
 function nameDayOfWeek(cls) {
   const m = String(cls).match(/([A-Z]+)$/);
   if(!m) return -1;
-  const map = {M:1,T:2,W:3,TH:4,F:5,S:6,SA:6};
+  const map = {M:1,T:2,TU:2,W:3,TH:4,F:5,S:6,SA:6};
   return map[m[1]]!==undefined ? map[m[1]] : -1;
 }
 // 날짜 ↔ 'YYYY-MM-DD' — 항상 기기의 현지 날짜 기준
