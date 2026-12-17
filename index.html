@@ -318,6 +318,9 @@ tr.changed td{background:rgba(79,156,249,.08)}
 .sc-cls{font-size:12px;color:var(--text2);min-width:44px}
 .sc-t{font-size:13px;flex:1;min-width:120px}
 .sc-act{display:flex;gap:4px;margin-left:auto}
+.sc-go{padding:0;border:none;background:transparent;color:inherit;font-family:inherit;text-align:left;cursor:pointer}
+.sc-go:hover{color:#8cc0ff}
+.sc-tm{font-family:'DM Mono',monospace;font-weight:500;color:var(--text2)}
 #modal-obs .modal-footer{position:sticky;bottom:-26px;background:var(--surface);padding:10px 0 14px;margin:12px 0 -12px;border-top:1px solid var(--border);z-index:2}
 @media(max-width:640px){#modal-obs .obs-quick{top:-16px}#modal-obs .modal-footer{bottom:calc(-16px - env(safe-area-inset-bottom));padding-bottom:calc(8px + env(safe-area-inset-bottom))}#modal-obs .modal-footer .btn{flex:1;min-height:40px}}
 .obs-quick{position:sticky;top:-26px;z-index:2;background:var(--surface);padding:6px 0 8px;margin-bottom:6px;border-bottom:1px solid var(--border)}
@@ -1108,6 +1111,79 @@ button.dc-todo{cursor:pointer}
 .dc-none{padding:16px 0;color:var(--text2);font-size:14px}
 #modal-plan-day .modal{width:460px;padding:12px 18px 20px}
 .sheet-grip{width:40px;height:5px;margin:0 auto 10px;border-radius:3px;background:#303656}
+/* v1.27 달력 일정 · 일정 보기 · 학생 소개 · 전달창 일정 */
+.pv-c .ln{gap:3px}
+.pv-c .sd{width:5px;height:5px;border-radius:50%;flex-shrink:0}
+.pv-c .sd.stu{background:#f472b6}.pv-c .sd.me{background:#34d399}.pv-c .sd.ev{background:#a5b4cb}
+.pv-evs{display:flex;flex-direction:column;gap:3px;min-height:0;margin-top:2px}
+.pv-ev{display:flex;align-items:center;gap:5px;width:100%;min-height:22px;padding:0 6px;border:none;border-left:3px solid var(--ec,#a5b4cb);border-radius:6px;background:rgba(255,255,255,.045);color:#dfe5ef;font-family:inherit;font-size:11.5px;font-weight:600;text-align:left;cursor:pointer;white-space:nowrap;overflow:hidden;flex-shrink:0}
+.pv-ev:hover{background:rgba(255,255,255,.09)}
+.pv-ev .t{flex-shrink:0;font-family:'DM Mono',monospace;font-size:11px;font-weight:500;color:var(--text2)}
+.pv-ev .n{min-width:0;overflow:hidden;text-overflow:ellipsis}
+.pv-evm{font-size:11px;font-weight:600;color:var(--text2);padding-left:6px}
+.pv-ev.stu,.dc-ev.stu{--ec:#f472b6}.pv-ev.me,.dc-ev.me{--ec:#34d399}.pv-ev.ev,.dc-ev.ev{--ec:#a5b4cb}
+.dc-evs{margin-top:14px;display:flex;flex-direction:column;gap:6px}
+.dc-evh{font-size:12px;font-weight:700;color:var(--text2)}
+.dc-ev{display:flex;align-items:center;gap:10px;width:100%;min-height:50px;padding:0 10px 0 12px;border:none;border-left:3px solid var(--ec,#a5b4cb);border-radius:10px;background:var(--surface2);color:var(--text);font-family:inherit;text-align:left;cursor:pointer}
+.dc-ev:hover{background:var(--surface3)}
+.dc-panel .dc-ev{background:#262c42}.dc-panel .dc-ev:hover{background:#2e3550}
+.dc-ev .t{width:44px;flex-shrink:0;font-family:'DM Mono',monospace;font-size:13.5px;color:var(--text2)}
+.dc-ev .k{flex-shrink:0;font-size:12.5px;font-weight:700;color:var(--ec,#a5b4cb)}
+.dc-ev .tx{flex:1;min-width:0;font-size:14.5px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dc-ev .chev{flex-shrink:0;color:var(--text2)}
+#modal-sched-view .modal{width:460px;padding:12px 18px 20px}
+.sv-top{display:flex;align-items:center;gap:8px}
+.sv-when{flex:1;min-width:0;font-size:13.5px;font-weight:600;color:var(--text2)}
+.sv-title{margin:10px 0 2px;font-size:19px;font-weight:800;line-height:1.35;overflow-wrap:anywhere}
+.sv-meta{font-size:12.5px;color:var(--text2)}
+.sv-sec{margin-top:14px}
+.sv-h{font-size:12px;font-weight:700;color:var(--text2);margin-bottom:4px}
+.sv-stu{display:flex;align-items:center;gap:6px 8px;flex-wrap:wrap;padding:4px 0;border-top:1px solid var(--border)}
+.sv-sec .sv-h+.sv-stu{border-top:none}
+.sv-stu.changed{background:rgba(79,156,249,.08);border-radius:8px}
+.sv-name{display:flex;align-items:center;gap:6px;flex:1;min-width:120px;min-height:44px;padding:0 4px;border:none;background:transparent;color:var(--text);font-family:inherit;text-align:left;cursor:pointer}
+span.sv-name{cursor:default}
+.sv-name .n{font-size:15.5px;font-weight:700}
+.sv-name .c{font-size:12px;color:var(--text2)}
+.sv-name .chev{color:var(--text2)}
+.sv-stu.gone .n{color:var(--text2)}
+.sv-note{font-size:12px;color:var(--text3)}
+.sv-pf{width:100%;padding:0 4px 6px;font-size:13px;line-height:1.55;color:#c3cad6}
+.sv-pf b{color:var(--text2);font-weight:700;margin-right:4px}
+.sv-save{display:flex;justify-content:flex-end;margin-top:6px}
+.sv-links{margin-top:14px;display:flex;flex-direction:column;gap:6px}
+.sv-link{min-height:46px;padding:0 14px;border:none;border-radius:10px;background:var(--surface2);color:#8cc0ff;font-family:inherit;font-size:14px;font-weight:700;text-align:left;cursor:pointer}
+.sv-link:hover{background:var(--surface3)}
+.sv-foot{margin-top:14px;display:flex;gap:6px;justify-content:flex-end}
+.se-grp{display:flex;align-items:flex-start;gap:8px;margin-bottom:6px}
+.se-gl{width:28px;flex-shrink:0;padding-top:8px;font-size:11px;font-weight:700;color:var(--text3)}
+.se-chips{display:flex;flex-wrap:wrap;gap:6px}
+.se-chip{display:inline-flex;align-items:center;gap:4px;min-height:34px;padding:0 10px;border:1px solid rgba(244,114,182,.5);border-radius:17px;background:rgba(244,114,182,.12);color:#fbcfe8;font-family:inherit;font-size:13px;font-weight:600;cursor:pointer}
+.se-chip i{font-style:normal;font-size:11px;color:var(--text2)}
+.se-stu{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;padding:10px;border-radius:10px;background:var(--surface2)}
+.se-note{margin-top:6px;font-size:12px;color:var(--text2)}
+.sp-row{display:flex;gap:10px;padding:8px 0;border-top:1px solid var(--border)}
+.sp-row:first-child{border-top:none;padding-top:0}
+.sp-k{width:62px;flex-shrink:0;padding-top:2px;font-size:12px;font-weight:700;color:var(--text2)}
+.sp-v{flex:1;min-width:0;font-size:14px;line-height:1.6;overflow-wrap:anywhere}
+.sp-src{margin-top:6px;font-size:11.5px;color:var(--text3)}
+.sp-ed{display:flex;flex-direction:column;gap:4px;margin-bottom:10px}
+.sp-ed .sp-k{width:auto;padding:0}
+.sp-btns{display:flex;justify-content:flex-end;gap:6px}
+.sp-sched{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center;margin-top:10px;padding-top:8px;border-top:1px solid var(--border)}
+.sp-ev{min-height:34px;padding:0 10px;border:none;border-radius:8px;background:rgba(244,114,182,.12);color:#fbcfe8;font-family:inherit;font-size:13px;font-weight:600;cursor:pointer}
+.cp-sched{margin-top:10px}
+.cp-sch{display:flex;align-items:center;gap:10px;width:100%;min-height:52px;padding:8px 12px;border:1px solid var(--border);border-radius:12px;background:var(--surface2);color:var(--text);font-family:inherit;text-align:left;cursor:pointer}
+.cp-sch.on{border-color:rgba(244,114,182,.6);background:rgba(244,114,182,.08)}
+.cp-sch .bx{width:22px;height:22px;flex-shrink:0;display:flex;align-items:center;justify-content:center;border-radius:7px;border:1.5px solid var(--text2);font-size:14px;font-weight:800;color:#0d0f14}
+.cp-sch.on .bx{background:#f472b6;border-color:#f472b6}
+.cp-sch .tx{display:flex;flex-direction:column;gap:2px;min-width:0}
+.cp-sch .tx b{font-size:13.5px}
+.cp-sch .tx span{font-size:13px;color:var(--text2);overflow-wrap:anywhere}
+.pb-prev{margin-top:8px;font-size:12.5px;line-height:1.6;color:var(--text2)}
+.pb-prev b{color:var(--text)}
+.pb-prev .bad{color:#fca5a5}
+@media(max-width:640px){#modal-sched-view .modal{width:100vw;padding:10px 16px calc(20px + env(safe-area-inset-bottom))}}
 /* 더보기 */
 #tab-more.active{max-width:640px}
 .mo-sec{margin-bottom:12px;padding:4px 6px 6px;border-radius:16px;background:var(--surface)}
@@ -1876,6 +1952,7 @@ button.dc-todo{cursor:pointer}
       <span class="wk-sub" id="cp-mic-msg"></span>
     </div>
     <div id="cp-files" class="rts-row" style="margin-top:8px"></div>
+    <div id="cp-sched" class="cp-sched" hidden></div>
     <div class="rts-title" style="margin-top:16px">메인 비서 분류 <span class="wk-sub" style="font-weight:400">— 틀리면 눌러서 고치세요</span></div>
     <div class="cs-lbl" style="margin-bottom:4px">담당</div>
     <div id="cp-owner" class="rt-pick" style="flex-wrap:wrap"></div>
@@ -1915,6 +1992,27 @@ button.dc-todo{cursor:pointer}
   <div class="modal pl-modal" role="dialog" aria-labelledby="plan-d-title">
     <div class="pl-mhead"><div><div class="modal-title" id="plan-d-title">레슨 자세히</div><div class="pl-msub" id="plan-d-sub"></div></div><button type="button" class="pl-x" onclick="closeModal('modal-plan')" aria-label="닫기">✕</button></div>
     <div id="plan-d-body"></div>
+  </div>
+</div>
+
+<!-- v1.27 일정 하나 보기 (달력·일정 카드·학생 소개에서 누르면) -->
+<div class="modal-overlay" id="modal-sched-view" onclick="if(event.target===this)closeModal('modal-sched-view')">
+  <div class="modal" role="dialog" aria-label="일정">
+    <div class="sheet-grip" aria-hidden="true"></div>
+    <div id="sv-body"></div>
+  </div>
+</div>
+<!-- v1.27 학생 소개 붙여넣기 -->
+<div class="modal-overlay" id="modal-profile-bulk">
+  <div class="modal">
+    <div class="modal-title">🙂 학생 소개 붙여넣기 <span id="pb-track" class="class-badge" style="vertical-align:middle"></span></div>
+    <div class="rts-help" style="margin-top:0">한 줄에 한 학생 — <b>이름 · 성격·학습 · 학부모 · 참고</b> 순서로, 표(엑셀·구글 시트)에서 복사해 붙여넣으면 돼요. 이미 있는 소개는 새 내용으로 바뀌고, 내 메모는 그대로 둬요.</div>
+    <textarea class="fi" id="pb-text" rows="8" oninput="pbPreview()" placeholder="이름 [탭] 성격·학습 [탭] 학부모 [탭] 참고"></textarea>
+    <div id="pb-prev" class="pb-prev"></div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal('modal-profile-bulk')">닫기</button>
+      <button class="btn btn-primary" id="pb-save" onclick="pbSave()" disabled>넣기</button>
+    </div>
   </div>
 </div>
 
@@ -2111,7 +2209,7 @@ button.dc-todo{cursor:pointer}
 <div class="toast" id="toast"></div>
 
 <script>
-const APP_VERSION = '1.26.6';
+const APP_VERSION = '1.27.0';
 document.addEventListener('DOMContentLoaded', function() {
   const el = document.getElementById('versionBadge');
   if(el) el.textContent = 'v' + APP_VERSION;
@@ -4465,7 +4563,7 @@ function renderStudentList() {
     }).join('');
     h += '</section>';
   }
-  h += '<div class="cv-foot"><button type="button" class="dc-link" onclick="openAddStudent()">＋ 학생 추가</button><button type="button" class="dc-link" onclick="openBulkStudents()">명단 붙여넣기</button></div>';
+  h += '<div class="cv-foot"><button type="button" class="dc-link" onclick="openAddStudent()">＋ 학생 추가</button><button type="button" class="dc-link" onclick="openBulkStudents()">명단 붙여넣기</button><button type="button" class="dc-link" onclick="openProfileBulk()">학생 소개 붙여넣기</button></div>';
   el.innerHTML = h;
 }
 // ⋯ 메뉴 (PC 학생 목록)
@@ -4488,6 +4586,7 @@ function stuMenu(ev, id, inactive) {
     : [{label: '📇 학생 카드 열기', fn: function(){ openStudentDetail(id); }}, {label: '🙈 숨기기 (나중에 복원)', fn: function(){ hideStudent(id); }}, {label: '🗑 삭제', danger: true, fn: function(){ deleteStudent(id); }}]);
 }
 function openStudentDetail(sid) {
+  if(spEditSid && spEditSid !== sid) spEditSid = '';
   const s = (students[currentClass]||[]).find(st=>st.id===sid);
   if(!s) return;
   document.getElementById('student-list-view').style.display='none';
@@ -4581,6 +4680,7 @@ function openStudentDetail(sid) {
       </div>
     </div>
     <div class="sdx-cards">
+    ${renderProfileCard(s)}
     <div class="grid-2">
       <div class="card"><div class="card-header"><div class="card-title">최근 3주 성적 변화</div></div><div style="overflow-x:auto">${chartHtml}</div></div>
       <div class="card"><div class="card-header"><div class="card-title">이번 주 숙제 현황 (${cw})</div></div><div class="card-body">
@@ -5280,9 +5380,9 @@ async function saveRetestResult(sid, displayWeek, result, isTriggerWeek) {
    학생마다 미진행/통과/미통과를 고르기만 하고, 저장 버튼을 누를 때 바꾼 학생만 한꺼번에 저장.
    손대지 않은 학생은 그대로 둠 */
 const RT_PICKS = [['','미진행'],['pass','통과'],['fail','미통과']];
-const RT_SAVE_BTN = {dash:['rt-save-all','💾 전체 저장하기'], att:['att-save-btn','💾 저장'], sess:['sess-save-btn','💾 저장']};
-let rtInfo = {dash:{}, att:{}, sess:{}};    // 화면에 보이는 학생: sid → {tw: 시험 본 주, saved: 저장된 결과}
-let rtDrafts = {dash:{}, att:{}, sess:{}};  // 고른 값(저장 전): sid → {v, tw}
+const RT_SAVE_BTN = {dash:['rt-save-all','💾 전체 저장하기'], att:['att-save-btn','💾 저장'], sess:['sess-save-btn','💾 저장'], sv:['sv-rt-save','💾 저장']};
+let rtInfo = {dash:{}, att:{}, sess:{}, sv:{}};    // 화면에 보이는 학생: sid → {tw: 시험 본 주, saved: 저장된 결과}
+let rtDrafts = {dash:{}, att:{}, sess:{}, sv:{}};  // 고른 값(저장 전): sid → {v, tw}
 function rtCurrent(scope, sid) {
   const info = rtInfo[scope][sid], d = rtDrafts[scope][sid];
   return d && info && d.tw === info.tw ? d.v : (info ? info.saved : '');
@@ -5303,7 +5403,7 @@ function rtRefreshCount(scope) {
   const n = rtPendingIds(scope).length, b = RT_SAVE_BTN[scope], btn = document.getElementById(b[0]);
   if(btn) {
     btn.textContent = b[1] + (n ? ' (' + n + ')' : '');
-    if(scope === 'dash') btn.className = 'btn btn-sm ' + (n ? 'btn-primary' : 'btn-ghost');
+    if(scope === 'dash' || scope === 'sv') btn.className = 'btn btn-sm ' + (n ? 'btn-primary' : 'btn-ghost');
   }
 }
 function pickRetest(scope, sid, v) {
@@ -7035,6 +7135,7 @@ let cpOwner = '미분류', cpOwnerTouched = false, cpTaskTouched = false, cpDueT
 // owner·prefix: 조직도에서 '이 비서에게 맡기기'로 열 때 담당·말머리 미리 채움
 function openCompose(owner, prefix) {
   cpOwner = owner || '미분류'; cpOwnerTouched = !!owner; cpTaskTouched = cpDueTouched = false; cpFiles = [];
+  cpSched = null; cpSchedOn = false; cpSchedTouched = false; renderCpSched();
   ['cp-text','cp-task','cp-due'].forEach(function(id){ document.getElementById(id).value = ''; });
   if(prefix) document.getElementById('cp-text').value = prefix;
   document.getElementById('cp-mic-msg').textContent = '';
@@ -7056,7 +7157,10 @@ function renderCpDueQuick() {
 }
 function cpClassify() {
   const text = document.getElementById('cp-text').value;
-  if(!cpOwnerTouched) { cpOwner = classifyOwner(text); renderCpOwner(); }
+  cpSched = cpSchedDetect(text);
+  if(!cpSchedTouched) cpSchedOn = !!(cpSched && cpSched.strong);
+  renderCpSched();
+  if(!cpOwnerTouched) { cpOwner = (cpSched && cpSched.strong && schedOwnerFor(cpSched.k)) || classifyOwner(text); renderCpOwner(); }
   if(!cpTaskTouched) document.getElementById('cp-task').value = summarizeTask(text);
   if(!cpDueTouched) { document.getElementById('cp-due').value = parseDueKo(text); renderCpDueQuick(); }
 }
@@ -7133,16 +7237,18 @@ async function sendCompose() {
     cpFiles.forEach(function(f){ if(f.status !== '✓') f.status = ''; }); renderCpFiles();
     return;
   }
-  const due = document.getElementById('cp-due').value;
+  const due = document.getElementById('cp-due').value, sc = cpSched && cpSchedOn ? cpSched : null;
   const rec = {id:newId('I'), '반구분':'', '시각':nowStamp(), '내용':text, '첨부':urls.join(' '), '담당':cpOwner,
     '마감':due, '상태':'접수', '메모':document.getElementById('cp-task').value.trim()};
+  if(sc) rec['내용'] = (text ? text + '\n' : '') + '📅 달력에 넣음 — ' + cpSchedDesc(sc);
   inboxItems.push(rec);
+  const schedMsg = sc ? cpSchedSave(sc, rec, text) : '';
   closeModal('modal-compose');
   if(document.getElementById('tab-work').classList.contains('active')) renderWork();
   if(orgActive()) renderOrg();
   renderBriefCard();
   const res = await saveRecord('inbox', rec);
-  if(res && res.ok) showToast('전달됨 → ' + cpOwner + (due ? ' · 마감 ' + mdLabel(due, true) : ''), 's');
+  if(res && res.ok) showToast('전달됨 → ' + cpOwner + (schedMsg || (due ? ' · 마감 ' + mdLabel(due, true) : '')), 's');
 }
 document.addEventListener('keydown', function(e){
   if((e.ctrlKey || e.metaKey) && (e.key === 'k' || e.key === 'K') && document.getElementById('app').style.display === 'flex') { e.preventDefault(); openCompose(); }
@@ -7155,8 +7261,12 @@ document.addEventListener('keydown', function(e){
    - 휴원: 그 반 수업 날이면 점수 입력 막음(보강 등록 시 허용), 재시험은 한 주 뒤로
    - 월내문: 회차 → 클리닉 대상(기준 이하, 경계 표시) → 안내 문자 → 참석 체크 → 불참자 숙제 안내 → 제출 체크
 ═══════════════════════════════════════════════════════ */
-const SCHED_KINDS = ['휴원','보강','시험','월내문','숙제','행사','기타'];
-const SCHED_BADGE = {'휴원':'b-red','보강':'b-green','시험':'b-orange','월내문':'b-purple','숙제':'b-blue','행사':'b-gray','기타':'b-gray'};
+const SCHED_KINDS = ['휴원','보강','시험','월내문','숙제','행사','재시험','보충','상담','회의','개인','기타'];
+const SCHED_BADGE = {'휴원':'b-red','보강':'b-green','시험':'b-orange','월내문':'b-purple','숙제':'b-blue','행사':'b-gray','재시험':'b-red','보충':'b-orange','상담':'b-purple','회의':'b-blue','개인':'b-green','기타':'b-gray'};
+// v1.27 일정 묶음 — 학생(재시험·보충·상담: 학생을 고름) · 나(개인·회의: 두 트랙 공통) · 학원(나머지)
+const SCHED_STU = ['재시험','보충','상담'], SCHED_ME = ['개인','회의'];
+const SCHED_GROUPS = [['학생', SCHED_STU], ['나', SCHED_ME], ['학원', ['휴원','보강','시험','월내문','숙제','행사','기타']]];
+function schedCat(k) { return SCHED_STU.indexOf(k) >= 0 ? 'stu' : SCHED_ME.indexOf(k) >= 0 ? 'me' : 'ev'; }
 var schedRows = [];  // var: isHoliday()가 스크립트 앞부분에서 불려도 안전
 function rebuildSched() {
   schedRows = Object.keys(appSettings).filter(function(k){ return k.indexOf('sched|') === 0; }).map(function(k){
@@ -7211,9 +7321,28 @@ function makeupCardsHtml() {
     }).join('');
 }
 function schedItemsOn(ds) { return schedRows.filter(function(r){ return schedMine(r) && schedCovers(r, ds); }); }
-function schedLine(r) {
-  return '[' + r.k + '] ' + (r.cls && r.cls !== '전체' ? r.cls + ' · ' : '') + (r.t || '') + (r.k === '보강' && r.m ? ' (' + mdLabel(r.m, true) + ' 수업 보강)' : '');
+// 학생 일정의 학생: [[이름, 반], …]
+function schedStu(r) { return Array.isArray(r && r.st) ? r.st.filter(function(p){ return p && p[0]; }) : []; }
+function schedWho(r, max) {
+  const a = schedStu(r).map(function(p){ return p[0]; }); max = max || 3;
+  return !a.length ? '' : a.length > max ? a.slice(0, max).join(', ') + ' 외 ' + (a.length - max) + '명' : a.join(', ');
 }
+function schedLine(r) {
+  const who = schedWho(r), tx = [r.x, r.t].filter(Boolean).join(' '), parts = [];
+  if(!who && r.cls && r.cls !== '전체') parts.push(r.cls);
+  if(who) parts.push(who);
+  if(tx) parts.push(tx);
+  return '[' + r.k + '] ' + (r.tm ? planHm(r.tm) + ' ' : '') + parts.join(' · ') + (r.k === '보강' && r.m ? ' (' + mdLabel(r.m, true) + ' 수업 보강)' : '');
+}
+// 짧은 이름 (PC 달력 칸)
+function schedShort(r) {
+  const who = schedWho(r, 1), tx = [r.x, r.t].filter(Boolean).join(' ');
+  return SCHED_STU.indexOf(r.k) >= 0 ? r.k + ' ' + (who || tx) : (tx || r.k);
+}
+function schedByTime(a, b) { return String(a.tm || '99').localeCompare(String(b.tm || '99')) || ['stu','me','ev'].indexOf(schedCat(a.k)) - ['stu','me','ev'].indexOf(schedCat(b.k)); }
+// 그날 카드에 보일 일정 (보강은 반 줄로 보임) · 달력 칸에 보일 일정 (휴원은 「휴」·쉬는 반으로 보임)
+function schedDayItems(ds) { return schedItemsOn(ds).filter(function(r){ return r.k !== '보강'; }).sort(schedByTime); }
+function schedCalItems(ds) { return schedDayItems(ds).filter(function(r){ return r.k !== '휴원'; }); }
 
 /* ── 📅 일정 카드 (업무 탭) ── */
 let schedShowAll = false;
@@ -7221,58 +7350,452 @@ function renderSchedCard() {
   const el = document.getElementById('sched-card'); if(!el) return;
   const today = todayYmd(), until = addDays(today, schedShowAll ? 400 : 45);
   const rows = schedRows.filter(function(r){ return schedMine(r) && (r.e || r.d) >= addDays(today, -7) && r.d <= until; });
-  let h = '<div class="card"><div class="card-header"><div class="card-title">📅 일정 <span class="wk-sub" style="font-weight:400">숙제장 · 휴원 · 보강 · 시험</span></div>'
+  let h = '<div class="card"><div class="card-header"><div class="card-title">📅 일정 <span class="wk-sub" style="font-weight:400">학원 · 학생 · 내 일정</span></div>'
     + '<div style="display:flex;gap:6px;flex-wrap:wrap"><button class="btn btn-ghost btn-sm" onclick="schedShowAll=!schedShowAll;renderSchedCard()">' + (schedShowAll ? '45일만' : '1년 전체') + '</button>'
     + '<button class="btn btn-primary btn-sm" onclick="openSchedEdit()">＋ 일정 추가</button></div></div>'
-    + '<div class="card-body" style="padding:10px 16px 12px"><div class="rts-help" style="margin:0 0 8px">숙제장·휴원 공지는 📥 메인 비서에게 파일로 보내면 AI가 읽어서 여기에 자동 등록해요 (5분 안). 휴원인 반은 그날 점수를 넣을 수 없고, 단어 재시험은 한 주 뒤로 계산돼요.</div>';
+    + '<div class="card-body" style="padding:10px 16px 12px"><div class="rts-help" style="margin:0 0 8px">숙제장·휴원 공지는 📥 메인 비서에게 파일로 보내면 AI가 읽어서 여기에 자동 등록해요 (5분 안). 상담·재시험·개인 일정은 메인 비서에게 날짜·시간과 함께 말하면 달력에도 들어가요. 휴원인 반은 그날 점수를 넣을 수 없고, 단어 재시험은 한 주 뒤로 계산돼요.</div>';
   if(!rows.length) h += '<div class="wk-empty">등록된 일정이 없어요</div>';
   let last = '';
   rows.forEach(function(r){
     if(r.d !== last) { h += '<div class="sc-day">' + mdLabel(r.d, true) + (r.e && r.e !== r.d ? ' ~ ' + mdLabel(r.e, true) : '') + (r.d === today ? ' · 오늘' : '') + '</div>'; last = r.d; }
     h += '<div class="sc-item' + ((r.e || r.d) < today ? ' past' : '') + '"><span class="badge ' + (SCHED_BADGE[r.k] || 'b-gray') + '">' + escHtml(r.k) + '</span>'
-      + '<span class="sc-cls">' + escHtml(r.cls && r.cls !== '전체' ? r.cls : (r.g === '공통' ? '전체 (두 트랙)' : '전체')) + '</span>'
-      + '<span class="sc-t">' + escHtml(r.t || '') + (r.k === '보강' && r.m ? ' <span class="wk-sub">(' + mdLabel(r.m, true) + ' 수업 보강)</span>' : '') + '</span>'
+      + '<span class="sc-cls">' + escHtml(schedCat(r.k) === 'me' ? '나' : r.cls && r.cls !== '전체' ? r.cls : (r.g === '공통' ? '전체 (두 트랙)' : '전체')) + '</span>'
+      + '<button type="button" class="sc-t sc-go" onclick="openSchedView(\'' + r.id + '\')">' + (r.tm ? '<b class="sc-tm">' + escHtml(planHm(r.tm)) + '</b> ' : '') + escHtml([schedWho(r, 4), [r.x, r.t].filter(Boolean).join(' ')].filter(Boolean).join(' · ') || r.k) + (r.k === '보강' && r.m ? ' <span class="wk-sub">(' + mdLabel(r.m, true) + ' 수업 보강)</span>' : '') + '</button>'
       + '<span class="sc-act"><button class="btn btn-ghost btn-sm" onclick="openSchedEdit(\'' + r.id + '\')">고치기</button>'
       + '<button class="btn btn-ghost btn-sm" onclick="deleteSched(\'' + r.id + '\')">삭제</button></span></div>';
   });
   el.innerHTML = h + '</div></div>';
 }
-let schedDraft = null;
-function openSchedEdit(id) {
+let schedDraft = null, schedPickCls = '';
+// preset: 달력 그날 카드·학생 소개에서 열 때 미리 채울 값 ({d, k, st, t, g})
+function openSchedEdit(id, preset) {
   const r = id ? schedRows.find(function(x){ return x.id === id; }) : null;
-  schedDraft = r ? Object.assign({}, r) : {id:'', d:todayYmd(), e:'', g:currentClass, cls:'전체', k:'휴원', t:'', m:'', src:'직접'};
+  schedDraft = r ? Object.assign({}, r, {st: schedStu(r).map(function(p){ return p.slice(); })})
+    : Object.assign({id:'', d:todayYmd(), e:'', g:currentClass, cls:'전체', k: preset ? '개인' : '휴원', t:'', m:'', src:'직접', tm:'', st:[], x:'', iid:''}, preset || {});
+  if(SCHED_ME.indexOf(schedDraft.k) >= 0) { schedDraft.g = '공통'; schedDraft.cls = '전체'; }
+  if(SCHED_STU.indexOf(schedDraft.k) >= 0) schedDraft.g = currentClass;
+  const one = schedStu(schedDraft)[0];
+  schedPickCls = one && getAllClasses().indexOf(one[1]) >= 0 ? one[1] : '';
   renderSchedEdit();
   document.getElementById('modal-sched').classList.add('open');
 }
-function schedPick(field, v) { schedDraft[field] = v; renderSchedEdit(); }
+function schedPick(field, v) {
+  schedDraft[field] = v;
+  if(field === 'k') {
+    if(SCHED_ME.indexOf(v) >= 0) { schedDraft.g = '공통'; schedDraft.cls = '전체'; }
+    else if(SCHED_STU.indexOf(v) >= 0) schedDraft.g = currentClass;
+    else if(schedDraft.g === '공통' && SCHED_ME.indexOf(v) < 0) schedDraft.g = currentClass;
+  }
+  renderSchedEdit();
+}
+const SCHED_PH = {'재시험':'예: 304호실', '보충':'예: 결석해서 못 본 시험', '상담':'예: 전화상담 — 숙제 습관', '개인':'예: 치과', '회의':'예: KG6 회의'};
 function renderSchedEdit() {
-  const s = schedDraft, btn = function(field, v, label){ return '<button class="stage' + (s[field] === v ? ' on' : '') + '" onclick="schedPick(\'' + field + '\',\'' + String(v).replace(/'/g, "\\'") + '\')">' + escHtml(label || v) + '</button>'; };
-  let h = '<div class="rts-sec"><div class="rts-row"><span class="cs-lbl">날짜</span><input type="date" class="fi fi-sm" value="' + s.d + '" onchange="schedDraft.d=this.value">'
-    + '<span class="cs-lbl">끝 날짜</span><input type="date" class="fi fi-sm" value="' + (s.e || '') + '" onchange="schedDraft.e=this.value"><span class="wk-sub">여러 날이면</span></div></div>'
-    + '<div class="rts-sec"><div class="rts-title">종류</div><div class="rt-pick" style="flex-wrap:wrap">' + SCHED_KINDS.map(function(k){ return btn('k', k); }).join('') + '</div></div>'
-    + '<div class="rts-sec"><div class="rts-title">트랙</div><div class="rt-pick" style="flex-wrap:wrap">' + btn('g', currentClass, cfg().label) + btn('g', '공통', '두 트랙 공통') + '</div></div>'
-    + '<div class="rts-sec"><div class="rts-title">반</div><div class="rt-pick" style="flex-wrap:wrap">' + btn('cls', '전체') + getAllClasses().map(function(c){ return btn('cls', c); }).join('') + '</div></div>';
+  const s = schedDraft, stu = SCHED_STU.indexOf(s.k) >= 0, me = SCHED_ME.indexOf(s.k) >= 0;
+  const btn = function(field, v, label){ return '<button class="stage' + (s[field] === v ? ' on' : '') + '" onclick="schedPick(\'' + field + '\',\'' + String(v).replace(/'/g, "\\'") + '\')">' + escHtml(label || v) + '</button>'; };
+  let h = '<div class="rts-sec"><div class="rts-title">종류</div>' + SCHED_GROUPS.map(function(g){
+    return '<div class="se-grp"><span class="se-gl">' + g[0] + '</span><div class="rt-pick" style="flex-wrap:wrap">' + g[1].map(function(k){ return btn('k', k, k === '상담' ? '상담 (전화)' : k); }).join('') + '</div></div>';
+  }).join('') + '</div>';
+  h += '<div class="rts-sec"><div class="rts-row"><span class="cs-lbl">날짜</span><input type="date" class="fi fi-sm" value="' + s.d + '" onchange="schedDraft.d=this.value">'
+    + '<span class="cs-lbl">시간</span><input type="time" class="fi fi-sm" value="' + (s.tm || '') + '" onchange="schedDraft.tm=this.value">'
+    + (stu ? '' : '<span class="cs-lbl">끝 날짜</span><input type="date" class="fi fi-sm" value="' + (s.e || '') + '" onchange="schedDraft.e=this.value"><span class="wk-sub">여러 날이면</span>') + '</div></div>';
+  if(stu) {
+    const sel = schedStu(s), on = {};
+    sel.forEach(function(p){ on[p[0] + '|' + p[1]] = 1; });
+    h += '<div class="rts-sec"><div class="rts-title">학생 <span class="wk-sub" style="font-weight:400">' + (sel.length ? sel.length + '명' : '반을 누르고 학생을 고르세요') + '</span></div>';
+    if(sel.length) h += '<div class="se-chips">' + sel.map(function(p, i){
+      return '<button type="button" class="se-chip" onclick="schedStuDel(' + i + ')" aria-label="' + escHtml(p[0]) + ' 빼기">' + escHtml(p[0]) + (p[1] ? ' <i>' + escHtml(p[1]) + '</i>' : '') + ' ✕</button>';
+    }).join('') + '</div>';
+    h += '<div class="rt-pick" style="flex-wrap:wrap;margin-top:8px">' + getAllClasses().map(function(c){
+      return '<button class="stage' + (schedPickCls === c ? ' on' : '') + '" onclick="schedPickCls=schedPickCls===\'' + c + '\'?\'\':\'' + c + '\';renderSchedEdit()">' + escHtml(c) + '</button>';
+    }).join('') + (s.k === '재시험' ? '<button class="stage" onclick="schedRtFill()">↺ 이 날 재시험 대상 넣기</button>' : '') + '</div>';
+    if(schedPickCls) {
+      const list = getStudents(schedPickCls);
+      h += '<div class="se-stu">' + (list.length ? list.map(function(x){
+        return '<button class="stage' + (on[x.name + '|' + x.cls] ? ' on' : '') + '" onclick="schedStuToggle(\'' + x.id + '\')">' + escHtml(x.name) + '</button>';
+      }).join('') : '<span class="wk-sub">이 반에 학생이 없어요</span>') + '</div>';
+    }
+    h += '</div>';
+    if(s.k !== '상담') h += '<div class="rts-sec"><div class="rts-title">시험</div><input class="fi" value="' + escHtml(s.x || '') + '" placeholder="' + (s.k === '재시험' ? '예: W3 단어' : '예: 3월 월내문 / 중간 실력점검고사') + '" oninput="schedDraft.x=this.value"></div>';
+  } else if(!me) {
+    h += '<div class="rts-sec"><div class="rts-title">트랙</div><div class="rt-pick" style="flex-wrap:wrap">' + btn('g', currentClass, cfg().label) + btn('g', '공통', '두 트랙 공통') + '</div></div>'
+      + '<div class="rts-sec"><div class="rts-title">반</div><div class="rt-pick" style="flex-wrap:wrap">' + btn('cls', '전체') + getAllClasses().map(function(c){ return btn('cls', c); }).join('') + '</div></div>';
+  }
   if(s.k === '보강') h += '<div class="rts-sec"><div class="rts-row"><span class="cs-lbl">원래 수업 날짜</span><input type="date" class="fi fi-sm" value="' + (s.m || '') + '" onchange="schedDraft.m=this.value"><span class="wk-sub">휴원으로 빠진 날 — 이 주 점수를 보강일에 넣을 수 있게 돼요</span></div></div>';
-  h += '<div class="rts-sec"><div class="rts-title">내용</div><input class="fi" value="' + escHtml(s.t) + '" placeholder="예: 설 연휴 / 3월 월내문 / WK5 숙제장 시작" oninput="schedDraft.t=this.value"></div>';
+  h += '<div class="rts-sec"><div class="rts-title">내용</div><input class="fi" value="' + escHtml(s.t) + '" placeholder="' + escHtml(SCHED_PH[s.k] || '예: 설 연휴 / 3월 월내문 / WK5 숙제장 시작') + '" oninput="schedDraft.t=this.value">'
+    + (me ? '<div class="se-note">내 일정은 KG6·G5 TFS 달력에 다 보여요</div>' : '') + (s.iid ? '<div class="se-note">📥 메인 비서에게 전달한 일과 이어져 있어요</div>' : '') + '</div>';
   document.getElementById('sched-edit-body').innerHTML = h;
+}
+function schedStuToggle(sid) {
+  const x = (students[currentClass] || []).find(function(t){ return t.id === sid; }); if(!x) return;
+  const st = schedStu(schedDraft), i = st.findIndex(function(p){ return p[0] === x.name && p[1] === x.cls; });
+  if(i >= 0) st.splice(i, 1); else st.push([x.name, x.cls]);
+  schedDraft.st = st; renderSchedEdit();
+}
+function schedStuDel(i) { const st = schedStu(schedDraft); st.splice(i, 1); schedDraft.st = st; renderSchedEdit(); }
+// 재시험: 그 날짜 주의 재시험 대상(아직 안 본 학생)을 한꺼번에
+function schedRtFill() {
+  const s = schedDraft;
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(s.d || '')) { showToast('날짜를 먼저 골라주세요', 'e'); return; }
+  const dw = dateToWeek(s.d), st = schedStu(s), have = {};
+  st.forEach(function(p){ have[p[0] + '|' + p[1]] = 1; });
+  let n = 0;
+  getStudents(null).forEach(function(x){
+    if(have[x.name + '|' + x.cls] || !getRetestTriggerWeek(x.id, dw, x.cls) || isRetestDone(x.id, dw, x.cls)) return;
+    st.push([x.name, x.cls]); n++;
+  });
+  s.st = st; renderSchedEdit();
+  showToast(n ? n + '명 넣었어요' : mdLabel(s.d, true) + ' 주에 남은 재시험 대상이 없어요', n ? 's' : 'i');
+}
+function schedOneCls(st) { const c = (st || []).map(function(p){ return p[1]; }).filter(Boolean); return c.length && c.every(function(x){ return x === c[0]; }) ? c[0] : '전체'; }
+// 앱설정에 넣을 값 (빈 칸은 빼서 짧게)
+function schedValue(s) {
+  const stu = SCHED_STU.indexOf(s.k) >= 0, me = SCHED_ME.indexOf(s.k) >= 0;
+  const o = {d:s.d, e:stu ? '' : (s.e || ''), g:me ? '공통' : stu ? currentClass : (s.g || currentClass), cls:me ? '전체' : stu ? schedOneCls(schedStu(s)) : (s.cls || '전체'),
+    k:s.k, t:s.t || '', m:s.k === '보강' ? (s.m || '') : '', src:s.src || '직접'};
+  if(s.tm) o.tm = s.tm;
+  if(stu && schedStu(s).length) o.st = schedStu(s);
+  if(stu && s.x) o.x = s.x;
+  if(s.iid) o.iid = s.iid;
+  return JSON.stringify(o);
 }
 async function saveSchedEdit() {
   const s = schedDraft;
   if(!/^\d{4}-\d{2}-\d{2}$/.test(s.d || '')) { showToast('날짜를 골라주세요', 'e'); return; }
   if(s.e && s.e < s.d) s.e = '';
   if(s.k === '보강' && !s.m) { showToast('보강은 원래 수업 날짜를 넣어주세요', 'e'); return; }
-  const id = s.id || ('sched|' + newId('S'));
-  const val = JSON.stringify({d:s.d, e:s.e || '', g:s.g, cls:s.cls || '전체', k:s.k, t:s.t || '', m:s.k === '보강' ? s.m : '', src:s.src || '직접'});
+  const id = s.id || ('sched|' + newId('S')), val = schedValue(s);
   appSettings[id] = val; rebuildSched();
-  closeModal('modal-sched'); renderSchedCard(); renderBriefCard();
+  closeModal('modal-sched'); schedRefreshAll();
   const res = await saveRecord('appSettings', {id:id, '반구분':'', '값':val, '수정':nowStamp()});
   if(res && res.ok) showToast('일정 저장됨', 's');
 }
 async function deleteSched(id) {
   const r = schedRows.find(function(x){ return x.id === id; }); if(!r) return;
   if(!confirm(mdLabel(r.d, true) + ' ' + schedLine(r) + '\n이 일정을 지울까요?')) return;
-  delete appSettings[id]; rebuildSched(); renderSchedCard(); renderBriefCard();
+  delete appSettings[id]; rebuildSched();
+  if(svId === id) closeModal('modal-sched-view');
+  schedRefreshAll();
   await removeRecord('appSettings', id);
+}
+// 일정이 바뀌면 보이는 곳 모두 다시 그림
+function schedRefreshAll() {
+  renderSchedCard(); renderBriefCard();
+  try { planRefresh(); } catch(e) {}
+  if(svId && document.getElementById('modal-sched-view').classList.contains('open')) openSchedView(svId);
+  spRefresh();
+}
+
+/* ── v1.27 일정 하나 보기 — 학생(누르면 학생 화면) · 재시험 결과 · 담당 비서 · 전달한 내용 ── */
+let svId = '';
+function schedFindStu(p) {
+  const list = students[currentClass] || [];
+  return list.find(function(x){ return x.name === p[0] && x.cls === p[1]; }) || list.find(function(x){ return x.name === p[0]; }) || null;
+}
+function schedOwnerFor(k) {
+  if(SCHED_STU.indexOf(k) >= 0) return currentClass === 'KG6' ? 'KG6 반' : 'G5 TFS 반';
+  return k === '개인' ? '개인' : k === '회의' ? '업무' : '';
+}
+function orgNodeFor(owner, cls) {
+  if(!owner) return null;
+  if((owner === 'KG6 반' || owner === 'G5 TFS 반') && cls && cls !== '전체' && getAllClasses().indexOf(cls) >= 0) return {id: 'cls|' + cls, name: cls + ' 반 비서'};
+  const n = ORG_BASE.find(function(x){ return x.owner === owner; });
+  return n ? {id: n.id, name: n.name} : null;
+}
+function openSchedView(id) {
+  const r = schedRows.find(function(x){ return x.id === id; });
+  if(!r) { closeModal('modal-sched-view'); showToast('지워진 일정이에요', 'e'); return; }
+  svId = id; rtInfo.sv = {}; rtDrafts.sv = {};
+  const stu = schedStu(r), cat = schedCat(r.k), dw = dateToWeek(r.d);
+  const title = [r.x, r.t].filter(Boolean).join(' · ') || (r.k === '상담' ? '전화상담' : r.k);
+  const meta = [cat === 'me' ? '내 일정 (두 트랙)' : r.g === '공통' ? '두 트랙 공통' : (CLASS_CONFIG[r.g] || cfg()).label + (r.cls && r.cls !== '전체' && !stu.length ? ' · ' + r.cls : '')];
+  if(r.k === '보강' && r.m) meta.push(mdLabel(r.m, true) + ' 수업 보강');
+  if(r.src === '비서') meta.push('메인 비서에게 말해서 넣음'); else if(r.src && r.src !== '직접') meta.push('AI가 넣음');
+  let h = '<div class="sv-top"><span class="badge ' + (SCHED_BADGE[r.k] || 'b-gray') + '">' + escHtml(r.k) + '</span>'
+    + '<span class="sv-when">' + escHtml(planDateLong(r.d) + (r.e && r.e !== r.d ? ' ~ ' + mdLabel(r.e, true) : '') + (r.tm ? ' · ' + planHm(r.tm) : '')) + '</span>'
+    + '<button type="button" class="dc-x" aria-label="닫기" onclick="closeModal(\'modal-sched-view\')">' + PV_SVG.x + '</button></div>'
+    + '<h3 class="sv-title">' + escHtml(title) + '</h3><div class="sv-meta">' + escHtml(meta.join(' · ')) + '</div>';
+  if(stu.length) {
+    h += '<div class="sv-sec"><div class="sv-h">학생 ' + stu.length + '명' + (r.k === '재시험' ? ' · 결과를 고른 뒤 저장' : ' · 이름을 누르면 학생 화면') + '</div>';
+    stu.forEach(function(p){
+      const x = schedFindStu(p);
+      if(!x) { h += '<div class="sv-stu gone"><span class="sv-name"><span class="n">' + escHtml(p[0]) + '</span><span class="c">' + escHtml(p[1] || '') + '</span></span><span class="sv-note">학생 목록에 없어요</span></div>'; return; }
+      let extra = '';
+      if(r.k === '재시험') {
+        const tw = getRetestTriggerWeek(x.id, dw, x.cls) || dw;
+        rtInfo.sv[x.id] = {tw: tw, saved: (((retests[x.id] || {})[tw]) || {}).result || ''};
+        extra = '<span id="svrt-' + x.id + '">' + rtPickHtml('sv', x.id) + '</span>';
+      } else if(r.k === '상담') {
+        const pf = profileGet(x) || {};
+        if(pf.w || pf.p) extra = '<div class="sv-pf">' + (pf.w ? '<b>학부모</b>' + escHtml(pf.w) : '<b>성격·학습</b>' + escHtml(pf.p)) + '</div>';
+      }
+      h += '<div class="sv-stu" id="svrow-' + x.id + '"><button type="button" class="sv-name" onclick="schedGoStudent(\'' + x.id + '\')" aria-label="' + escHtml(x.name) + ' 학생 화면 열기"><span class="n">' + escHtml(x.name) + '</span><span class="c">' + escHtml(x.cls) + '</span>' + PV_SVG.chev + '</button>' + extra + '</div>';
+    });
+    if(r.k === '재시험') h += '<div class="sv-save"><button type="button" class="btn btn-ghost btn-sm" id="sv-rt-save" onclick="svSaveRetest()">💾 저장</button></div>';
+    h += '</div>';
+  }
+  const links = [], ib = r.iid ? inboxItems.find(function(x){ return x.id === r.iid; }) : null;
+  const node = orgNodeFor(ib ? ib['담당'] : schedOwnerFor(r.k), r.cls);
+  if(ib) links.push('<button type="button" class="sv-link" onclick="svGoChat(\'' + ib.id + '\')">📥 메인 비서에게 전달한 내용 · 대화</button>');
+  if(node) links.push('<button type="button" class="sv-link" onclick="svGoOrg(\'' + escHtml(node.id) + '\')">🏢 ' + escHtml(node.name) + '</button>');
+  if((r.k === '보강' || (r.k === '재시험' && currentClass === 'KG6')) && r.cls && r.cls !== '전체' && getAllClasses().indexOf(r.cls) >= 0)
+    links.push('<button type="button" class="sv-link" onclick="svGoClass(\'' + escHtml(r.cls) + '\',\'' + r.d + '\')">🏫 ' + escHtml(r.cls) + ' 출석·숙제 열기</button>');
+  if(r.k === '상담' && stu.length === 1) { const x = schedFindStu(stu[0]); if(x) links.push('<button type="button" class="sv-link" onclick="logTypePick=\'상담\';schedGoStudent(\'' + x.id + '\')">📝 상담 기록 남기기</button>'); }
+  if(links.length) h += '<div class="sv-links">' + links.join('') + '</div>';
+  h += '<div class="sv-foot"><button type="button" class="btn btn-ghost btn-sm" onclick="svEdit()">고치기</button><button type="button" class="btn btn-ghost btn-sm" onclick="deleteSched(\'' + r.id + '\')">삭제</button></div>';
+  document.getElementById('sv-body').innerHTML = h;
+  document.getElementById('modal-sched-view').classList.add('open');
+}
+async function svSaveRetest() {
+  const job = saveRetestScope('sv');
+  if(!job.n) { showToast('바꾼 학생이 없습니다', 'i'); return; }
+  showToast(job.n + '명 저장 중...', 'i');
+  try { renderDashboard(); } catch(e) {}
+  try { planRefresh(); } catch(e) {}
+  if(svId) openSchedView(svId);
+  const res = await job.done;
+  if(res.every(function(x){ return x && x.ok; })) showToast(job.n + '명 재시험 결과 저장됨 ✓', 's');
+}
+function svCloseAll() { closeModal('modal-sched-view'); closeModal('modal-plan-day'); }
+function schedGoStudent(sid) { svCloseAll(); openStudentFromDash(sid); }
+function svGoChat(iid) { closeModal('modal-sched-view'); openChat(iid); }
+function svGoOrg(id) { svCloseAll(); goTab('org'); orgOpen(id); }
+function svGoClass(cls, ds) { svCloseAll(); openClassDay(cls, ds); }
+function svEdit() { const id = svId; closeModal('modal-sched-view'); openSchedEdit(id); }
+
+/* ── v1.27 학생 소개 — 성격·학습 / 학부모 / 참고 / 내 메모 (앱설정 profile|트랙|이름) ── */
+const SP_FIELDS = [['p', '성격·학습'], ['w', '학부모'], ['n', '참고'], ['m', '내 메모']];
+const SP_PH = {p: '예: 꼼꼼하고 성실함 · 질문은 적은 편', w: '예: 서술형을 더 연습하길 바람', n: '예: 형제 · 학원 일정', m: '수업·상담하며 적어 두고 싶은 것'};
+let spEditSid = '';
+function profileKey(name, track) { return 'profile|' + (track || currentClass) + '|' + name; }
+function profileGet(st) { try { const o = JSON.parse(appSettings[profileKey(st.name)] || 'null'); return o && typeof o === 'object' ? o : null; } catch(e) { return null; } }
+function schedForStudent(st) {
+  return (schedRows || []).filter(function(r){ return schedMine(r) && schedStu(r).some(function(p){ return p[0] === st.name; }); });
+}
+function renderProfileCard(st) {
+  const pf = profileGet(st) || {}, ed = spEditSid === st.id, any = SP_FIELDS.some(function(f){ return pf[f[0]]; });
+  let h = '<div class="card sp-card" id="sp-card" data-sid="' + escHtml(st.id) + '"><div class="card-header"><div class="card-title">🙂 학생 소개</div>'
+    + (ed ? '' : '<button class="btn btn-ghost btn-sm" onclick="spEditSid=\'' + st.id + '\';spRefresh()">' + (any ? '고치기' : '＋ 적기') + '</button>') + '</div><div class="card-body">';
+  if(ed) h += SP_FIELDS.map(function(f){
+      return '<label class="sp-ed"><span class="sp-k">' + f[1] + '</span><textarea class="fi" rows="2" id="sp-' + f[0] + '" placeholder="' + escHtml(SP_PH[f[0]]) + '">' + escHtml(pf[f[0]] || '') + '</textarea></label>';
+    }).join('') + '<div class="sp-btns"><button class="btn btn-ghost btn-sm" onclick="spEditSid=\'\';spRefresh()">취소</button><button class="btn btn-primary btn-sm" onclick="spSave(\'' + st.id + '\')">저장</button></div>';
+  else {
+    const rows = SP_FIELDS.filter(function(f){ return pf[f[0]]; });
+    h += rows.length ? rows.map(function(f){ return '<div class="sp-row"><span class="sp-k">' + f[1] + '</span><span class="sp-v">' + escHtml(pf[f[0]]).replace(/\n/g, '<br>') + '</span></div>'; }).join('')
+      : '<div class="wk-empty">아직 소개가 없어요 — 성격·학습 태도와 학부모가 바라는 점을 적어 두면 상담 전에 바로 볼 수 있어요</div>';
+    if(pf.src) h += '<div class="sp-src">' + escHtml(pf.src) + '</div>';
+  }
+  const today = todayYmd(), up = schedForStudent(st).filter(function(r){ return (r.e || r.d) >= today; }).slice(0, 4);
+  h += '<div class="sp-sched">' + up.map(function(r){
+    const tx = [r.x, r.t].filter(Boolean).join(' ');
+    return '<button type="button" class="sp-ev" onclick="openSchedView(\'' + r.id + '\')">📅 ' + escHtml(mdLabel(r.d, true) + (r.tm ? ' ' + planHm(r.tm) : '') + ' ' + r.k + (tx ? ' · ' + tx : '')) + '</button>';
+  }).join('') + '<button type="button" class="dc-link" onclick="spAddSched(\'' + st.id + '\',\'상담\')">＋ 상담 일정</button><button type="button" class="dc-link" onclick="spAddSched(\'' + st.id + '\',\'재시험\')">＋ 시험 일정</button></div>';
+  return h + '</div></div>';
+}
+function spRefresh() {
+  const el = document.getElementById('sp-card'); if(!el) return;
+  const st = (students[currentClass] || []).find(function(x){ return x.id === el.getAttribute('data-sid'); });
+  if(st) el.outerHTML = renderProfileCard(st);
+}
+async function spSave(sid) {
+  const st = (students[currentClass] || []).find(function(x){ return x.id === sid; }); if(!st) return;
+  const old = profileGet(st) || {}, o = {};
+  SP_FIELDS.forEach(function(f){
+    const el = document.getElementById('sp-' + f[0]), v = String(el ? el.value : (old[f[0]] || '')).replace(/\s+$/, '');
+    if(v) o[f[0]] = v;
+  });
+  if(old.src) o.src = old.src;
+  o.u = nowStamp();
+  const key = profileKey(st.name), val = JSON.stringify(o);
+  appSettings[key] = val; spEditSid = ''; spRefresh();
+  const res = await saveRecord('appSettings', {id: key, '반구분': currentClass, '값': val, '수정': nowStamp()});
+  if(res && res.ok) showToast('학생 소개 저장됨', 's');
+}
+function spAddSched(sid, k) {
+  const st = (students[currentClass] || []).find(function(x){ return x.id === sid; }); if(!st) return;
+  openSchedEdit('', {k: k, g: currentClass, st: [[st.name, st.cls]], t: k === '상담' ? '전화상담' : ''});
+}
+
+/* ── 학생 소개 붙여넣기 — 표(이름·성격·학습·학부모·참고) 또는 JSON [{name, cls, p, w, n, src}] ── */
+function openProfileBulk() {
+  document.getElementById('pb-text').value = '';
+  document.getElementById('pb-track').textContent = cfg().label;
+  pbPreview();
+  document.getElementById('modal-profile-bulk').classList.add('open');
+}
+function pbParse(text) {
+  const t = String(text || '').trim(); if(!t) return [];
+  if(t.charAt(0) === '[') {
+    try {
+      const a = JSON.parse(t); if(!Array.isArray(a)) return null;
+      return a.filter(function(o){ return o && typeof o === 'object'; }).map(function(o){
+        return {name: String(o.name || o['이름'] || '').trim(), cls: String(o.cls || o['반'] || '').trim(), track: String(o.track || '').trim(),
+          p: String(o.p || o['성격·학습'] || '').trim(), w: String(o.w || o['학부모'] || '').trim(), n: String(o.n || o['참고'] || '').trim(), src: String(o.src || '').trim()};
+      });
+    } catch(e) { return null; }
+  }
+  const cls = getAllClasses();
+  return t.split(/\r?\n/).map(function(line){
+    let c = line.split('\t').map(function(x){ return x.trim(); }), k = '';
+    if(c.length > 1 && cls.indexOf(c[0]) >= 0) { k = c[0]; c = c.slice(1); }
+    return {name: c[0] || '', cls: k, track: '', p: c[1] || '', w: c[2] || '', n: c[3] || '', src: ''};
+  }).filter(function(r){ return r.name && r.name !== '이름'; });
+}
+function pbMatch(rows) {
+  const all = students[currentClass] || [], bare = function(n){ return String(n || '').replace(/^\[[^\]]*\]/, '').trim(); };
+  return rows.map(function(r){
+    if(r.track && r.track !== currentClass) return {r: r, why: '다른 트랙'};
+    let c = all.filter(function(x){ return x.name === r.name || bare(x.name) === bare(r.name); });
+    if(c.length > 1 && r.cls) c = c.filter(function(x){ return x.cls === r.cls; });
+    if(c.length !== 1) return {r: r, why: c.length ? '같은 이름 ' + c.length + '명' : '없는 이름'};
+    if(!(r.p || r.w || r.n)) return {r: r, why: '내용 없음'};
+    return {r: r, s: c[0]};
+  });
+}
+function pbPreview() {
+  const el = document.getElementById('pb-prev'), btn = document.getElementById('pb-save');
+  const rows = pbParse(document.getElementById('pb-text').value);
+  if(rows === null) { el.innerHTML = '<span class="bad">읽지 못했어요 — 형식을 확인해 주세요</span>'; btn.disabled = true; return; }
+  if(!rows.length) { el.innerHTML = ''; btn.disabled = true; return; }
+  const m = pbMatch(rows), ok = m.filter(function(x){ return x.s; }), bad = m.filter(function(x){ return !x.s; });
+  const had = ok.filter(function(x){ const p = profileGet(x.s); return p && (p.p || p.w || p.n); }).length;
+  el.innerHTML = '<b>' + ok.length + '명</b> 넣을 수 있어요' + (had ? ' — 그중 ' + had + '명은 지금 소개를 새 내용으로 바꿔요 (내 메모는 그대로)' : '')
+    + (bad.length ? '<div class="bad">못 넣는 줄 ' + bad.length + '개 — ' + bad.slice(0, 12).map(function(x){ return escHtml(x.r.name || '(이름 없음)') + ' (' + x.why + ')'; }).join(', ') + (bad.length > 12 ? ' …' : '') + '</div>' : '');
+  btn.disabled = !ok.length;
+}
+async function pbSave() {
+  const rows = pbParse(document.getElementById('pb-text').value); if(!rows) return;
+  const ok = pbMatch(rows).filter(function(x){ return x.s; }); if(!ok.length) return;
+  const btn = document.getElementById('pb-save'), stamp = nowStamp();
+  btn.disabled = true;
+  const jobs = ok.map(function(x){
+    const old = profileGet(x.s) || {}, o = {};
+    ['p', 'w', 'n'].forEach(function(k){ if(x.r[k]) o[k] = x.r[k]; });
+    if(old.m) o.m = old.m;
+    if(x.r.src) o.src = x.r.src;
+    o.u = stamp;
+    const key = profileKey(x.s.name), val = JSON.stringify(o);
+    appSettings[key] = val;
+    return saveRecord('appSettings', {id: key, '반구분': currentClass, '값': val, '수정': stamp});
+  });
+  closeModal('modal-profile-bulk');
+  showToast(ok.length + '명 소개 저장 중...', 'i');
+  const res = await Promise.all(jobs);
+  const fail = res.filter(function(r){ return !(r && r.ok); }).length;
+  showToast(fail ? (ok.length - fail) + '명 저장 · ' + fail + '명은 저장하지 못했어요' : ok.length + '명 학생 소개 저장됨 ✓', fail ? 'e' : 's');
+  spRefresh();
+}
+
+/* ── v1.27 전달창 → 달력: 날짜·시간·학생·종류를 읽어 「달력에도 넣기」를 한 번 물음 ── */
+let cpSched = null, cpSchedOn = false, cpSchedTouched = false;
+// 날짜가 분명할 때만 (마감용 '이번 주'·'다음 주'만 있는 말은 빼고)
+function schedDateKo(t) {
+  const base = parseYmd(todayYmd()), today = ymd(base), DOW = {'일':0,'월':1,'화':2,'수':3,'목':4,'금':5,'토':6};
+  let m;
+  if((m = t.match(/(\d{1,2})\s*월\s*(\d{1,2})\s*일/)) || (m = t.match(/(?:^|[^\d])(\d{1,2})\s*\/\s*(\d{1,2})(?!\d)/))) {
+    if(+m[1] < 1 || +m[1] > 12 || +m[2] < 1 || +m[2] > 31) return '';
+    let d = new Date(base.getFullYear(), +m[1] - 1, +m[2]);
+    if(d < new Date(base.getFullYear(), base.getMonth(), base.getDate() - 60)) d = new Date(base.getFullYear() + 1, +m[1] - 1, +m[2]);
+    return ymd(d);
+  }
+  if(/모레/.test(t)) return addDays(today, 2);
+  if(/내일/.test(t)) return addDays(today, 1);
+  if((m = t.match(/(다다음\s*주|다음\s*주|이번\s*주)?\s*([일월화수목금토])요일/))) {
+    const tgt = (DOW[m[2]] + 6) % 7, cur = (base.getDay() + 6) % 7, pre = (m[1] || '').replace(/\s/g, '');
+    let diff = tgt - cur;
+    if(pre === '다음주') diff += 7; else if(pre === '다다음주') diff += 14; else if(!pre && diff < 0) diff += 7;
+    return addDays(today, diff);
+  }
+  if(/오늘/.test(t)) return today;
+  return '';
+}
+// '4시' '3시 반' '오후 4시 30분' '16:00' → 'HH:MM' (오전·오후 없이 1~8시는 오후로)
+function schedTimeKo(t) {
+  let m = t.match(/(오전|오후|아침|저녁|밤)?\s*(\d{1,2})\s*시(?![간험작])\s*(?:(\d{1,2})\s*분|(반))?/), h, mi = 0, ap = '';
+  if(m) { ap = m[1] || ''; h = +m[2]; mi = m[3] ? +m[3] : m[4] ? 30 : 0; }
+  else if((m = t.match(/(오전|오후)?\s*(\d{1,2}):(\d{2})/))) { ap = m[1] || ''; h = +m[2]; mi = +m[3]; }
+  else return '';
+  if(h > 23 || mi > 59) return '';
+  if(/오후|저녁|밤/.test(ap) && h < 12) h += 12;
+  else if(!ap && h >= 1 && h <= 8) h += 12;
+  return String(h).padStart(2, '0') + ':' + String(mi).padStart(2, '0');
+}
+// 글에 나온 학생 — 전체 이름, 또는 겹치지 않는 이름(성 뺀 두 글자)
+function cpFindStudents(t) {
+  const list = (students[currentClass] || []).filter(function(x){ return x.active !== false; }), out = [], cnt = {};
+  const bare = function(x){ return x.name.replace(/^\[[^\]]*\]/, '').trim(); };
+  list.forEach(function(x){ const n = bare(x); if(n.length === 3) cnt[n.slice(1)] = (cnt[n.slice(1)] || 0) + 1; });
+  list.forEach(function(x){
+    const n = bare(x); if(n.length < 2) return;
+    let hit = t.indexOf(n) >= 0;
+    if(!hit && n.length === 3 && cnt[n.slice(1)] === 1)
+      hit = new RegExp('(^|[^가-힣])' + n.slice(1) + '(?=$|[^가-힣]|이|가|는|도|랑|와|를|을|의|에게|한테|어머님|어머니|엄마|아버님|학부모)').test(t);
+    if(hit) out.push([x.name, x.cls]);
+  });
+  return out;
+}
+function cpSchedDetect(text) {
+  const t = String(text || '');
+  if(!t.trim() || /보강|휴원|휴강/.test(t)) return null;   // 반 일정은 일정 카드에서
+  const d = schedDateKo(t); if(!d) return null;
+  const tm = schedTimeKo(t);
+  let k = '';
+  if(/재시험|재테스트/.test(t)) k = '재시험';
+  else if(/보충/.test(t) && /시험|월내문|실력\s*점검|테스트/.test(t)) k = '보충';
+  else if(/상담|통화|전화/.test(t)) k = '상담';
+  else if(/회의|미팅/.test(t)) k = '회의';
+  else if(/병원|치과|은행|약속|개인|운동|헬스|가족|여행|휴가|생일|결혼식|모임|미용실/.test(t)) k = '개인';
+  else if(tm) k = '기타';
+  if(!k) return null;
+  const st = SCHED_STU.indexOf(k) >= 0 ? cpFindStudents(t) : [];
+  let x = '';
+  if(k === '재시험') {
+    const m = t.match(/(?:WK|W)\s*(\d{1,2})(?!\d)|(\d{1,2})\s*주차/i), voc = /단어|VOC/i.test(t);
+    x = m ? 'W' + (m[1] || m[2]) + (voc ? ' 단어' : '') : voc ? '단어' : '';
+  } else if(k === '보충') {
+    const m = t.match(/(\d{1,2})\s*월\s*월내문/), sil = /실력\s*점검/.test(t);
+    x = m ? m[1] + '월 월내문' : sil ? (/중간/.test(t) ? '중간 ' : /최종/.test(t) ? '최종 ' : '') + '실력점검고사' : /월내문/.test(t) ? '월내문' : '';
+  }
+  // 바로 넣을 만큼 분명한 것만 처음부터 ✓ (나머지는 눌러야 들어감)
+  const strong = k === '개인' || ((k === '회의' || k === '기타') && !!tm) || (SCHED_STU.indexOf(k) >= 0 && !!(st.length || tm));
+  return {d: d, tm: tm, k: k, st: st, x: x, strong: strong};
+}
+function cpSchedDesc(c) {
+  const who = c.st.map(function(p){ return p[0]; });
+  return mdLabel(c.d, true) + (c.tm ? ' ' + planHm(c.tm) : '') + ' · ' + c.k + (c.x ? ' ' + c.x : '')
+    + (who.length ? ' · ' + who.slice(0, 3).join(', ') + (who.length > 3 ? ' 외 ' + (who.length - 3) + '명' : '') : '');
+}
+function renderCpSched() {
+  const el = document.getElementById('cp-sched'); if(!el) return;
+  if(!cpSched) { el.hidden = true; el.innerHTML = ''; return; }
+  el.hidden = false;
+  el.innerHTML = '<button type="button" class="cp-sch' + (cpSchedOn ? ' on' : '') + '" aria-pressed="' + cpSchedOn + '" onclick="cpSchedOn=!cpSchedOn;cpSchedTouched=true;renderCpSched()">'
+    + '<span class="bx">' + (cpSchedOn ? '✓' : '') + '</span><span class="tx"><b>📅 달력에도 넣기</b><span>' + escHtml(cpSchedDesc(cpSched)) + '</span></span></button>';
+}
+// 일정 이름: 날짜·시간 말과 학생 이름을 뺀 첫 줄
+function schedCleanTitle(text, st) {
+  let t = String(text || '').split('\n')[0];
+  t = t.replace(/\d{1,2}\s*월\s*\d{1,2}\s*일(\s*\([일월화수목금토]\))?(에|은|는)?/g, ' ')
+    .replace(/(^|[^\d])\d{1,2}\s*\/\s*\d{1,2}(\s*\([일월화수목금토]\))?(?!\d)(에|은|는)?/g, '$1 ')
+    .replace(/(다다음\s*주|다음\s*주|이번\s*주)?\s*[일월화수목금토]요일(에|날|은|는)?/g, ' ')
+    .replace(/(오늘|내일|모레)(은|는|에)?/g, ' ')
+    .replace(/(오전|오후|아침|저녁|밤)?\s*\d{1,2}\s*시(?![간험작])\s*(\d{1,2}\s*분|반)?(에|부터|까지)?/g, ' ')
+    .replace(/(오전|오후)?\s*\d{1,2}:\d{2}(에|부터|까지)?/g, ' ');
+  (st || []).forEach(function(p){ t = t.split(p[0]).join(' '); });
+  t = t.replace(/\s+/g, ' ').replace(/^[\s,·:\-–—]+|[\s,·:\-–—]+$/g, '').trim();
+  return t.length > 40 ? t.slice(0, 40) + '…' : t;
+}
+// 전달할 때 달력에도 넣기 (전달 건과 이어 둠 → 달력에서 누르면 그 담당·대화로)
+function cpSchedSave(c, rec, text) {
+  const me = SCHED_ME.indexOf(c.k) >= 0 || c.k === '기타';
+  const o = {d: c.d, e: '', g: me ? '공통' : currentClass, cls: me ? '전체' : schedOneCls(c.st), k: c.k, t: schedCleanTitle(text, c.st), m: '', src: '비서', iid: rec.id};
+  if(c.tm) o.tm = c.tm;
+  if(c.st.length) o.st = c.st;
+  if(c.x) o.x = c.x;
+  const id = 'sched|' + newId('S');
+  appSettings[id] = JSON.stringify(o); rebuildSched();
+  saveRecord('appSettings', {id: id, '반구분': '', '값': appSettings[id], '수정': nowStamp()});
+  try { renderSchedCard(); planRefresh(); } catch(e) {}
+  return ' · 📅 ' + mdLabel(c.d, true) + ' 달력에 넣음';
 }
 
 /* ── 📝 월내문 (KG6) ── */
@@ -7524,8 +8047,8 @@ async function mnmAi(kind) {
 // 브리핑에 넣을 일정·월내문 줄
 function schedBriefLines() {
   const today = todayYmd(), tmr = addDays(today, 1), out = [];
-  schedItemsOn(today).forEach(function(r){ out.push('📅 오늘 ' + schedLine(r)); });
-  schedItemsOn(tmr).filter(function(r){ return ['휴원','보강','시험','월내문'].includes(r.k); }).forEach(function(r){ out.push('📅 내일 ' + schedLine(r)); });
+  schedItemsOn(today).slice().sort(schedByTime).forEach(function(r){ out.push('📅 오늘 ' + schedLine(r)); });
+  schedItemsOn(tmr).filter(function(r){ return ['휴원','보강','시험','월내문','재시험','보충','상담','회의','개인'].includes(r.k); }).sort(schedByTime).forEach(function(r){ out.push('📅 내일 ' + schedLine(r)); });
   if(currentClass === 'KG6') mnmList().forEach(function(o){
     const st = mnmStage(o);
     if(o.clinic === tmr && st.sentA < st.t.length) out.push('📝 오늘 밤 ' + (o.name || '월내문') + ' 클리닉 안내 보내기 (' + st.sentA + '/' + st.t.length + ')');
@@ -7577,7 +8100,7 @@ async function saveNotice() {
 }
 async function askNoticeDraft() {
   const w = noticeWeek || currentWeek(), ws = weekStartYmd(w);
-  const items = schedRows.filter(function(r){ return schedMine(r) && r.d >= ws && r.d <= addDays(ws, 13); }).map(function(r){ return r.d + ' ' + schedLine(r); });
+  const items = schedRows.filter(function(r){ return schedMine(r) && schedCat(r.k) === 'ev' && r.d >= ws && r.d <= addDays(ws, 13); }).map(function(r){ return r.d + ' ' + schedLine(r); });
   const topics = scheduleData.filter(function(ev){ return getAllClasses().includes(ev.cls) && dateToWeek(ev.date) === w; })
     .map(function(ev){ return [ev.topic].concat(ev.subjects || []).filter(Boolean).join(', '); }).filter(Boolean);
   const text = '[공통 안내] ' + cfg().label + ' 주별 피드백 공통 안내 초안 — ' + weekRangeLabel(w) + ' (주 키 ' + w + ', g=' + currentClass + ').\n'
@@ -8190,10 +8713,11 @@ function planClassesOn(ds) {
   });
   return out.sort(function(a, b){ return planToMin(a.start) - planToMin(b.start) || a.cls.localeCompare(b.cls); });
 }
+function schedLinkedIds() { const o = {}; (schedRows || []).forEach(function(r){ if(r.iid) o[r.iid] = 1; }); return o; }
 function planDueSet() {
-  const set = {};
+  const set = {}, linked = schedLinkedIds();
   reportItems.forEach(function(r){ if(r['마감'] && r['단계'] !== '발송 완료') set[r['마감']] = 1; });
-  inboxItems.forEach(function(r){ if(r['마감'] && r['상태'] !== '완료') set[r['마감']] = 1; });
+  inboxItems.forEach(function(r){ if(r['마감'] && r['상태'] !== '완료' && !linked[r.id]) set[r['마감']] = 1; });
   return set;
 }
 // 달력 한 칸에 필요한 것: 수업 반(휴가·휴원 빼고) · 월내문 주 · 마감 · 공휴일
@@ -8204,7 +8728,8 @@ function planCell(ds, dueSet) {
   return {
     ds: ds, d: d, dow: d.getDay(), vac: vac, hol: hol, cl: cl, run: run, today: ds === todayYmd(),
     mn: tk === 'K' && !!x && !x.vac && !!(x.mn || x.ex) && run.length > 0,
-    due: (P.due[ds] || []).some(function(t){ return t[0] === tk || t[0] === 'C'; }) || !!(dueSet && dueSet[ds])
+    due: (P.due[ds] || []).some(function(t){ return t[0] === tk || t[0] === 'C'; }) || !!(dueSet && dueSet[ds]),
+    ev: schedCalItems(ds)
   };
 }
 function planState(mon) { try { return JSON.parse(appSettings['plan|' + currentClass + '|' + mon] || '{}') || {}; } catch(e) { return {}; } }
@@ -8304,16 +8829,21 @@ const PLAN_HEAD = ['월', '화', '수', '목', '금', '토', '일'];
 function planCellLabel(c, k) { return (c.d.getDate() === 1 || (k === 0 && c.ds.slice(0, 7) !== planYm)) ? planMd(c.ds) : String(c.d.getDate()); }
 function planCellAria(c) {
   const n = c.run.length;
-  return planDateLong(c.ds) + (n ? ' · 수업 ' + n + '반' : '') + (c.vac ? ' · 휴가' : '') + (c.hol ? ' · ' + c.hol.n : '') + (c.due ? ' · 마감' : '') + (c.today ? ' · 오늘' : '');
+  return planDateLong(c.ds) + (n ? ' · 수업 ' + n + '반' : '') + (c.vac ? ' · 휴가' : '') + (c.hol ? ' · ' + c.hol.n : '') + (c.ev && c.ev.length ? ' · 일정 ' + c.ev.length + '개' : '') + (c.due ? ' · 마감' : '') + (c.today ? ' · 오늘' : '');
 }
 function planCellBtn(c, k, sel, wide) {
   const lbl = planCellLabel(c, k);
   return '<button type="button" class="pv-c' + (c.today ? ' today' : '') + (sel ? ' sel' : '') + (c.vac ? ' vac' : '') + ((c.dow === 0 || c.hol) ? ' red' : '')
     + (c.ds.slice(0, 7) !== planYm ? ' out' : '') + '" onclick="planPick(\'' + c.ds + '\')" aria-label="' + escHtml(planCellAria(c)) + '"' + (sel ? ' aria-pressed="true"' : '') + '>'
     + '<span class="n' + (lbl.length > 2 ? ' long' : '') + '">' + lbl + '</span>'
-    + '<span class="ln">' + (c.run.length ? '<i class="dot' + (c.mn ? ' mn' : '') + '"></i>' : (c.vac ? '휴' : '')) + '</span>'
+    + '<span class="ln">' + (c.run.length ? '<i class="dot' + (c.mn ? ' mn' : '') + '"></i>' : (c.vac ? '휴' : '')) + planEvDots(c) + '</span>'
     + (wide && c.hol ? '<span class="hl">' + escHtml(c.hol.n) + '</span>' : '')
     + (c.due ? '<i class="due" aria-hidden="true"></i>' : '') + '</button>';
+}
+// 일정 점: 분홍 = 학생(재시험·보충·상담) · 초록 = 나(개인·회의) · 회색 = 학원 일정
+function planEvDots(c) {
+  const has = {}; (c.ev || []).forEach(function(r){ has[schedCat(r.k)] = 1; });
+  return ['stu', 'me', 'ev'].filter(function(k){ return has[k]; }).map(function(k){ return '<i class="sd ' + k + '"></i>'; }).join('');
 }
 // 폰: 한 달 달력 — 수업 날은 점, 월내문 주는 노란 점, ◆ 마감, 휴가 칸은 「휴」
 function planCalHtml() {
@@ -8358,6 +8888,10 @@ function planFillCell(c, k) {
       + (t ? '<span class="t">' + escHtml(t) + '</span>' : '') + '<span class="n">' + escHtml(x.cls) + '</span>'
       + (rt && rt.left ? '<i class="r">재 ' + rt.left + '</i>' : '') + '</button>';
   }).join('') + '</div>';
+  if(c.ev && c.ev.length) h += '<div class="pv-evs">' + c.ev.slice(0, 3).map(function(r){
+    return '<button type="button" class="pv-ev ' + schedCat(r.k) + '" onclick="event.stopPropagation();openSchedView(\'' + r.id + '\')" title="' + escHtml(schedLine(r)) + '" aria-label="' + escHtml(schedLine(r)) + ' — 일정 보기">'
+      + (r.tm ? '<span class="t">' + escHtml(planHm(r.tm)) + '</span>' : '') + '<span class="n">' + escHtml(schedShort(r)) + '</span></button>';
+  }).join('') + (c.ev.length > 3 ? '<span class="pv-evm">+' + (c.ev.length - 3) + '</span>' : '') + '</div>';
   return h + '</div>';
 }
 function planPick(ds) {
@@ -8390,8 +8924,8 @@ function planTodoItems(ds) {
     if(yc.length) out.push({t: '▶ 주별 피드백 보내기 — ' + yc.map(function(c){ return c.cls; }).join(', ') + ' (어제 수업)'});
   }
   reportItems.forEach(function(r){ if(r['마감'] === ds && r['단계'] !== '발송 완료') out.push({t: '◆ 보고서 마감 — ' + (r['보고서'] || '') + (r['대상'] ? ' · ' + r['대상'] : '')}); });
-  inboxItems.forEach(function(r){ if(r['마감'] === ds && r['상태'] !== '완료') out.push({t: '◆ 마감 — ' + String(r['메모'] || r['내용'] || '').slice(0, 40)}); });
-  schedItemsOn(ds).forEach(function(r){ out.push({t: '📅 ' + schedLine(r)}); });
+  const linked = schedLinkedIds();
+  inboxItems.forEach(function(r){ if(r['마감'] === ds && r['상태'] !== '완료' && !linked[r.id]) out.push({t: '◆ 마감 — ' + String(r['메모'] || r['내용'] || '').slice(0, 40)}); });
   return out;
 }
 function planTodoMark(t) {
@@ -8457,6 +8991,12 @@ function planDayCard(ds, mode) {
     const dw = dateToWeek(ds), list = getStudents(null).filter(function(s){ return getRetestTriggerWeek(s.id, dw, s.cls); });
     h += '<div class="dc-rt">재시험 ' + (list.length ? list.length + '명' : '대상 없음') + ' · ' + PLAN_RT_G5[dow] + ' · ' + escHtml(appSettings['place|retest|G5TFS'] || '304호실') + '</div>';
   }
+  // 일정 — 학생(재시험·보충·상담) · 나 · 학원 (누르면 일정 보기 → 학생·반·담당 비서로)
+  const evs = schedDayItems(ds);
+  if(evs.length) h += '<div class="dc-evs"><div class="dc-evh">일정 ' + evs.length + '</div>' + evs.map(function(r){
+    const tx = [schedWho(r, 3), [r.x, r.t].filter(Boolean).join(' ')].filter(Boolean).join(' · ') || (r.k === '상담' ? '전화상담' : r.k);
+    return '<button type="button" class="dc-ev ' + schedCat(r.k) + '" onclick="openSchedView(\'' + r.id + '\')" aria-label="' + escHtml(schedLine(r)) + ' — 일정 보기"><span class="t">' + escHtml(r.tm ? planHm(r.tm) : '') + '</span><span class="k">' + escHtml(r.k) + '</span><span class="tx">' + escHtml(tx) + '</span>' + PV_SVG.chev + '</button>';
+  }).join('') + '</div>';
   // 할 일 — 체크할 것만 네모, 나머지는 한 줄 안내
   const st = planState(w.mon), done = st.done || [], items = planTodoItems(ds);
   if(items.length) h += '<div class="dc-todos">' + items.map(function(it, i){
@@ -8470,7 +9010,8 @@ function planDayCard(ds, mode) {
   if(planMemoEdit === w.mon) h += '<div class="dc-memo-ed"><textarea id="pl-memo-ta" class="pl-ta" rows="3" aria-label="이 주 메모" placeholder="숙제표 진도, 바뀐 일정 등">' + escHtml(st.memo || '') + '</textarea>'
     + '<div class="pl-btns"><button type="button" class="btn btn-ghost btn-sm" onclick="planMemoEdit=\'\';planRefresh()">취소</button><button type="button" class="btn btn-primary btn-sm" onclick="planMemoSave(\'' + w.mon + '\')">저장</button></div></div>';
   else if(st.memo) h += '<div class="dc-memo"><div class="tx">' + escHtml(st.memo).replace(/\n/g, '<br>') + '</div><button type="button" class="dc-link" onclick="planMemoOpen(\'' + w.mon + '\')">고치기</button></div>';
-  const foot = (st.memo || planMemoEdit === w.mon ? '' : '<button type="button" class="dc-link" onclick="planMemoOpen(\'' + w.mon + '\')">＋ 이 주 메모</button>')
+  const foot = '<button type="button" class="dc-link" onclick="openSchedEdit(\'\',{d:\'' + ds + '\'})">＋ 일정</button>'
+    + (st.memo || planMemoEdit === w.mon ? '' : '<button type="button" class="dc-link" onclick="planMemoOpen(\'' + w.mon + '\')">＋ 이 주 메모</button>')
     + (lesson ? '<button type="button" class="dc-link" onclick="' + lesson + '">레슨 자세히 ›</button>' : '');
   if(foot) h += '<div class="dc-foot">' + foot + '</div>';
   return h + '</div>';
