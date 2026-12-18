@@ -2209,7 +2209,7 @@ span.sv-name{cursor:default}
 <div class="toast" id="toast"></div>
 
 <script>
-const APP_VERSION = '1.27.0';
+const APP_VERSION = '1.27.1';
 document.addEventListener('DOMContentLoaded', function() {
   const el = document.getElementById('versionBadge');
   if(el) el.textContent = 'v' + APP_VERSION;
@@ -7566,8 +7566,13 @@ function svEdit() { const id = svId; closeModal('modal-sched-view'); openSchedEd
 const SP_FIELDS = [['p', '성격·학습'], ['w', '학부모'], ['n', '참고'], ['m', '내 메모']];
 const SP_PH = {p: '예: 꼼꼼하고 성실함 · 질문은 적은 편', w: '예: 서술형을 더 연습하길 바람', n: '예: 형제 · 학원 일정', m: '수업·상담하며 적어 두고 싶은 것'};
 let spEditSid = '';
-function profileKey(name, track) { return 'profile|' + (track || currentClass) + '|' + name; }
-function profileGet(st) { try { const o = JSON.parse(appSettings[profileKey(st.name)] || 'null'); return o && typeof o === 'object' ? o : null; } catch(e) { return null; } }
+function profileKey(name, track, cls) { return 'profile|' + (track || currentClass) + '|' + name + (cls ? '|' + cls : ''); }
+// 같은 트랙에 이름이 같은 학생이 둘 이상이면 반까지 붙여서 따로 저장
+function profileKeyOf(st) {
+  const dup = (students[currentClass] || []).filter(function(x){ return x.name === st.name; }).length > 1;
+  return profileKey(st.name, '', dup ? st.cls : '');
+}
+function profileGet(st) { try { const o = JSON.parse(appSettings[profileKeyOf(st)] || 'null'); return o && typeof o === 'object' ? o : null; } catch(e) { return null; } }
 function schedForStudent(st) {
   return (schedRows || []).filter(function(r){ return schedMine(r) && schedStu(r).some(function(p){ return p[0] === st.name; }); });
 }
@@ -7605,7 +7610,7 @@ async function spSave(sid) {
   });
   if(old.src) o.src = old.src;
   o.u = nowStamp();
-  const key = profileKey(st.name), val = JSON.stringify(o);
+  const key = profileKeyOf(st), val = JSON.stringify(o);
   appSettings[key] = val; spEditSid = ''; spRefresh();
   const res = await saveRecord('appSettings', {id: key, '반구분': currentClass, '값': val, '수정': nowStamp()});
   if(res && res.ok) showToast('학생 소개 저장됨', 's');
@@ -7673,7 +7678,7 @@ async function pbSave() {
     if(old.m) o.m = old.m;
     if(x.r.src) o.src = x.r.src;
     o.u = stamp;
-    const key = profileKey(x.s.name), val = JSON.stringify(o);
+    const key = profileKeyOf(x.s), val = JSON.stringify(o);
     appSettings[key] = val;
     return saveRecord('appSettings', {id: key, '반구분': currentClass, '값': val, '수정': stamp});
   });
