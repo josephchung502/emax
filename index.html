@@ -2221,7 +2221,7 @@ span.sv-name{cursor:default}
 <div class="toast" id="toast"></div>
 
 <script>
-const APP_VERSION = '1.29.0';
+const APP_VERSION = '1.29.1';
 document.addEventListener('DOMContentLoaded', function() {
   const el = document.getElementById('versionBadge');
   if(el) el.textContent = 'v' + APP_VERSION;
@@ -2296,7 +2296,8 @@ const CLASS_CONFIG = {
   'G5TFS': {
     label: 'G5 TFS',
     classes: ['G5-36TH','G5-43TH','G5-31F','G5-42F','G5-38SA','G5-46SA'],   // 2027
-    subjects: ['VOC Test','Gram HW','GraSP','Sci HW','Sci Test','Sci Teachback','TFL Reading','Grammar Test','TFL Speaking','Novel','MarketDay Points'],
+    // 2027: 과학 시험이 없어서 Sci Test 뺌 (12/19 선생님)
+    subjects: ['VOC Test','Gram HW','GraSP','Sci HW','Sci Teachback','TFL Reading','Grammar Test','TFL Speaking','Novel','MarketDay Points'],
     // 2027 숙제 (점수 없음 — 2026과 같은 체크 방식) · 「G5TFS_숙제점검표_ReviewPlus_제작기준_v1」 점검표 줄 기준
     // 2026에서 뺌: GR Sum(문법 요약 숙제 없음) · Sci Teachback Script(원고 숙제 없음) · Grasp(G5에 없음)
     // 불규칙동사는 공부해 오는 것이라 체크 항목에 넣지 않음 (12/19 선생님)
@@ -9636,8 +9637,8 @@ const GRADE_DEFAULT_TYPES = {
     {k: 'voc', name: 'VOC Test', subj: 'VOC Test', hw: '', rules: ''},
     {k: 'scihw', name: 'Sci HW', subj: 'Sci HW', hw: 'Sci HW', rules: ''},
     {k: 'tflr', name: 'TFL Reading', subj: 'TFL Reading', hw: '', rules: ''},
-    {k: 'novel', name: 'Novel', subj: 'Novel', hw: 'Novel HW', rules: ''},
-    {k: 'scitest', name: 'Sci Test', subj: 'Sci Test', hw: '', rules: ''}
+    {k: 'novel', name: 'Novel', subj: 'Novel', hw: 'Novel HW', rules: ''}
+    // 2027: Sci Test 성적 과목이 없어져서 기본 종류에서 뺌
   ],
   KG6: [
     {k: 'voc', name: 'VOC Test', subj: 'VOC Test', hw: '', rules: ''},
@@ -9674,15 +9675,18 @@ function gradeScoring() { return appSettings['gscore|' + currentClass] === 'roun
 function gradeAliases() { try { return JSON.parse(appSettings['galias|' + currentClass] || '{}') || {}; } catch(e) { return {}; } }
 function gradeHwList() { return (cfg().hwItems || []).map(function(x){ return x && x.key ? {k: x.key, l: x.label} : {k: x, l: x}; }); }
 function gradeHwLabel(k) { const it = gradeHwList().find(function(x){ return x.k === k; }); return it ? it.l : k + ' (지금 숙제 목록에 없음)'; }
+// 지금 성적 과목에 있는 칸인지 (2027에 뺀 과목 — 예: G5 Sci Test — 으로는 점수를 넣지 않음)
+function gradeSubjOk(subj) { return !!subj && getSubjects().indexOf(subj) >= 0; }
+function gradeSubjLabel(subj) { return gradeSubjOk(subj) ? subj : subj + ' (지금 성적 과목에 없음)'; }
 function gradeDestText(t) {
   const a = [];
-  if(t.subj) a.push('성적 <b>' + escHtml(t.subj) + '</b> 칸에 100점 만점 점수');
+  if(t.subj) a.push('성적 <b>' + escHtml(gradeSubjLabel(t.subj)) + '</b> 칸에 100점 만점 점수');
   if(t.hw) a.push('숙제 <b>' + escHtml(gradeHwLabel(t.hw)) + '</b> 완료 표시');
   return a.length ? '→ ' + a.join(' · ') : '→ 점수를 넣을 곳이 없어요 (⚙ 종류·규칙에서 고르기)';
 }
 function gradeDestShort(t) {
   const a = [];
-  if(t.subj) a.push('성적 ' + t.subj);
+  if(t.subj) a.push('성적 ' + gradeSubjLabel(t.subj));
   if(t.hw) a.push('숙제 ' + gradeHwLabel(t.hw) + ' 완료');
   return a.length ? '→ ' + a.join(' · ') : '→ 넣을 곳 없음 (⚙ 종류·규칙)';
 }
@@ -9920,7 +9924,7 @@ async function gradeGo() {
   if(!gn || gn.busy) return;
   const sel = gradeSelTypes(), lab = String(gn.label || '').trim();
   if(!sel.length) { showToast('숙제 종류를 골라주세요', 'e'); return; }
-  const nowhere = sel.filter(function(t){ return !t.subj && !t.hw; });
+  const nowhere = sel.filter(function(t){ return !gradeSubjOk(t.subj) && !(t.hw && hwKnownKey(t.hw)); });   // 뺀 과목·숙제만 가리키면 넣을 곳 없음
   if(nowhere.length) { showToast('점수를 넣을 곳이 없는 숙제가 있어요: ' + nowhere.map(function(t){ return t.name; }).join(', ') + ' — ⚙ 종류·규칙에서 골라주세요', 'e'); return; }
   if(!lab) { showToast('범위(정답지 이름)를 적어주세요', 'e'); const i = document.getElementById('gn-label'); if(i) i.focus(); return; }
   const noKey = sel.filter(function(t){ return !gradeHasKey(t.k, lab); });
@@ -10305,14 +10309,14 @@ async function gradeRvCommit() {
   const left = named.reduce(function(s, g){ return s + g.check; }, 0);
   const over = [];
   named.forEach(function(g){ g.list.forEach(function(x){
-    const p = pmap[x.pid]; if(!p || !p.subj) return;
+    const p = pmap[x.pid]; if(!p || !gradeSubjOk(p.subj)) return;
     const ex = (scores[g.sid] || []).find(function(r){ return r.week === week && r.type === p.subj; });
     if(ex && Number(ex.score) !== x.score) over.push(g.name + (parts.length > 1 ? ' ' + p.name : ''));
   }); });
   const dests = parts.map(function(p){
     const n = named.filter(function(g){ return g.list.some(function(x){ return x.pid === p.id; }); }).length;
     if(!n) return '';
-    return '· ' + p.name + ' → ' + [p.subj ? '성적 ' + p.subj : '', p.hw ? '숙제 ' + gradeHwLabel(p.hw) : ''].filter(Boolean).join(' · ') + ' (' + n + '명)';
+    return '· ' + p.name + ' → ' + [p.subj ? '성적 ' + gradeSubjLabel(p.subj) : '', p.hw ? '숙제 ' + gradeHwLabel(p.hw) : ''].filter(Boolean).join(' · ') + ' (' + n + '명)';
   }).filter(Boolean);
   const msg = [];
   if(left) msg.push('아직 확인하지 않은 칸이 ' + left + '개 있어요 (AI가 읽은 대로 들어가요)');
@@ -10326,7 +10330,7 @@ async function gradeRvCommit() {
       const sd = []; let hwSet = false;
       g.list.forEach(function(x){
         const p = pmap[x.pid]; if(!p) return;
-        if(p.subj) {
+        if(gradeSubjOk(p.subj)) {
           if(!scores[s.id]) scores[s.id] = [];
           const i = scores[s.id].findIndex(function(r){ return r.week === week && r.type === p.subj; });
           const rec = {week: week, type: p.subj, score: x.score, date: date, memo: ''};
