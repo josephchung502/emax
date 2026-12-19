@@ -1283,7 +1283,17 @@ span.sv-name{cursor:default}
 .cv-chk.on .bx{background:var(--green);border-color:var(--green);color:#0d0f14}
 .cv-chk .tx{flex:1;min-width:0}
 .cv-chk .pt{flex-shrink:0;font-family:'DM Mono',monospace;font-size:12.5px;color:var(--text2)}
-.cv-chk-h{padding:10px 4px 2px;font-size:12.5px;font-weight:700;color:#c4b5fd}
+.cv-chk-h{padding:10px 4px 2px;font-size:12.5px;font-weight:700;color:#c4b5fd;display:flex;align-items:baseline;gap:8px}
+.cv-mdp-n{margin-left:auto;font-family:'DM Mono',monospace;font-weight:600;color:var(--text2)}
+.cv-mdp-n.full{color:#fca5a5}
+.cv-optb .bx{border-color:#a78bfa;color:#c4b5fd;border-style:dashed}
+.cv-optb.on .bx{background:#a78bfa;border-color:#a78bfa;border-style:solid;color:#0d0f14}
+.cv-optb.on .pt{color:#c4b5fd;font-weight:700}
+.cv-opt-ed{display:flex;align-items:center;gap:8px;min-height:44px;padding:4px 4px;font-size:14px}
+.cv-opt-ed .tx{flex:1;min-width:0}
+.cv-opt-in{width:72px;height:36px;padding:0 8px;text-align:right;font-family:'DM Mono',monospace;font-size:16px}
+.cv-opt-ed .u{font-size:13px;color:var(--text2)}
+.cv-opt-ed .room{font-size:12px;color:var(--text3);white-space:nowrap}
 .cv-auto{padding:6px 4px;font-size:13px;color:#6ee7b7}
 .cv-auto-n{display:block;margin-top:2px;font-size:12px;line-height:1.4;color:var(--text3)}
 .cv-wknote{margin:0 0 10px;padding:9px 12px;border-radius:10px;background:var(--surface2);font-size:13px;line-height:1.45;color:var(--text2)}
@@ -2211,7 +2221,7 @@ span.sv-name{cursor:default}
 <div class="toast" id="toast"></div>
 
 <script>
-const APP_VERSION = '1.28.1';
+const APP_VERSION = '1.29.0';
 document.addEventListener('DOMContentLoaded', function() {
   const el = document.getElementById('versionBadge');
   if(el) el.textContent = 'v' + APP_VERSION;
@@ -2313,9 +2323,9 @@ const CLASS_CONFIG = {
       {key:'reading_para',label:'독해 문단 영작',max:10},
       {key:'gram_q',label:'문법 문제풀이',max:5},
       {key:'gram_note',label:'문법 개념노트',max:5},
-      {key:'gram_book_err',label:'문법 책 오답',max:10},
-      {key:'gram_exam_err',label:'문법 시험지 오답',max:10},
-      {key:'naesin_err',label:'내신/월내문 오답',max:10},
+      {key:'gram_book_err',label:'문법 책 오답',max:10,err:true},     // 오답 개수는 레벨마다 (KG6_LEVEL_CONFIG.errN)
+      {key:'gram_exam_err',label:'문법 시험지 오답',max:10,err:true},
+      {key:'naesin_err',label:'내신/월내문 오답',max:10,err:true},
       {key:'naesin_q',label:'내신 문제풀이 (홀수)',max:10},
     ],
     // KG6: checkbox=done → auto full score, max=0 means optional/bonus (no fixed points)
@@ -2327,23 +2337,21 @@ const CLASS_CONFIG = {
 // 코드에 적힌 반 목록 = 반 설정 시트가 비어 있을 때 쓰는 기본값
 const DEFAULT_CLASSES = {G5TFS:[...CLASS_CONFIG.G5TFS.classes], KG6:[...CLASS_CONFIG.KG6.classes]};
 
-// KG6 레벨별 숙제 설정 (오답 규칙은 2026 그대로: LV2 전체 오답 · LV3 문법 책+시험지 오답 · LV4 문법 책 오답)
-// 기본 점수 = 100 − 그 주 필수 숙제 점수 합 → 레벨 선택 숙제와 그 주에 없는 숙제(점검표 X 칸) 점수는 그냥 줌
-// optionalHwKeys: 선택 숙제 — 해오면 Market Day +200pts (점수는 이미 기본 점수에 들어 있으므로 추가 점수 없음)
+// KG6 레벨별 숙제 설정 — 2027: 모든 레벨이 문법 책 · 문법 시험지 · 내신/월내문 오답을 다 함 (12/19 선생님)
+//   오답 개수만 다름: LV2·3 최대 3개씩 · LV4 4개씩 (errN → 항목 이름에 표시)
+// 기본 점수 = 100 − 그 주 필수 숙제 점수 합 → 그 주에 없는 숙제(점검표 X 칸) 점수는 그냥 줌
+// optionalHwKeys: 선택 숙제 — 해 오면 Market Day 포인트를 직접 넣음 (하루 최대 200, 숙제 점수와는 따로)
+const KG6_REQ_2027 = ['root_front','vocab_activity','reading_word','reading_topic','reading_para','gram_q','gram_note','gram_book_err','gram_exam_err','naesin_err','naesin_q'];
 const KG6_LEVEL_CONFIG = {
-  '2': {
-    requiredKeys: ['root_front','vocab_activity','reading_word','reading_topic','reading_para','gram_q','gram_note','gram_book_err','gram_exam_err','naesin_err','naesin_q'],
-    optionalHwKeys: ['root_all','copy_sel'],
-  },
-  '3': {
-    requiredKeys: ['root_front','vocab_activity','reading_word','reading_topic','reading_para','gram_q','gram_note','gram_book_err','gram_exam_err','naesin_q'],
-    optionalHwKeys: ['naesin_err','root_all','copy_sel'],
-  },
-  '4': {
-    requiredKeys: ['root_front','vocab_activity','reading_word','reading_topic','reading_para','gram_q','gram_note','gram_book_err','naesin_q'],
-    optionalHwKeys: ['gram_exam_err','naesin_err','root_all','copy_sel'],
-  },
+  '2': { requiredKeys: KG6_REQ_2027, optionalHwKeys: ['root_all','copy_sel'], errN: 3 },
+  '3': { requiredKeys: KG6_REQ_2027, optionalHwKeys: ['root_all','copy_sel'], errN: 3 },
+  '4': { requiredKeys: KG6_REQ_2027, optionalHwKeys: ['root_all','copy_sel'], errN: 4 },
 };
+// 오답 항목 이름 — LV2·3 '(최대 3개)' · LV4 '(4개)'
+function kg6ErrLabel(h, level) {
+  const n = (KG6_LEVEL_CONFIG[level] || KG6_LEVEL_CONFIG['4']).errN;
+  return h.label + (n === 4 ? ' (4개)' : ' (최대 ' + n + '개)');
+}
 
 // ── 관찰 태그 정의 ──────────────────────────────────
 const OBS_TAGS_KG6 = {
@@ -2546,9 +2554,11 @@ function getHwItems(cls, sid, week) {
   const level = resolveLevel(cls, sid);
   const reqKeys = (KG6_LEVEL_CONFIG[level] || KG6_LEVEL_CONFIG['4']).requiredKeys;
   return allItems.filter(h => reqKeys.includes(h.key) && !rule.x[h.key])
-    .map(h => rule.review && h.reviewLabel ? Object.assign({}, h, {label: h.reviewLabel}) : h);
+    .map(h => rule.review && h.reviewLabel ? Object.assign({}, h, {label: h.reviewLabel})
+      : h.err ? Object.assign({}, h, {label: kg6ErrLabel(h, level)}) : h);
 }
-// 선택 숙제 — KG6: 레벨별 (해오면 +200 Market Day pts) / G5 TFS: 토플 리딩 요약 · Review+ Vocab (해 오면 Market Points)
+// 선택 숙제 — KG6: Root 전체 선택pt · 깜지 선택 / G5 TFS: 토플 리딩 요약 · Review+ Vocab
+// 해 오면 Market Day 포인트를 직접 넣음 (하루 최대 200 — MDP_DAY_MAX)
 // 둘 다 {key, label}로 돌려줌 → 기록은 'opt_' + key
 function getOptionalHwItems(cls, sid, week) {
   const rule = hwWeekRule(week);
@@ -2648,21 +2658,43 @@ function getRetestCutoff(cls, sid) {
 function getHwMax(cls, sid, week) {
   return getHwItems(cls, sid, week).reduce((s,h)=>s+(h.max||0),0) + getAutoGivenPts(cls, sid, week);
 }
-// 선택 숙제에서 누적된 Market Day Points
-function calcMdpFromHw(sid) {
-  const st = (students[currentClass]||[]).find(s=>s.id===sid);
-  if (!st || currentClass !== 'KG6') return 0;
-  const level = resolveLevel(st.cls, sid);
-  const optKeys = (KG6_LEVEL_CONFIG[level]||{}).optionalHwKeys||[];
-  let total = 0;
-  Object.values(homework[sid]||{}).forEach(weekData=>{
-    optKeys.forEach(key=>{ if((weekData['opt_'+key]||{}).done) total+=200; });
-  });
-  return total;
+// ── Market Day 포인트 (2027) ──
+// 모든 학년·반: 하루(수업 한 번 = 그 주 기록) 최대 200 — 선택 숙제 포인트 + 직접 넣은 Market Day Points를 합쳐서 셈
+// 선택 숙제는 항목마다 포인트를 직접 넣음 → 기록 'opt_' + key = {done, pts}
+const MDP_DAY_MAX = 200;
+function hwOptPts(rec) {
+  if (!rec || typeof rec !== 'object') return 0;
+  if (rec.pts !== undefined && rec.pts !== null && rec.pts !== '' && !isNaN(+rec.pts)) return Math.max(0, Math.round(+rec.pts));
+  return rec.done && currentClass === 'KG6' ? 200 : 0;   // 1.29 이전 KG6 기록: 선택 숙제 체크 = +200
 }
+function hwOptWeekPts(sid, week, skipKey) {
+  const d = (homework[sid] || {})[week] || {};
+  return Object.keys(d).reduce(function(s, k){ return k.indexOf('opt_') === 0 && k !== skipKey ? s + hwOptPts(d[k]) : s; }, 0);
+}
+function mdpManual(sid, week) {
+  const x = (scores[sid] || []).find(function(sc){ return sc.week === week && sc.type === 'MarketDay Points'; });
+  return x ? Math.max(0, +x.score || 0) : 0;
+}
+function mdpWeekTotal(sid, week) { return hwOptWeekPts(sid, week) + mdpManual(sid, week); }
+// 그 주에 더 넣을 수 있는 포인트 — skipKey: 지금 고치는 선택 숙제 / noManual: 직접 입력 칸을 고치는 중
+function mdpRoom(sid, week, skipKey, noManual) {
+  return Math.max(0, MDP_DAY_MAX - hwOptWeekPts(sid, week, skipKey) - (noManual ? 0 : mdpManual(sid, week)));
+}
+let _mdpToastAt = 0;
+function mdpCapToast(room) {
+  if (Date.now() - _mdpToastAt < 1500) return;
+  _mdpToastAt = Date.now();
+  showToast('Market Day는 하루 최대 ' + MDP_DAY_MAX + '점이에요 — 이번 주는 ' + room + '점까지 넣을 수 있어요', 'w');
+}
+// 선택 숙제에서 누적된 Market Day Points (두 트랙)
+function calcMdpFromHw(sid) {
+  return Object.keys(homework[sid] || {}).reduce(function(s, w){ return s + hwOptWeekPts(sid, w); }, 0);
+}
+// 그 주 기록에 필수 숙제가 하나라도 있는지 (선택 숙제 포인트만 있으면 숙제 기록이 아님)
+function hwHasReq(d) { return !!d && Object.keys(d).some(function(k){ return k.charAt(0) !== '_' && k.indexOf('opt_') !== 0; }); }
 // 누적 Market Day Points (점수 기록 + 선택숙제 보너스)
 function getCumulativeMdp(sid) {
-  const fromScores = (scores[sid]||[]).filter(s=>s.type==='MarketDay Points').reduce((a,s)=>a+(s.score||0),0);
+  const fromScores = (scores[sid]||[]).filter(s=>s.type==='MarketDay Points').reduce((a,s)=>a+(+s.score||0),0);
   return fromScores + calcMdpFromHw(sid);
 }
 
@@ -4091,7 +4123,7 @@ function renderDashboardHwIncomplete() {
     if(attDate && getAttStatus(s.id,attDate)==='absent') return;
     const hwData=(homework[s.id]||{})[hwWeek]||{};
     // 숙제 데이터 자체가 없으면(수업에서 입력 안 한 경우) 제외
-    const hasHwData=Object.keys(hwData).filter(k=>!k.startsWith('_')).length>0;
+    const hasHwData=hwHasReq(hwData);   // 선택 숙제 포인트만 있는 기록은 빼고
     if(!hasHwData) return;
     if(isKG6) {
       const hwTotal=calcHwTotal(s.id,hwWeek,s.cls);
@@ -4214,7 +4246,7 @@ function renderDashboardHwConsult() {
       const d=getPrevWeekClassDate(s.cls,i+1);
       if(d && isClassOff(s.cls, d)) return false;
       const hwData=(homework[s.id]||{})[w];
-      if(!hwData||Object.keys(hwData).filter(k=>!k.startsWith('_')).length===0) return false;
+      if(!hwHasReq(hwData)) return false;
       if(isKG6) {
         const total=calcHwTotal(s.id,w,s.cls);
         return total!==null&&total<100;
@@ -4436,7 +4468,7 @@ function renderSessionHw() {
   if(isKG6) {
     hwCfg.forEach(h=>{ html+=`<th title="${h.key}" style="font-size:9px;min-width:60px">${h.label.slice(0,6)}..<br><span style="color:var(--text3)">${h.max?h.max+'pt':'선택'}</span></th>`; });
     if(autoGiven>0) html+=`<th style="font-size:9px;min-width:45px;background:rgba(74,222,128,.06);color:var(--green)">기본<br>+${autoGiven}pt</th>`;
-    optHwCfg.forEach(h=>{ html+=`<th title="${h.key}&#10;선택숙제 — 해오면 +200 Market Day" style="font-size:9px;min-width:60px;background:rgba(168,85,247,.08);color:var(--purple)">${h.label.slice(0,6)}..<br><span style="color:var(--purple);font-size:8px">+200MDP</span></th>`; });
+    optHwCfg.forEach(h=>{ html+=`<th title="${h.key}&#10;선택숙제 — 해 오면 Market Day 포인트 (하루 최대 ${MDP_DAY_MAX})" style="font-size:9px;min-width:60px;background:rgba(168,85,247,.08);color:var(--purple)">${h.label.slice(0,6)}..<br><span style="color:var(--purple);font-size:8px">MDP</span></th>`; });
   } else { hwCfg.forEach(h=>{ html+=`<th>${h}</th>`; }); html+=`<th style="min-width:60px">전부 완성</th>`; }
   if(isKG6) { html += `<th style="min-width:50px">합계<br><span style="font-size:9px;color:var(--text3)">/100</span></th><th style="min-width:55px;color:var(--purple);font-size:9px">누적MDP</th>`; }
   html += '</tr></thead><tbody>';
@@ -4452,8 +4484,8 @@ function renderSessionHw() {
       });
       if(autoGiven>0) html+=`<td style="text-align:center;background:rgba(74,222,128,.04);font-size:10px;color:var(--green);font-weight:700">+${sAutoGiven}</td>`;
       optHwCfg.forEach(h=>{
-        const done=(hw['opt_'+h.key]||{}).done;
-        html+=`<td style="text-align:center;background:rgba(168,85,247,.04)"><input type="checkbox" id="hw-opt-${s.id}-${h.key}" ${done?'checked':''} onchange="updateSessionHwTotal('${s.id}','${cls}')"></td>`;
+        const pts=hwOptPts(hw['opt_'+h.key]);
+        html+=`<td style="text-align:center;background:rgba(168,85,247,.04)"><input type="text" inputmode="numeric" maxlength="3" id="hw-opt-${s.id}-${h.key}" value="${pts||''}" placeholder="0" style="width:44px;text-align:right" oninput="updateSessionHwTotal('${s.id}','${cls}')"></td>`;
       });
       const total = hwCfg.reduce((a,h)=>a+((hw[h.key]||{}).done?(h.max||0):0),0) + sAutoGiven;
       html+=`<td style="text-align:center;white-space:nowrap"><span id="sess-hw-total-${s.id}" style="font-family:'DM Mono';font-size:11px;font-weight:700;color:${total>=80?'var(--green)':total>=60?'var(--yellow)':'var(--red)'}">${total}</span> <button class="btn btn-green btn-sm" style="font-size:9px;padding:2px 6px" onclick="setSessHwMax('${s.id}','${cls}')" title="모든 필수 항목 체크 → 100점">💯</button></td>`;
@@ -4495,15 +4527,9 @@ function updateSessionHwTotal(sid, cls) {
   // Live MDP: confirmed scores + confirmed past weeks + current session checkboxes
   const mdpEl = document.getElementById(`sess-mdp-${sid}`);
   if(mdpEl && currentClass==='KG6') {
-    const fromScores = (scores[sid]||[]).filter(s=>s.type==='MarketDay Points').reduce((a,s)=>a+(s.score||0),0);
-    const st = (students[currentClass]||[]).find(s=>s.id===sid);
-    const level = st ? resolveLevel(st.cls, sid) : null;
-    const optKeys = level ? (KG6_LEVEL_CONFIG[level]||{}).optionalHwKeys||[] : [];
-    let hwMdp = 0;
-    Object.entries(homework[sid]||{}).forEach(([w,wd])=>{
-      if(w!==sessionContext.week) optKeys.forEach(k=>{ if((wd['opt_'+k]||{}).done) hwMdp+=200; });
-    });
-    optHwCfg.forEach(h=>{ const chk=document.getElementById(`hw-opt-${sid}-${h.key}`); if(chk&&chk.checked) hwMdp+=200; });
+    const fromScores = (scores[sid]||[]).filter(s=>s.type==='MarketDay Points').reduce((a,s)=>a+(+s.score||0),0);
+    let hwMdp = Object.keys(homework[sid]||{}).filter(w=>w!==sessionContext.week).reduce((a,w)=>a+hwOptWeekPts(sid,w),0);
+    optHwCfg.forEach(h=>{ hwMdp += hwmVal(document.getElementById(`hw-opt-${sid}-${h.key}`)); });
     mdpEl.textContent = fromScores + hwMdp;
   }
 }
@@ -4528,7 +4554,8 @@ function saveSession() {
     subjs.forEach(subj=>{
       const el = document.getElementById(`sess-score-${s.id}-${subj.replace(/\s/g,'_')}`);
       if(!el||el.value==='') return;
-      const val = parseInt(el.value);
+      let val = parseInt(el.value);
+      if(subj==='MarketDay Points') val = Math.max(0, Math.min(val||0, MDP_DAY_MAX));   // 하루 최대 200
       if(!scores[s.id]) scores[s.id]=[];
       const existing = scores[s.id].findIndex(sc=>sc.week===week&&sc.type===subj);
       if(existing>=0) { scores[s.id][existing].score=val; scores[s.id][existing].date=date; scores[s.id][existing].cls=s.cls; }
@@ -4542,10 +4569,12 @@ function saveSession() {
         const el=document.getElementById(`hw-${s.id}-${h.key}`);
         if(el) homework[s.id][week][h.key]={done:el.checked, score:el.checked?(h.max||0):0};
       });
-      // 선택 숙제 (opt_ prefix)
+      // 선택 숙제 포인트 (opt_ prefix) — 직접 넣은 Market Day와 합쳐 하루 최대 200
+      let left = Math.max(0, MDP_DAY_MAX - mdpManual(s.id, week));
       getOptionalHwItems(s.cls, s.id, week).forEach(h=>{
-        const el=document.getElementById(`hw-opt-${s.id}-${h.key}`);
-        if(el) homework[s.id][week]['opt_'+h.key]={done:el.checked};
+        const el=document.getElementById(`hw-opt-${s.id}-${h.key}`); if(!el) return;
+        const v = Math.min(hwmVal(el), left); left -= v;
+        homework[s.id][week]['opt_'+h.key] = v > 0 ? {done:true, pts:v} : {done:false, pts:0};
       });
     } else {
       hwCfg.forEach(h=>{
@@ -5132,7 +5161,8 @@ async function saveScores() {
     subjs.forEach(subj=>{
       const el = document.getElementById(`ent-${s.id}-${subj.replace(/[\s\/]/g,'_')}`);
       if(!el||el.value==='') return;
-      const val = parseInt(el.value);
+      let val = parseInt(el.value);
+      if(subj==='MarketDay Points') { const room = mdpRoom(s.id, week, null, true); if(val > room) { val = room; mdpCapToast(room); } }   // 선택 숙제 포인트와 합쳐 하루 최대 200
       if(!scores[s.id]) scores[s.id]=[];
       const existing = scores[s.id].findIndex(sc=>sc.week===week&&sc.type===subj);
       if(existing>=0) { scores[s.id][existing].score=val; scores[s.id][existing].date=date; }
@@ -5230,7 +5260,7 @@ function hwStatusCell(s, week, date, curStatus) {
   const openBtn = "onclick=\"openHwModal('" + s.id + "','" + week + "','" + date + "')\"";
   if (curStatus === 'absent') return '<span style="color:var(--text3);font-size:11px">결석 제외</span>';
   const hwData = (homework[s.id]||{})[week]||{};
-  const hasAny = Object.keys(hwData).length > 0;
+  const hasAny = hwHasReq(hwData);
   if (currentClass === 'KG6') {
     const hwTotal = calcHwTotal(s.id, week, s.cls);
     if (!hasAny || hwTotal === null) return '<button class="btn btn-ghost btn-sm" ' + openBtn + '>숙제 입력</button>';
@@ -5540,7 +5570,7 @@ function openHwModal(sid, week, date) {
   const saved = (homework[sid]||{})[week]||{};
   const hwData = (!date || !saved._classDate || saved._classDate === date) ? saved : {};
   const hwCfg = getHwItems(s.cls, sid, week);
-  const optHwCfg = currentClass==='KG6' ? getOptionalHwItems(s.cls, sid, week) : [];
+  const optHwCfg = getOptionalHwItems(s.cls, sid, week);
   const autoGiven = getAutoGivenPts(s.cls, sid, week);
   const autoNote = hwAutoNote(s.cls, sid, week);
   const isKG6 = currentClass==='KG6';
@@ -5573,34 +5603,6 @@ function openHwModal(sid, week, date) {
       </div>
       <div><span id="hwm-total" style="font-size:20px;font-weight:900;font-family:'DM Mono';color:var(--accent)">0</span><span style="font-size:12px;color:var(--text3)"> / 100점</span></div>
     </div>`;
-    // 선택 숙제 섹션
-    if(optHwCfg.length>0) {
-      html += `<div style="margin-top:14px;padding:12px;background:rgba(168,85,247,.06);border:1px solid rgba(168,85,247,.2);border-radius:8px">
-        <div style="font-weight:700;font-size:12px;color:var(--purple);margin-bottom:10px">📌 선택 숙제 — 완료 시 Market Day +200pts/항목</div>
-        <table class="hw-table"><thead><tr>
-          <th style="text-align:left;min-width:160px">숙제 항목</th>
-          <th style="text-align:center;width:60px">완료</th>
-          <th style="text-align:right;width:90px;color:var(--purple)">Market Day</th>
-        </tr></thead><tbody>`;
-      optHwCfg.forEach((h,i)=>{
-        const done=(hwData['opt_'+h.key]||{}).done||false;
-        html+=`<tr style="${i%2===0?'background:rgba(168,85,247,.03)':''}">
-          <td class="hw-label">${h.label}</td>
-          <td style="text-align:center"><input type="checkbox" id="hwm-opt-${sid}-${h.key}" ${done?'checked':''} onchange="updateHwTotal('${sid}')"></td>
-          <td style="text-align:right;color:var(--purple);font-family:'DM Mono';font-size:12px" id="hwm-opt-pts-${h.key}">${done?'+200':'+0'}</td>
-        </tr>`;
-      });
-      html+=`</tbody></table>
-        <div style="margin-top:10px;display:flex;justify-content:space-between;font-size:12px;padding:0 4px">
-          <span style="color:var(--text2)">이번 주 추가 MDP</span>
-          <span id="hwm-opt-mdp" style="font-weight:700;color:var(--purple);font-family:'DM Mono'">+0</span>
-        </div>
-        <div style="margin-top:4px;display:flex;justify-content:space-between;font-size:12px;padding:0 4px">
-          <span style="color:var(--text2)">누적 Market Day Points</span>
-          <span id="hwm-total-mdp" style="font-weight:700;color:var(--purple);font-family:'DM Mono'">${getCumulativeMdp(sid)}</span>
-        </div>
-      </div>`;
-    }
   } else {
     html = `<table class="hw-table"><thead><tr><th style="text-align:left">숙제 항목</th><th style="text-align:center;width:60px">완료</th></tr></thead><tbody>`;
     hwCfg.forEach(h=>{
@@ -5612,25 +5614,44 @@ function openHwModal(sid, week, date) {
       <button class="btn btn-green btn-sm" onclick="setHwMaxG5('${sid}')">✓ 전부 완성</button>
     </div>`;
   }
-  const manualMdp = (scores[sid]||[]).find(sc=>sc.week===week&&sc.type==='MarketDay Points')?.score||0;
-  html += `<div style="margin-top:14px;padding:10px 12px;background:rgba(168,85,247,.06);border:1px solid rgba(168,85,247,.2);border-radius:8px;display:flex;align-items:center;gap:8px;flex-wrap:wrap">
-    <span style="font-weight:700;font-size:12px;color:var(--purple)">💰 Market Day Points</span>
-    <span style="font-size:12px;color:var(--text2)">이번 주 직접 입력:</span>
-    <input type="number" id="hwm-manual-mdp" class="fi fi-sm" style="width:80px;text-align:right;margin-left:auto" min="0" step="50" value="${manualMdp}">
-    <span style="font-size:12px;color:var(--text2)">pts</span>
+  // 💰 Market Day — 선택 숙제마다 포인트 + 그 밖의 포인트 (합쳐서 하루 최대 200)
+  const manualMdp = mdpManual(sid, week);
+  html += `<div style="margin-top:14px;padding:12px;background:rgba(168,85,247,.06);border:1px solid rgba(168,85,247,.2);border-radius:8px">
+    <div style="font-weight:700;font-size:12px;color:var(--purple);margin-bottom:8px">💰 Market Day 포인트 — 하루 최대 ${MDP_DAY_MAX}점</div>`;
+  if(optHwCfg.length) {
+    html += `<table class="hw-table"><thead><tr><th style="text-align:left;min-width:160px">선택 숙제</th><th style="text-align:right;width:110px;color:var(--purple)">포인트</th></tr></thead><tbody>`;
+    optHwCfg.forEach(h=>{
+      const k = 'opt_' + h.key, pts = hwOptPts(hwData[k]);
+      html += `<tr><td class="hw-label">${escHtml(h.label)}</td><td style="text-align:right"><input type="text" inputmode="numeric" maxlength="3" autocomplete="off" class="fi fi-sm hwm-opt-in" data-k="${escHtml(k)}" value="${pts||''}" placeholder="0" aria-label="${escHtml(h.label)} 포인트" style="width:80px;text-align:right" oninput="hwmMdpRefresh('${sid}', this)"></td></tr>`;
+    });
+    html += `</tbody></table>`;
+  }
+  html += `<div style="margin-top:10px;display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+      <span style="font-size:12px;color:var(--text2)">그 밖의 포인트 (직접 입력)</span>
+      <input type="text" inputmode="numeric" maxlength="3" autocomplete="off" id="hwm-manual-mdp" class="fi fi-sm" style="width:80px;text-align:right;margin-left:auto" value="${manualMdp||''}" placeholder="0" aria-label="그 밖의 Market Day 포인트" oninput="hwmMdpRefresh('${sid}', this)">
+      <span style="font-size:12px;color:var(--text2)">점</span>
+    </div>
+    <div style="margin-top:10px;display:flex;justify-content:space-between;font-size:12px;padding:0 2px">
+      <span style="color:var(--text2)">이번 주 합계</span>
+      <span><b id="hwm-mdp-week" style="font-family:'DM Mono';color:var(--purple)">0</b><span style="color:var(--text3)"> / ${MDP_DAY_MAX}</span></span>
+    </div>
+    <div style="margin-top:4px;display:flex;justify-content:space-between;font-size:12px;padding:0 2px">
+      <span style="color:var(--text2)">누적 Market Day Points</span>
+      <b id="hwm-total-mdp" style="font-family:'DM Mono';color:var(--purple)">${getCumulativeMdp(sid)}</b>
+    </div>
   </div>`;
   document.getElementById('hw-modal-body').innerHTML = html;
   document.getElementById('hw-modal-body')._sid = sid;
   document.getElementById('hw-modal-body')._week = week;
   document.getElementById('hw-modal-body')._date = date || '';
   if(isKG6) updateHwTotal(sid);
+  hwmMdpRefresh(sid);
   document.getElementById('modal-hw').classList.add('open');
 }
 function updateHwTotal(sid) {
   const st = (students[currentClass]||[]).find(s=>s.id===sid);
   const mw = hwModalWeek();
   const hwCfg = getHwItems(st?.cls, sid, mw);
-  const optHwCfg = getOptionalHwItems(st?.cls, sid, mw);
   const autoGiven = getAutoGivenPts(st?.cls, sid, mw);
   let total = autoGiven;
   hwCfg.forEach(h=>{
@@ -5643,31 +5664,28 @@ function updateHwTotal(sid) {
   });
   const totalEl = document.getElementById('hwm-total');
   if(totalEl) { totalEl.textContent = total; totalEl.style.color = total>=80?'var(--green)':total>=60?'var(--yellow)':'var(--red)'; }
-  // 선택 숙제 MDP 업데이트
-  let optMdp = 0;
-  optHwCfg.forEach(h=>{
-    const el = document.getElementById(`hwm-opt-${sid}-${h.key}`);
-    const pts = el && el.checked ? 200 : 0;
-    optMdp += pts;
-    const ptsEl = document.getElementById(`hwm-opt-pts-${h.key}`);
-    if(ptsEl) { ptsEl.textContent = pts>0?'+200':'+0'; ptsEl.style.color = pts>0?'var(--purple)':'var(--text3)'; }
-  });
-  const optMdpEl = document.getElementById('hwm-opt-mdp');
-  if(optMdpEl) { optMdpEl.textContent = '+'+optMdp; optMdpEl.style.color = optMdp>0?'var(--purple)':'var(--text3)'; }
-  // 누적 MDP = 과거 기록 + 이번 주 선택 숙제 체크박스
-  const totalMdpEl = document.getElementById('hwm-total-mdp');
-  if(totalMdpEl && st) {
-    const body = document.getElementById('hw-modal-body');
-    const week = body?._week;
-    const fromScores = (scores[sid]||[]).filter(s=>s.type==='MarketDay Points').reduce((a,s)=>a+(s.score||0),0);
-    const level = resolveLevel(st.cls, sid);
-    const optKeys = (KG6_LEVEL_CONFIG[level]||{}).optionalHwKeys||[];
-    let hwMdp = 0;
-    Object.entries(homework[sid]||{}).forEach(([w,wd])=>{
-      if(w!==week) optKeys.forEach(k=>{ if((wd['opt_'+k]||{}).done) hwMdp+=200; });
-    });
-    hwMdp += optMdp;
-    totalMdpEl.textContent = fromScores + hwMdp;
+}
+// 숙제 창 Market Day — 치는 동안 하루 최대 200을 넘지 않게 하고 이번 주 합계·누적을 다시 셈
+function hwmVal(x) { return x ? Math.max(0, +(String(x.value || '').replace(/\D/g, '')) || 0) : 0; }
+function hwmMdpRefresh(sid, el) {
+  const body = document.getElementById('hw-modal-body'); if(!body) return;
+  const week = body._week || '';
+  const ins = [].slice.call(body.querySelectorAll('.hwm-opt-in')), man = document.getElementById('hwm-manual-mdp');
+  const all = ins.concat(man ? [man] : []);
+  if(el) {
+    let v = String(el.value || '').replace(/\D/g, '').slice(0, 3);
+    if(v.length > 1) v = String(+v);
+    const room = Math.max(0, MDP_DAY_MAX - all.filter(function(x){ return x !== el; }).reduce(function(a, x){ return a + hwmVal(x); }, 0));
+    if(v !== '' && +v > room) { v = String(room); mdpCapToast(room); }
+    if(el.value !== v) el.value = v;
+  }
+  const weekSum = all.reduce(function(a, x){ return a + hwmVal(x); }, 0);
+  const wEl = document.getElementById('hwm-mdp-week'); if(wEl) wEl.textContent = weekSum;
+  const tEl = document.getElementById('hwm-total-mdp');
+  if(tEl) {   // 누적 = 다른 주 기록 + 이 창의 이번 주 값
+    const fromScores = (scores[sid] || []).filter(function(x){ return x.type === 'MarketDay Points' && x.week !== week; }).reduce(function(a, x){ return a + (+x.score || 0); }, 0);
+    const fromHw = Object.keys(homework[sid] || {}).filter(function(w){ return w !== week; }).reduce(function(a, w){ return a + hwOptWeekPts(sid, w); }, 0);
+    tEl.textContent = fromScores + fromHw + weekSum;
   }
 }
 function saveHwFromModal() {
@@ -5679,26 +5697,27 @@ function saveHwFromModal() {
   const st = (students[currentClass]||[]).find(s=>s.id===sid);
   const hwCfg = getHwItems(st?.cls, sid, week);
   const isKG6 = currentClass==='KG6';
-  if(isKG6) {
+  const elOf = h => document.getElementById(isKG6 ? `hwm-${sid}-${h.key}` : `hwm-${sid}-${h.replace(/\s/g,'_')}`);
+  // 숙제 기록이 없던 학생은 하나라도 체크했을 때만 필수 숙제를 저장 (Market Day만 넣으러 열었으면 숙제는 빈칸 그대로)
+  if(hwHasReq(homework[sid][week]) || hwCfg.some(h => { const el = elOf(h); return el && el.checked; })) {
     hwCfg.forEach(h=>{
-      const el = document.getElementById(`hwm-${sid}-${h.key}`);
-      if(el) homework[sid][week][h.key] = {done: el.checked, score: el.checked ? (h.max||0) : 0};
-    });
-    // 선택 숙제 (opt_ prefix)
-    getOptionalHwItems(st?.cls, sid, week).forEach(h=>{
-      const el = document.getElementById(`hwm-opt-${sid}-${h.key}`);
-      if(el) homework[sid][week]['opt_'+h.key] = {done: el.checked};
-    });
-  } else {
-    hwCfg.forEach(h=>{
-      const el = document.getElementById(`hwm-${sid}-${h.replace(/\s/g,'_')}`);
-      if(el) homework[sid][week][h] = {done: el.checked};
+      const el = elOf(h); if(!el) return;
+      if(isKG6) homework[sid][week][h.key] = {done: el.checked, score: el.checked ? (h.max||0) : 0};
+      else homework[sid][week][h] = {done: el.checked};
     });
   }
-  // 수동 Market Day Points
+  // 💰 Market Day — 선택 숙제 포인트 → 그 밖의 포인트 순서로, 합쳐서 하루 최대 200
+  let mdpLeft = MDP_DAY_MAX, mdpCut = false;
+  body.querySelectorAll('.hwm-opt-in').forEach(el=>{
+    let v = hwmVal(el);
+    if(v > mdpLeft) { v = mdpLeft; mdpCut = true; }
+    mdpLeft -= v;
+    homework[sid][week][el.dataset.k] = v > 0 ? {done: true, pts: v} : {done: false, pts: 0};
+  });
   const mdpEl = document.getElementById('hwm-manual-mdp');
   if(mdpEl) {
-    const mdpVal = parseInt(mdpEl.value)||0;
+    let mdpVal = hwmVal(mdpEl);
+    if(mdpVal > mdpLeft) { mdpVal = mdpLeft; mdpCut = true; }
     if(!scores[sid]) scores[sid]=[];
     const existingMdp = scores[sid].find(sc=>sc.week===week&&sc.type==='MarketDay Points');
     if(existingMdp) {
@@ -5711,11 +5730,13 @@ function saveHwFromModal() {
   }
   closeModal('modal-hw');
   renderAttList();
-  showToast('숙제 저장됨','s');
+  showToast(mdpCut ? 'Market Day는 하루 최대 ' + MDP_DAY_MAX + '점이라 넘는 만큼 빼고 저장했어요' : '숙제 저장됨', mdpCut ? 'w' : 's');
   if(st) {
-    const total = calcHwTotal(sid, week, st.cls);
-    postToSheets({action:'saveHw', name:st.name, cls:st.cls, week, total, detail:JSON.stringify(homework[sid][week]||{})});
+    const rec = homework[sid][week] || {};
+    const total = hwHasReq(rec) ? calcHwTotal(sid, week, st.cls) : '';
+    postToSheets({action:'saveHw', name:st.name, cls:st.cls, week, total, detail:JSON.stringify(rec)});
   }
+  try { if(typeof curTab !== 'undefined' && curTab === 'attendance' && cvSel) cvRender(); } catch(e) {}
 }
 
 /* ═══════════════════════════════════════════════════════
@@ -6985,7 +7006,7 @@ function getJudgeRules() {
 function weeksBack(ref, n) { const out = [ref]; let w = ref; for(let i = 1; i < n; i++) { w = prevWeek(w); out.push(w); } return out; }
 function hwBad(s, w) {
   const d = (homework[s.id]||{})[w];
-  if(!d || !Object.keys(d).some(function(k){ return !k.startsWith('_'); })) return null;
+  if(!hwHasReq(d)) return null;
   if(currentClass === 'KG6') { const t = calcHwTotal(s.id, w, s.cls); return t === null ? null : t < 100; }
   // Review+(2027: Review+ Grammar)는 따로 'Review+ 연속 미제출'로 셈
   return getHwItems(s.cls, s.id, w).some(function(h){ return h !== 'Review+' && h !== 'Review+ Grammar' && !(d[h]||{}).done; });
@@ -8309,7 +8330,7 @@ function studentDataBlock(s, from, to, subj) {
   const att = Object.keys(attendance[s.id]||{}).filter(function(d){ return d >= from && d <= to; });
   const abs = att.filter(function(d){ return resolveAttStatus(attendance[s.id][d]) === 'absent'; });
   L.push('[출석] 기록 ' + att.length + '회 · 결석 ' + abs.length + '회' + (abs.length ? ' (' + abs.join(', ') + ')' : ''));
-  const wks = Object.keys(homework[s.id]||{}).filter(function(w){ const d = weekStartYmd(w); return d >= addDays(from, -6) && d <= to; }).sort();
+  const wks = Object.keys(homework[s.id]||{}).filter(function(w){ const d = weekStartYmd(w); return hwHasReq(homework[s.id][w]) && d >= addDays(from, -6) && d <= to; }).sort();
   if(wks.length) L.push('[숙제] ' + wks.map(function(w){
     const hw = homework[s.id][w];
     // 그 주 숙제 항목만 (그 주에 없는 숙제 · 2027 목록에 없는 예전 항목은 빼고)
@@ -10679,6 +10700,7 @@ function initCardResize() {
 let cvSel = null, cvStep = {}, cvOpen = '', cvSubj = '', cvKp = '', cvKpFresh = false, cvSaved = '', cvPickOn = false;
 const cvHwTimers = {};
 let cvScoreJob = null, cvDashTimer = null, cvHwUndo = null, cvAttUndo = null;
+let cvOptEd = '';   // 포인트를 고치는 중인 선택 숙제 'sid|opt_key'
 const CV_SVG = {
   chev: '<svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>',
   ok: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>'
@@ -10777,9 +10799,11 @@ function cvRender() {
   cvSyncLegacy();
   // 점수 칸에 치던 중이면 다시 그린 뒤에도 그 칸 그대로
   const ae = document.activeElement, keep = ae && ae.classList && ae.classList.contains('cv-sin') && el.contains(ae) ? {sid: ae.dataset.sid, a: ae.selectionStart, b: ae.selectionEnd} : null;
+  const keepOpt = ae && ae.id === 'cvo-in' && el.contains(ae) ? {v: ae.value} : null;   // 선택 숙제 포인트 치던 중
   if(wide) el.innerHTML = '<div class="cv-wide' + (cvTri() ? ' tri' : '') + '"><div class="cv-listpane">' + cvListHtml() + '</div><div class="cv-detail">' + (cvSel ? cvClassHtml() : '<div class="cv-none">왼쪽에서 반을 골라 주세요</div>') + '</div></div>';
   else el.innerHTML = cvSel ? cvClassHtml() : cvListHtml();
   if(keep) { const n = document.getElementById('cvs-' + keep.sid); if(n) { n.focus({preventScroll: true}); try { n.setSelectionRange(keep.a, keep.b); } catch(x) {} } }
+  if(keepOpt) { const n = document.getElementById('cvo-in'); if(n) { n.value = keepOpt.v; n.focus({preventScroll: true}); } }
   cvTopbar();
 }
 
@@ -11023,10 +11047,7 @@ function cvHwHtml(cls, date, week, ss) {
       const auto = getAutoGivenPts(s.cls, s.id, week);
       if(isK && auto) { const an = hwAutoNote(s.cls, s.id, week); r += '<div class="cv-auto">기본 +' + auto + '점' + (an ? '<span class="cv-auto-n">' + escHtml(an) + '</span>' : '') + '</div>'; }
       const opt = getOptionalHwItems(s.cls, s.id, week);
-      if(opt.length) r += '<div class="cv-chk-h">' + (isK ? '선택 숙제 · 해 오면 Market Day +200' : '선택 숙제 · 안 해 와도 미완성 아님 · 해 오면 Market Points') + '</div>' + opt.map(function(it){
-        const k = 'opt_' + it.key, on = !!(d[k] || {}).done;
-        return '<button type="button" class="cv-chk' + (on ? ' on' : '') + '" aria-pressed="' + on + '" onclick="cvHwItem(\'' + s.id + '\',\'' + escHtml(k) + '\')"><span class="bx">✓</span><span class="tx">' + escHtml(it.label) + '</span><span class="pt">' + (isK ? '+200' : '선택') + '</span></button>';
-      }).join('');
+      if(opt.length) r += cvOptHtml(s, week, d, opt);
       r += '</div><div class="cv-sub"><button type="button" class="dc-link" onclick="cvHwAll(\'' + s.id + '\',true)">모두 체크</button><button type="button" class="dc-link" onclick="cvHwAll(\'' + s.id + '\',false)">모두 빼기</button>'
         + (st.has ? '<button type="button" class="dc-link cv-clr" onclick="cvHwClear(\'' + s.id + '\')">기록 취소</button>' : '')
         + '<button type="button" class="dc-link" onclick="openHwModal(\'' + s.id + '\',\'' + week + '\',\'' + date + '\')">Market Day 직접 입력 ›</button></div>';
@@ -11037,6 +11058,52 @@ function cvHwHtml(cls, date, week, ss) {
   h += '<div class="cv-foot"><button type="button" class="dc-link" onclick="openGradeNew({cls:\'' + escHtml(cls) + '\',date:\'' + date + '\'})">숙제 채점 (AI) ›</button><button type="button" class="dc-link" onclick="openHwFeedback(\'' + week + '\')">숙제 피드백 보내기 ›</button>'
     + (anyRec && !undo ? '<button type="button" class="dc-link cv-clr" onclick="cvHwClearAll()">숙제 기록 모두 지우기</button>' : '') + '</div>';
   return h;
+}
+// 선택 숙제 — 누르면 Market Day 포인트 칸 (나중에 다시 눌러 고치기, 0이나 빈칸 = 빼기) · 하루 최대 200
+function cvOptHtml(s, week, d, opt) {
+  const used = mdpWeekTotal(s.id, week);
+  let h = '<div class="cv-chk-h">선택 숙제 · 누르면 Market Day 포인트<span class="cv-mdp-n' + (used >= MDP_DAY_MAX ? ' full' : '') + '">이번 주 ' + used + ' / ' + MDP_DAY_MAX + '</span></div>';
+  return h + opt.map(function(it){
+    const k = 'opt_' + it.key, pts = hwOptPts(d[k]), ek = s.id + '|' + k;
+    if(cvOptEd === ek) {
+      const room = mdpRoom(s.id, week, k);
+      return '<div class="cv-opt-ed"><span class="tx">' + escHtml(it.label) + '</span>'
+        + '<input id="cvo-in" class="fi cv-opt-in" type="text" inputmode="numeric" autocomplete="off" maxlength="3" value="' + (pts || '') + '" placeholder="0" aria-label="' + escHtml(it.label) + ' Market Day 포인트"'
+        + ' data-sid="' + escHtml(s.id) + '" data-k="' + escHtml(k) + '" oninput="cvOptInput(this)" onkeydown="if(event.key===\'Enter\'){event.preventDefault();this.blur();}else if(event.key===\'Escape\'){cvOptEd=\'\';cvRender();}" onblur="cvOptSave(this)">'
+        + '<span class="u">점</span><span class="room">최대 ' + room + '</span></div>';
+    }
+    return '<button type="button" class="cv-chk cv-optb' + (pts ? ' on' : '') + '" aria-label="' + escHtml(it.label) + ' Market Day 포인트 ' + (pts ? pts + '점 — 고치기' : '넣기') + '" onclick="cvOptOpen(\'' + escHtml(s.id) + '\',\'' + escHtml(k) + '\')"><span class="bx">' + (pts ? '✓' : '+') + '</span><span class="tx">' + escHtml(it.label) + '</span><span class="pt">' + (pts ? '+' + pts : '포인트 넣기') + '</span></button>';
+  }).join('');
+}
+function cvOptOpen(sid, k) {
+  cvOpen = 'hw|' + sid; cvOptEd = sid + '|' + k; cvRender();
+  setTimeout(function(){ const el = document.getElementById('cvo-in'); if(el) { el.focus(); try { el.select(); } catch(e) {} } }, 30);
+}
+// 치는 동안: 숫자만, 그 주에 남은 포인트보다 크면 남은 만큼으로
+function cvOptInput(el) {
+  let v = String(el.value || '').replace(/\D/g, '').slice(0, 3);
+  if(v.length > 1) v = String(+v);
+  const room = mdpRoom(el.dataset.sid, cvWeek(), el.dataset.k);
+  if(v !== '' && +v > room) { v = String(room); mdpCapToast(room); }
+  if(el.value !== v) el.value = v;
+}
+function cvOptSave(el) {
+  const sid = el.dataset.sid, k = el.dataset.k;
+  if(cvOptEd !== sid + '|' + k) return;   // 이미 저장함
+  cvOptEd = '';
+  const s = cvFind(sid), week = cvWeek();
+  if(!s || !week) { cvRender(); return; }
+  let v = +(String(el.value || '').replace(/\D/g, '') || 0);
+  const room = mdpRoom(sid, week, k);
+  if(v > room) { v = room; mdpCapToast(room); }
+  // 필수 숙제 칸은 만들지 않음 → 「모두 다 해 옴」·미완성 판단은 그대로
+  if(!homework[sid]) homework[sid] = {};
+  if(!homework[sid][week]) homework[sid][week] = {};
+  const d = homework[sid][week], before = hwOptPts(d[k]);
+  if(cvSel) d._classDate = cvSel.date;
+  d[k] = v > 0 ? {done: true, pts: v} : {done: false, pts: 0};
+  cvRender();
+  if(before !== v) cvHwSave(s, week);
 }
 function cvHwEnsure(s, week) {
   const sid = s.id, isK = currentClass === 'KG6';
@@ -11057,7 +11124,8 @@ function cvHwSet(s, d, k, on) {
 function cvHwSave(s, week, now) {
   const sid = s.id;
   if(cvHwTimers[sid]) clearTimeout(cvHwTimers[sid].t);
-  const fn = function(){ delete cvHwTimers[sid]; cvPost({action: 'saveHw', name: s.name, cls: s.cls, week: week, total: calcHwTotal(sid, week, s.cls), detail: JSON.stringify(homework[sid][week] || {})}); cvDashLater(); };
+  // 선택 숙제 포인트만 있는 기록은 숙제 총점 없이 (필수 숙제를 넣으면 그때 점수)
+  const fn = function(){ delete cvHwTimers[sid]; const d = homework[sid][week] || {}; cvPost({action: 'saveHw', name: s.name, cls: s.cls, week: week, total: hwHasReq(d) ? calcHwTotal(sid, week, s.cls) : '', detail: JSON.stringify(d)}); cvDashLater(); };
   if(now) { fn(); return; }
   cvSavedSet('ing');
   cvHwTimers[sid] = {t: setTimeout(fn, 500), fn: fn};
@@ -11104,19 +11172,27 @@ function cvHwUndoBulk() {
   showToast('「모두 다 해 옴」을 되돌렸어요', 's');
 }
 // 학생 한 명 숙제 기록 취소 → 빈칸(—)
+// 숙제 기록을 지워도 선택 숙제 Market Day 포인트는 남김 (포인트는 칸에서 0으로 고쳐서 뺌)
+function hwKeepOpt(d) {
+  const o = {};
+  Object.keys(d || {}).forEach(function(k){ if(k.indexOf('opt_') === 0 && hwOptPts(d[k]) > 0) o[k] = d[k]; });
+  if(Object.keys(o).length && d._classDate) o._classDate = d._classDate;
+  return o;
+}
 function cvHwClear(sid) {
   const s = cvFind(sid), week = cvWeek(); if(!s) return;
   if(!homework[sid]) homework[sid] = {};
-  homework[sid][week] = {};
+  homework[sid][week] = hwKeepOpt(homework[sid][week]);
+  const kept = Object.keys(homework[sid][week]).length > 0;
   cvOpen = ''; cvRender(); cvHwSave(s, week, true);
-  showToast(s.name + ' 숙제 기록을 지웠어요', 's');
+  showToast(s.name + ' 숙제 기록을 지웠어요' + (kept ? ' (Market Day 포인트는 그대로)' : ''), 's');
 }
 function cvHwClearAll() {
   if(!cvSel) return;
   const week = cvWeek(), list = cvRoster(cvSel.cls, cvSel.date).filter(function(s){ return cvHere(s, cvSel.date) && cvHwState(s, week).has; });
   if(!list.length) return;
   if(!confirm(list.length + '명의 이번 숙제 기록을 모두 지울까요? (빈칸으로 돌아가요)')) return;
-  list.forEach(function(s){ homework[s.id][week] = {}; cvHwSave(s, week, true); });
+  list.forEach(function(s){ homework[s.id][week] = hwKeepOpt(homework[s.id][week]); cvHwSave(s, week, true); });
   cvHwUndo = null; cvOpen = ''; cvRender();
   showToast(list.length + '명 숙제 기록을 지웠어요', 's');
 }
@@ -11145,9 +11221,9 @@ function cvScoreHtml(date, week, ss, inp) {
     h += '<section class="cv-list cv-sinl" aria-label="' + escHtml(subj) + ' 점수">' + list.map(function(s){
       const v = cvScoreVal(s.id, week, subj), fail = isRt && v !== '' && +v < getRetestCutoff(s.cls, s.id);
       return '<div class="cv-si' + (fail ? ' fail' : '') + '"><label class="nm" for="cvs-' + s.id + '">' + escHtml(s.name) + '</label><span class="tg">재시험</span>'
-        + '<input id="cvs-' + s.id + '" class="cv-sin" type="text" inputmode="numeric" autocomplete="off" spellcheck="false" maxlength="' + (mdp ? 5 : 3) + '" data-sid="' + s.id + '" value="' + escHtml(v) + '" placeholder="—" aria-label="' + escHtml(s.name + ' ' + subjShort(subj)) + ' 점수" oninput="cvSinInput(this)" onkeydown="cvSinKey(event,this)" onmousedown="cvSinDown(event,this)" onfocus="this.select()"></div>';
+        + '<input id="cvs-' + s.id + '" class="cv-sin" type="text" inputmode="numeric" autocomplete="off" spellcheck="false" maxlength="3" data-sid="' + s.id + '" value="' + escHtml(v) + '" placeholder="—" aria-label="' + escHtml(s.name + ' ' + subjShort(subj)) + ' 점수" oninput="cvSinInput(this)" onkeydown="cvSinKey(event,this)" onmousedown="cvSinDown(event,this)" onfocus="this.select()"></div>';
     }).join('') + '</section>';
-    h += '<div class="cv-hint cv-kbd">숫자를 치고 Enter → 다음 학생 · ↑↓로 이동' + (mdp ? ' · Market Day는 100보다 클 수 있어요' : '') + '</div>';
+    h += '<div class="cv-hint cv-kbd">숫자를 치고 Enter → 다음 학생 · ↑↓로 이동' + (mdp ? ' · Market Day는 선택 숙제 포인트와 합쳐 하루 최대 ' + MDP_DAY_MAX + '점' : '') + '</div>';
     if(away.length) h += '<div class="cv-away">' + away.map(function(s){ return escHtml(s.name); }).join(', ') + ' — 결석·보강이라 점수에서 빠져요</div>';
     return h + '<div class="cv-foot"><button type="button" class="dc-link" onclick="goTab(\'scores\')">성적 표 보기 ›</button></div>';
   }
@@ -11163,7 +11239,7 @@ function cvScoreHtml(date, week, ss, inp) {
       if(x === 'del') return '<button type="button" class="cv-key del" aria-label="한 글자 지우기" onclick="cvKpDel()">지움</button>';
       if(x === 'next') return '<button type="button" class="cv-key next" aria-label="다음 학생" onclick="cvKpNext()">다음 ›</button>';
       return '<button type="button" class="cv-key" onclick="cvKpIn(\'' + x + '\')">' + x + '</button>';
-    }).join('') + '</div>' + (mdp ? '<div class="cv-hint">Market Day는 점수가 100보다 클 수 있어요</div>' : '') + '</section>';
+    }).join('') + '</div>' + (mdp ? '<div class="cv-hint">Market Day는 선택 숙제 포인트와 합쳐 하루 최대 ' + MDP_DAY_MAX + '점' + (st ? ' — 이 학생은 이번 주 ' + mdpRoom(st.id, week, null, true) + '점까지' : '') + '</div>' : '') + '</section>';
   h += '<div class="cv-foot"><button type="button" class="dc-link" onclick="goTab(\'scores\')">성적 표 보기 ›</button></div>';
   return h;
 }
@@ -11182,12 +11258,13 @@ function cvSetScore(sid, v, quiet) {
   if(!quiet) cvRender();
   if(v !== '') cvScoreSave();
 }
-// PC 점수 칸 — 숫자만, 100까지 (Market Day는 5자리까지)
+// PC 점수 칸 — 숫자만, 100까지 (Market Day는 선택 숙제 포인트와 합쳐 하루 최대 200)
 function cvSinInput(el) {
   const sid = el.dataset.sid, mdp = cvSubjNow() === 'MarketDay Points';
-  let v = String(el.value || '').replace(/\D/g, '').slice(0, mdp ? 5 : 3);
+  let v = String(el.value || '').replace(/\D/g, '').slice(0, 3);
   if(!mdp && v !== '' && +v > 100) v = v.slice(0, -1);
   if(v.length > 1) v = String(+v);
+  if(mdp && v !== '') { const room = mdpRoom(sid, cvWeek(), null, true); if(+v > room) { v = String(room); mdpCapToast(room); } }
   if(el.value !== v) el.value = v;
   cvSetScore(sid, v, true);
   cvSinMark(el);
@@ -11229,7 +11306,8 @@ function cvKpIn(d) {
   const sid = cvKpSid(); if(!sid) return;
   const subj = cvSubjNow(), mdp = subj === 'MarketDay Points';
   const cur = cvKpFresh ? '' : cvScoreVal(sid, cvWeek(), subj), v = cur + d;
-  if(v.length > (mdp ? 5 : 3) || (!mdp && +v > 100)) return;
+  if(v.length > 3 || (!mdp && +v > 100)) return;
+  if(mdp) { const room = mdpRoom(sid, cvWeek(), null, true); if(+v > room) { mdpCapToast(room); return; } }
   cvKp = sid; cvKpFresh = false;
   cvSetScore(sid, String(+v));
 }
