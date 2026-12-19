@@ -1285,6 +1285,8 @@ span.sv-name{cursor:default}
 .cv-chk .pt{flex-shrink:0;font-family:'DM Mono',monospace;font-size:12.5px;color:var(--text2)}
 .cv-chk-h{padding:10px 4px 2px;font-size:12.5px;font-weight:700;color:#c4b5fd}
 .cv-auto{padding:6px 4px;font-size:13px;color:#6ee7b7}
+.cv-auto-n{display:block;margin-top:2px;font-size:12px;line-height:1.4;color:var(--text3)}
+.cv-wknote{margin:0 0 10px;padding:9px 12px;border-radius:10px;background:var(--surface2);font-size:13px;line-height:1.45;color:var(--text2)}
 .cv-away{margin-top:10px;padding:0 6px;font-size:13px;line-height:1.5;color:var(--text2)}
 .cv-chips{display:flex;gap:6px;overflow-x:auto;padding:12px 2px 2px;scrollbar-width:none}
 .cv-chips::-webkit-scrollbar{display:none}
@@ -2209,7 +2211,7 @@ span.sv-name{cursor:default}
 <div class="toast" id="toast"></div>
 
 <script>
-const APP_VERSION = '1.27.1';
+const APP_VERSION = '1.28.0';
 document.addEventListener('DOMContentLoaded', function() {
   const el = document.getElementById('versionBadge');
   if(el) el.textContent = 'v' + APP_VERSION;
@@ -2285,7 +2287,11 @@ const CLASS_CONFIG = {
     label: 'G5 TFS',
     classes: ['G5-36TH','G5-43TH','G5-31F','G5-42F','G5-38SA','G5-46SA'],   // 2027
     subjects: ['VOC Test','Gram HW','GraSP','Sci HW','Sci Test','Sci Teachback','TFL Reading','Grammar Test','TFL Speaking','Novel','MarketDay Points'],
-    hwItems: ['VOC HW','Sci HW','Adv Reading HW','TFL RCT Sum','GR HW','GR Sum','GR 오답노트','Novel HW','Sci Teachback Script','Grasp','Review+'],
+    // 2027 숙제 (점수 없음 — 2026과 같은 체크 방식) · 「G5TFS_숙제점검표_ReviewPlus_제작기준_v1」 점검표 줄 기준
+    // 2026에서 뺌: GR Sum(문법 요약 숙제 없음) · Sci Teachback Script(원고 숙제 없음) · Grasp(G5에 없음) / 새로: GR 불규칙동사
+    // Review+ → Review+ Grammar(필수) + Review+ Vocab(선택) · TFL RCT Sum(토플 리딩 요약)은 선택 숙제
+    hwItems: ['VOC HW','Sci HW','Adv Reading HW','GR HW','GR 불규칙동사','GR 오답노트','Novel HW','Review+ Grammar'],
+    optHwItems: ['TFL RCT Sum','Review+ Vocab'],   // 선택 숙제 — 안 해 와도 미완성 아님, 해 오면 Market Points
     retestSubject: 'VOC Test',
     retestKey: 'retest-g5',
   },
@@ -2293,20 +2299,23 @@ const CLASS_CONFIG = {
     label: 'KG6',
     classes: ['G6-32M','G6-41M','G6-22TU','G6-45TU'],   // 2027
     subjects: ['VOC Test','수능토플독해','내신기출','숙제','문법시험','월내문','MarketDay Points'],
+    // 2027 숙제 점수표 (「KG6_숙제점검표_기준_v1」 4번, 12/19 확정) — 선택pt 2칸을 빼고 합계 100
+    // 2026에서 뺌: 어휘 깜지숙제(10) · 독해 문제풀이(10, Questions는 수업 중) / 이름만 바뀜: 독해 주제 & 답 근거 → 독해 TMP
+    // 새로: 독해 문단 영작(10) · 내신 문제풀이(10, 내신기출 홀수) / 선택pt 2칸(Root 전체 · 깜지 선택)은 2026처럼 100점 밖
     hwItems: [
-      {key:'root_front',label:'Root 어휘 앞/뒤 10개씩',max:10},
+      {key:'root_front',label:'어휘 Root 10개씩',max:10,reviewLabel:'어휘 Review'},   // 단어 Review 주에는 Review
       {key:'root_all',label:'Root 전체 선택pt',max:0},
-      {key:'vocab_activity',label:'어휘 Activity',max:10},
-      {key:'vocab_copy',label:'어휘 깜지숙제',max:10},
+      {key:'vocab_activity',label:'어휘 Activity (홀수)',max:10},
       {key:'copy_sel',label:'깜지 선택',max:0},
       {key:'reading_word',label:'독해 단어찾기',max:10},
-      {key:'reading_q',label:'독해 문제풀이',max:10},
-      {key:'reading_topic',label:'독해 주제 & 답 근거',max:10},
+      {key:'reading_topic',label:'독해 TMP',max:10},
+      {key:'reading_para',label:'독해 문단 영작',max:10},
       {key:'gram_q',label:'문법 문제풀이',max:5},
       {key:'gram_note',label:'문법 개념노트',max:5},
       {key:'gram_book_err',label:'문법 책 오답',max:10},
       {key:'gram_exam_err',label:'문법 시험지 오답',max:10},
       {key:'naesin_err',label:'내신/월내문 오답',max:10},
+      {key:'naesin_q',label:'내신 문제풀이 (홀수)',max:10},
     ],
     // KG6: checkbox=done → auto full score, max=0 means optional/bonus (no fixed points)
     retestSubject: 'VOC Test',
@@ -2317,23 +2326,20 @@ const CLASS_CONFIG = {
 // 코드에 적힌 반 목록 = 반 설정 시트가 비어 있을 때 쓰는 기본값
 const DEFAULT_CLASSES = {G5TFS:[...CLASS_CONFIG.G5TFS.classes], KG6:[...CLASS_CONFIG.KG6.classes]};
 
-// KG6 레벨별 숙제 설정
-// autoGivenPts: 해당 레벨 학생에게 기본으로 부여하는 점수 (총점 100점 맞추기 위함)
-// optionalHwKeys: 선택 숙제 — 해오면 Market Day +200pts (점수는 이미 자동부여되어 있으므로 추가 점수 없음)
+// KG6 레벨별 숙제 설정 (오답 규칙은 2026 그대로: LV2 전체 오답 · LV3 문법 책+시험지 오답 · LV4 문법 책 오답)
+// 기본 점수 = 100 − 그 주 필수 숙제 점수 합 → 레벨 선택 숙제와 그 주에 없는 숙제(점검표 X 칸) 점수는 그냥 줌
+// optionalHwKeys: 선택 숙제 — 해오면 Market Day +200pts (점수는 이미 기본 점수에 들어 있으므로 추가 점수 없음)
 const KG6_LEVEL_CONFIG = {
   '2': {
-    requiredKeys: ['root_front','vocab_activity','vocab_copy','reading_word','reading_q','reading_topic','gram_q','gram_note','gram_book_err','gram_exam_err','naesin_err'],
-    autoGivenPts: 0,
+    requiredKeys: ['root_front','vocab_activity','reading_word','reading_topic','reading_para','gram_q','gram_note','gram_book_err','gram_exam_err','naesin_err','naesin_q'],
     optionalHwKeys: ['root_all','copy_sel'],
   },
   '3': {
-    requiredKeys: ['root_front','vocab_activity','vocab_copy','reading_word','reading_q','reading_topic','gram_q','gram_note','gram_book_err','gram_exam_err'],
-    autoGivenPts: 10,
+    requiredKeys: ['root_front','vocab_activity','reading_word','reading_topic','reading_para','gram_q','gram_note','gram_book_err','gram_exam_err','naesin_q'],
     optionalHwKeys: ['naesin_err','root_all','copy_sel'],
   },
   '4': {
-    requiredKeys: ['root_front','vocab_activity','vocab_copy','reading_word','reading_q','reading_topic','gram_q','gram_note','gram_book_err'],
-    autoGivenPts: 20,
+    requiredKeys: ['root_front','vocab_activity','reading_word','reading_topic','reading_para','gram_q','gram_note','gram_book_err','naesin_q'],
     optionalHwKeys: ['gram_exam_err','naesin_err','root_all','copy_sel'],
   },
 };
@@ -2531,25 +2537,95 @@ function resolveLevel(cls, sid) {
   }
   return getClassLevel(cls);
 }
-function getHwItems(cls, sid) {
+// week('YYYY-Www')를 주면 그 주에 없는 숙제(점검표 X 칸)는 빠짐 — 2027 수업 플랜으로 판단 (hwWeekRule)
+function getHwItems(cls, sid, week) {
   const allItems = cfg().hwItems;
-  if (currentClass !== 'KG6') return allItems;
+  const rule = hwWeekRule(week);
+  if (currentClass !== 'KG6') return allItems.filter(h => !rule.x[h]);
   const level = resolveLevel(cls, sid);
   const reqKeys = (KG6_LEVEL_CONFIG[level] || KG6_LEVEL_CONFIG['4']).requiredKeys;
-  return allItems.filter(h => reqKeys.includes(h.key));
+  return allItems.filter(h => reqKeys.includes(h.key) && !rule.x[h.key])
+    .map(h => rule.review && h.reviewLabel ? Object.assign({}, h, {label: h.reviewLabel}) : h);
 }
-// 레벨별 선택 숙제 hwItems 반환 (해오면 +200 Market Day pts)
-function getOptionalHwItems(cls, sid) {
-  if (currentClass !== 'KG6') return [];
+// 선택 숙제 — KG6: 레벨별 (해오면 +200 Market Day pts) / G5 TFS: 토플 리딩 요약 · Review+ Vocab (해 오면 Market Points)
+// 둘 다 {key, label}로 돌려줌 → 기록은 'opt_' + key
+function getOptionalHwItems(cls, sid, week) {
+  const rule = hwWeekRule(week);
+  if (currentClass !== 'KG6') return (cfg().optHwItems || []).filter(h => !rule.x[h]).map(h => ({key: h, label: h}));
   const level = resolveLevel(cls, sid);
   const optKeys = (KG6_LEVEL_CONFIG[level] || KG6_LEVEL_CONFIG['4']).optionalHwKeys;
-  return cfg().hwItems.filter(h => optKeys.includes(h.key));
+  return cfg().hwItems.filter(h => optKeys.includes(h.key) && !rule.x[h.key]);
 }
-// 레벨별 자동 부여 점수 (필수 숙제 max + autoGiven = 100pt)
-function getAutoGivenPts(cls, sid) {
+// 기본 점수 (KG6) = 100 − 그 주 필수 숙제 점수 합 → 다 해 오면 늘 100점
+// (레벨 선택 숙제 + 그 주에 없는 숙제 + WK48 Reading Core 선택 칸 점수를 그냥 줌)
+function getAutoGivenPts(cls, sid, week) {
   if (currentClass !== 'KG6') return 0;
-  const level = resolveLevel(cls, sid);
-  return (KG6_LEVEL_CONFIG[level] || KG6_LEVEL_CONFIG['4']).autoGivenPts;
+  return Math.max(0, 100 - getHwItems(cls, sid, week).reduce((s,h)=>s+(h.max||0),0));
+}
+// 「기본 +N점」이 어디서 왔는지 — 그 주에 없는 숙제 이름 + 레벨 선택 숙제 이름 (점수 있는 것만)
+function hwAutoNote(cls, sid, week) {
+  if (currentClass !== 'KG6') return '';
+  const rule = hwWeekRule(week), level = resolveLevel(cls, sid);
+  const reqKeys = (KG6_LEVEL_CONFIG[level] || KG6_LEVEL_CONFIG['4']).requiredKeys;
+  const scored = cfg().hwItems.filter(h => h.max);
+  const off = scored.filter(h => rule.x[h.key]).map(h => h.label);
+  const lv = scored.filter(h => !rule.x[h.key] && !reqKeys.includes(h.key)).map(h => h.label);
+  const a = [];
+  if (off.length) a.push((rule.wk ? 'WK' + rule.wk + '에 없는 숙제: ' : '이번 주 없는 숙제: ') + off.join(' · '));
+  if (lv.length) a.push('LV' + level + ' 선택: ' + lv.join(' · '));
+  return a.join(' / ');
+}
+// ── 2027 숙제: 그 주에 없는 숙제 (학생용 점검표의 X 칸) ──
+// KG6 「KG6_숙제점검표_기준_v1」 3·4번 — X 칸 · WK48 Reading Core '선택' 칸은 점수를 그냥 줌
+//   WK1 오리엔테이션: 점수 있는 숙제는 어휘 Activity · 독해 단어찾기뿐 / WK1·2: 문법 오답노트 없음
+//   월내문·실력점검고사 주(플랜의 내신기출이 '없음'): 내신 문제풀이 없음 (오답노트는 그대로)
+//   진도 없는 주(Teachback · 중간 실력점검고사) 다음 주: 문법 문제풀이 · 개념노트 없음 / 단어 복습 주: Root 칸이 Review
+// G5 TFS 「G5TFS_숙제점검표_ReviewPlus_제작기준_v1」 1번 — WK1(오리엔테이션)만 Science · 오답노트 · Review+ · 토플 요약 없음
+const HW_X_KG6_WK1 = ['root_front','root_all','reading_topic','reading_para','gram_q','gram_note','gram_book_err','gram_exam_err','naesin_err','naesin_q'];
+const HW_X_G5_WK1 = ['Sci HW','GR 오답노트','Review+ Grammar','TFL RCT Sum','Review+ Vocab'];
+const HW_RULE_NONE = Object.freeze({wk: 0, x: Object.freeze({}), review: false});
+function planRowMap(T) { const o = {}; ((T && T.r) || []).forEach(function(x){ o[x[0]] = String(x[1] || ''); }); return o; }
+function hwWeekRule(week) {
+  if (!/^\d{4}-W\d{2}$/.test(String(week || ''))) return HW_RULE_NONE;
+  const P = planData();
+  if (!P) { hwPlanWait(); return HW_RULE_NONE; }
+  const isK = currentClass === 'KG6', ck = (isK ? 'K|' : 'G|') + week;
+  P._hwRule = P._hwRule || {};
+  if (P._hwRule[ck]) return P._hwRule[ck];
+  const out = {wk: 0, x: {}, review: false};
+  const pw = planWeekOf(addDays(weekStartYmd(week), 1)), T = pw && (isK ? pw.K : pw.G);
+  const m = T ? String((isK ? T.t : T.pre) || '').match(/^WK(\d+)$/) : null;
+  if (m) {
+    out.wk = +m[1];
+    const X = function(a){ a.forEach(function(k){ out.x[k] = 1; }); };
+    if (!isK) { if (out.wk === 1) X(HW_X_G5_WK1); }
+    else {
+      const r = planRowMap(T);
+      if (out.wk === 1) X(HW_X_KG6_WK1);
+      if (out.wk <= 2) X(['gram_book_err','gram_exam_err']);
+      if (/^없음/.test(r['내신기출'] || '')) X(['naesin_q']);
+      if (!P._kByWk) { P._kByWk = {}; P.weeks.forEach(function(w){ const mm = w.K && String(w.K.t || '').match(/^WK(\d+)$/); if (mm) P._kByWk[+mm[1]] = w.K; }); }
+      const prev = P._kByWk[out.wk - 1];
+      if (prev && /진도 없음/.test(planRowMap(prev)['문법'] || '')) X(['gram_q','gram_note']);
+      if (/(^|·)\s*선택\s*$/.test(r['독해'] || '')) X(['reading_word','reading_topic','reading_para']);
+      out.review = /복습/.test(r['단어'] || '');
+    }
+  }
+  return (P._hwRule[ck] = out);
+}
+// 수업 플랜을 아직 못 읽었으면 읽은 뒤 숙제 화면을 다시 그림 (한 번만)
+function hwPlanWait() {
+  if (hwPlanWait.on || typeof planLoad !== 'function') return;
+  hwPlanWait.on = true;
+  planLoad(function(){
+    try { renderDashboard(); } catch(e) {}
+    try { if (typeof curTab !== 'undefined' && curTab === 'attendance') cvRender(); } catch(e) {}
+  });
+}
+// 지금 숙제 목록에 있는 항목인지 (채점 비서가 숙제 완료를 표시할 때)
+function hwKnownKey(k) {
+  const c = cfg(); if (!c || !k) return false;
+  return (c.hwItems || []).some(function(h){ return (h && h.key ? h.key : h) === k; });
 }
 // 레벨별 VOC 재시험 기준 점수 (KG6 + G5TFS 공통)
 function getRetestCutoff(cls, sid) {
@@ -2568,8 +2644,8 @@ function getRetestCutoff(cls, sid) {
   return retestThreshold[currentClass];
 }
 // 숙제 최대 점수 (필수 max + 자동부여 = 항상 100pt for KG6)
-function getHwMax(cls, sid) {
-  return getHwItems(cls, sid).reduce((s,h)=>s+(h.max||0),0) + getAutoGivenPts(cls, sid);
+function getHwMax(cls, sid, week) {
+  return getHwItems(cls, sid, week).reduce((s,h)=>s+(h.max||0),0) + getAutoGivenPts(cls, sid, week);
 }
 // 선택 숙제에서 누적된 Market Day Points
 function calcMdpFromHw(sid) {
@@ -4019,11 +4095,11 @@ function renderDashboardHwIncomplete() {
     if(isKG6) {
       const hwTotal=calcHwTotal(s.id,hwWeek,s.cls);
       if(hwTotal===null||hwTotal>=100) return;
-      getHwItems(s.cls, s.id).filter(h=>!(hwData[h.key]||{}).done).forEach(h=>{
+      getHwItems(s.cls, s.id, hwWeek).filter(h=>!(hwData[h.key]||{}).done).forEach(h=>{
         itemRows.push({s,cw:hwWeek,itemKey:h.key,itemLabel:h.label,isKG6:true});
       });
     } else {
-      const hwItems=getHwItems(s.cls, s.id);
+      const hwItems=getHwItems(s.cls, s.id, hwWeek);
       const incomplete=hwItems.filter(h=>!(hwData[h]||{}).done);
       if(!incomplete.length) return;
       incomplete.forEach(h=>{
@@ -4102,7 +4178,7 @@ async function saveHwDrafts() {
     if(!homework[sid]) homework[sid] = {};
     if(!homework[sid][week]) homework[sid][week] = {};
     if(currentClass === 'KG6') {
-      const h = getHwItems(st.cls, sid).find(function(x){ return x.key === itemKey; });
+      const h = getHwItems(st.cls, sid, week).find(function(x){ return x.key === itemKey; });
       if(h) homework[sid][week][h.key] = {done:true, score:h.max||0, late: v === 'late'};
     } else homework[sid][week][itemKey] = {done:true};
     groups[sid + '|' + week] = {st:st, sid:sid, week:week};
@@ -4142,7 +4218,7 @@ function renderDashboardHwConsult() {
         const total=calcHwTotal(s.id,w,s.cls);
         return total!==null&&total<100;
       } else {
-        return getHwItems(s.cls, s.id).some(h=>!(hwData[h]||{}).done);
+        return getHwItems(s.cls, s.id, w).some(h=>!(hwData[h]||{}).done);
       }
     });
   });
@@ -4350,9 +4426,9 @@ function renderSessionScores() {
 function renderSessionHw() {
   const {cls, week} = sessionContext;
   const ss = getStudents(cls);
-  const hwCfg = getHwItems(cls);
-  const optHwCfg = getOptionalHwItems(cls);
-  const autoGiven = getAutoGivenPts(cls);
+  const hwCfg = getHwItems(cls, undefined, week);
+  const optHwCfg = currentClass==='KG6' ? getOptionalHwItems(cls, undefined, week) : [];
+  const autoGiven = getAutoGivenPts(cls, undefined, week);
   const isKG6 = currentClass==='KG6';
 
   let html = `<div style="overflow-x:auto"><table class="hw-table"><thead><tr><th style="min-width:90px">학생</th>`;
@@ -4366,7 +4442,7 @@ function renderSessionHw() {
 
   ss.forEach(s=>{
     const hw = ((homework[s.id]||{})[week])||{};
-    const sAutoGiven = getAutoGivenPts(s.cls, s.id);
+    const sAutoGiven = getAutoGivenPts(s.cls, s.id, week);
     html += `<tr><td class="hw-label">${s.name}</td>`;
     if(isKG6) {
       hwCfg.forEach(h=>{
@@ -4394,23 +4470,23 @@ function renderSessionHw() {
   document.getElementById('session-hw').innerHTML = html;
 }
 function setSessHwMax(sid, cls) {
-  getHwItems(cls, sid).forEach(h=>{
+  getHwItems(cls, sid, sessionContext.week).forEach(h=>{
     const el = document.getElementById(`hw-${sid}-${h.key}`);
     if(el) el.checked = true;
   });
   updateSessionHwTotal(sid, cls);
 }
 function setSessHwMaxG5(sid, cls) {
-  getHwItems(cls, sid).forEach(h=>{
+  getHwItems(cls, sid, sessionContext.week).forEach(h=>{
     const el = document.getElementById(`hw-${sid}-${h.replace(/\s/g,'_')}`);
     if(el) el.checked = true;
   });
 }
 function updateSessionHwTotal(sid, cls) {
   const c = cls || sessionContext.cls;
-  const hwCfg = getHwItems(c, sid);
-  const optHwCfg = getOptionalHwItems(c, sid);
-  const autoGiven = getAutoGivenPts(c, sid);
+  const hwCfg = getHwItems(c, sid, sessionContext.week);
+  const optHwCfg = getOptionalHwItems(c, sid, sessionContext.week);
+  const autoGiven = getAutoGivenPts(c, sid, sessionContext.week);
   let total = autoGiven;
   hwCfg.forEach(h=>{ const el=document.getElementById(`hw-${sid}-${h.key}`); if(el&&el.checked) total+=h.max||0; });
   const el = document.getElementById(`sess-hw-total-${sid}`);
@@ -4446,7 +4522,7 @@ function saveSession() {
   const subjs = getSubjects();
   const isKG6 = currentClass==='KG6';
   ss.forEach(s=>{
-    const hwCfg = getHwItems(s.cls, s.id);
+    const hwCfg = getHwItems(s.cls, s.id, week);
     // scores
     subjs.forEach(subj=>{
       const el = document.getElementById(`sess-score-${s.id}-${subj.replace(/\s/g,'_')}`);
@@ -4466,7 +4542,7 @@ function saveSession() {
         if(el) homework[s.id][week][h.key]={done:el.checked, score:el.checked?(h.max||0):0};
       });
       // 선택 숙제 (opt_ prefix)
-      getOptionalHwItems(s.cls, s.id).forEach(h=>{
+      getOptionalHwItems(s.cls, s.id, week).forEach(h=>{
         const el=document.getElementById(`hw-opt-${s.id}-${h.key}`);
         if(el) homework[s.id][week]['opt_'+h.key]={done:el.checked};
       });
@@ -4642,8 +4718,8 @@ function openStudentDetail(sid) {
   // Hw completion this week
   const cw = currentWeek();
   const hwData = (homework[sid]||{})[cw]||{};
-  const hwCfg = getHwItems(s.cls, sid);
-  const hwMaxPts = getHwMax(s.cls, sid);
+  const hwCfg = getHwItems(s.cls, sid, cw);
+  const hwMaxPts = getHwMax(s.cls, sid, cw);
   const hwDone = currentClass==='KG6'
     ? calcHwTotal(sid, cw, s.cls)
     : hwCfg.filter(h=>(hwData[h]||{}).done).length + '/' + hwCfg.length + ' 완료';
@@ -5033,12 +5109,12 @@ function renderScoreEntry() {
 function calcHwTotal(sid, week, cls) {
   const hwData = (homework[sid]||{})[week]||{};
   if(currentClass==='KG6') {
-    const reqPts = getHwItems(cls, sid).reduce((acc,h)=>{
+    const reqPts = getHwItems(cls, sid, week).reduce((acc,h)=>{
       const item = hwData[h.key]||{};
       if(!item.done) return acc;
       return acc + (item.late ? Math.round((h.max||0)*0.5) : (h.max||0));
     }, 0);
-    return reqPts + getAutoGivenPts(cls, sid);
+    return reqPts + getAutoGivenPts(cls, sid, week);
   }
   return null;
 }
@@ -5157,12 +5233,12 @@ function hwStatusCell(s, week, date, curStatus) {
   if (currentClass === 'KG6') {
     const hwTotal = calcHwTotal(s.id, week, s.cls);
     if (!hasAny || hwTotal === null) return '<button class="btn btn-ghost btn-sm" ' + openBtn + '>숙제 입력</button>';
-    const incomplete = getHwItems(s.cls, s.id).filter(function(h){return !(hwData[h.key]||{}).done;}).map(function(h){return h.label;});
+    const incomplete = getHwItems(s.cls, s.id, week).filter(function(h){return !(hwData[h.key]||{}).done;}).map(function(h){return h.label;});
     if (!incomplete.length) return '<button class="btn btn-green btn-sm" ' + openBtn + '>완료 (' + hwTotal + '점)</button>';
     return '<button class="btn btn-sm" style="background:rgba(248,113,113,.12);color:var(--red);border:1px solid rgba(248,113,113,.3);font-size:11px;white-space:normal;text-align:left;max-width:200px" ' + openBtn + '>미흡: ' + incomplete.join(' · ') + '</button>';
   } else {
     if (!hasAny) return '<button class="btn btn-ghost btn-sm" ' + openBtn + '>숙제 입력</button>';
-    const incomplete = getHwItems(s.cls, s.id).filter(function(h){return !(hwData[h]||{}).done;});
+    const incomplete = getHwItems(s.cls, s.id, week).filter(function(h){return !(hwData[h]||{}).done;});
     if (!incomplete.length) return '<button class="btn btn-green btn-sm" ' + openBtn + '>완료</button>';
     return '<button class="btn btn-sm" style="background:rgba(248,113,113,.12);color:var(--red);border:1px solid rgba(248,113,113,.3);font-size:11px;white-space:normal;text-align:left;max-width:200px" ' + openBtn + '>미흡: ' + incomplete.join(' · ') + '</button>';
   }
@@ -5436,10 +5512,12 @@ async function saveAllRetests() {
   const res = await job.done;
   if(res.every(function(r){ return r && r.ok; })) showToast(job.n + '명 재시험 결과 저장됨 ✓','s');
 }
+// 숙제 창이 지금 보여 주는 주 (그 주에 없는 숙제는 빠짐)
+function hwModalWeek() { const b = document.getElementById('hw-modal-body'); return (b && b._week) || ''; }
 function setHwMax(sid) {
   const s = (students[currentClass]||[]).find(st=>st.id===sid);
   if(!s) return;
-  getHwItems(s.cls, sid).forEach(h=>{
+  getHwItems(s.cls, sid, hwModalWeek()).forEach(h=>{
     const el = document.getElementById(`hwm-${sid}-${h.key}`);
     if(el) el.checked = true;
   });
@@ -5448,7 +5526,7 @@ function setHwMax(sid) {
 function setHwMaxG5(sid) {
   const s = (students[currentClass]||[]).find(st=>st.id===sid);
   if(!s) return;
-  getHwItems(s.cls, sid).forEach(h=>{
+  getHwItems(s.cls, sid, hwModalWeek()).forEach(h=>{
     const el = document.getElementById(`hwm-${sid}-${h.replace(/\s/g,'_')}`);
     if(el) el.checked = true;
   });
@@ -5460,9 +5538,10 @@ function openHwModal(sid, week, date) {
   // 저장된 날짜가 현재 선택한 날짜와 다르면 빈 데이터(초기화)로 열기
   const saved = (homework[sid]||{})[week]||{};
   const hwData = (!date || !saved._classDate || saved._classDate === date) ? saved : {};
-  const hwCfg = getHwItems(s.cls, sid);
-  const optHwCfg = getOptionalHwItems(s.cls, sid);
-  const autoGiven = getAutoGivenPts(s.cls, sid);
+  const hwCfg = getHwItems(s.cls, sid, week);
+  const optHwCfg = currentClass==='KG6' ? getOptionalHwItems(s.cls, sid, week) : [];
+  const autoGiven = getAutoGivenPts(s.cls, sid, week);
+  const autoNote = hwAutoNote(s.cls, sid, week);
   const isKG6 = currentClass==='KG6';
   let html = '';
   if(isKG6) {
@@ -5479,7 +5558,7 @@ function openHwModal(sid, week, date) {
     });
     if(autoGiven>0) {
       html += `<tr style="background:rgba(74,222,128,.06)">
-        <td class="hw-label" style="color:var(--green)">기본 제공 점수</td>
+        <td class="hw-label" style="color:var(--green);white-space:normal">기본 제공 점수${autoNote ? `<div style="font-size:11px;font-weight:400;color:var(--text3);margin-top:2px">${escHtml(autoNote)}</div>` : ''}</td>
         <td style="text-align:center;color:var(--green);font-size:12px">✓</td>
         <td style="text-align:right;font-family:'DM Mono';font-size:12px;color:var(--green)">+${autoGiven}</td>
         <td style="text-align:right;color:var(--text3);font-size:11px">자동</td>
@@ -5548,9 +5627,10 @@ function openHwModal(sid, week, date) {
 }
 function updateHwTotal(sid) {
   const st = (students[currentClass]||[]).find(s=>s.id===sid);
-  const hwCfg = getHwItems(st?.cls, sid);
-  const optHwCfg = getOptionalHwItems(st?.cls, sid);
-  const autoGiven = getAutoGivenPts(st?.cls, sid);
+  const mw = hwModalWeek();
+  const hwCfg = getHwItems(st?.cls, sid, mw);
+  const optHwCfg = getOptionalHwItems(st?.cls, sid, mw);
+  const autoGiven = getAutoGivenPts(st?.cls, sid, mw);
   let total = autoGiven;
   hwCfg.forEach(h=>{
     const el = document.getElementById(`hwm-${sid}-${h.key}`);
@@ -5596,7 +5676,7 @@ function saveHwFromModal() {
   if(!homework[sid][week]) homework[sid][week]={};
   if(date) homework[sid][week]._classDate = date;  // 어느 날짜에 저장했는지 기록
   const st = (students[currentClass]||[]).find(s=>s.id===sid);
-  const hwCfg = getHwItems(st?.cls, sid);
+  const hwCfg = getHwItems(st?.cls, sid, week);
   const isKG6 = currentClass==='KG6';
   if(isKG6) {
     hwCfg.forEach(h=>{
@@ -5604,7 +5684,7 @@ function saveHwFromModal() {
       if(el) homework[sid][week][h.key] = {done: el.checked, score: el.checked ? (h.max||0) : 0};
     });
     // 선택 숙제 (opt_ prefix)
-    getOptionalHwItems(st?.cls, sid).forEach(h=>{
+    getOptionalHwItems(st?.cls, sid, week).forEach(h=>{
       const el = document.getElementById(`hwm-opt-${sid}-${h.key}`);
       if(el) homework[sid][week]['opt_'+h.key] = {done: el.checked};
     });
@@ -6906,7 +6986,8 @@ function hwBad(s, w) {
   const d = (homework[s.id]||{})[w];
   if(!d || !Object.keys(d).some(function(k){ return !k.startsWith('_'); })) return null;
   if(currentClass === 'KG6') { const t = calcHwTotal(s.id, w, s.cls); return t === null ? null : t < 100; }
-  return getHwItems(s.cls, s.id).some(function(h){ return h !== 'Review+' && !(d[h]||{}).done; });
+  // Review+(2027: Review+ Grammar)는 따로 'Review+ 연속 미제출'로 셈
+  return getHwItems(s.cls, s.id, w).some(function(h){ return h !== 'Review+' && h !== 'Review+ Grammar' && !(d[h]||{}).done; });
 }
 // ref 주를 기준으로 한 학생의 판정 근거 (warn·focus·good)
 function judgeStudent(s, ref, R) {
@@ -6965,7 +7046,7 @@ function judgeStudent(s, ref, R) {
   if(abs >= R.absMonth) warn.push({k:'att', t:parseInt(ym.slice(5)) + '월 결석 ' + abs + '회'});
   // 6) G5 TFS: Science Test 하락 / Review+ 연속 미제출 (Review+를 체크한 주만 셈)
   if(currentClass === 'G5TFS' && R.reviewWeeks > 0) {
-    const rv = weeksBack(ref, 6).map(function(w){ const d = (homework[sid]||{})[w]; return d && d['Review+'] ? !d['Review+'].done : null; }).filter(function(b){ return b !== null; });
+    const rv = weeksBack(ref, 6).map(function(w){ const d = (homework[sid]||{})[w], it = d && (d['Review+ Grammar'] || d['Review+']); return it ? !it.done : null; }).filter(function(b){ return b !== null; });
     let miss = 0; for(const b of rv) { if(b) miss++; else break; }
     if(miss >= R.reviewWeeks) warn.push({k:'review', t:'Review+ ' + miss + '주 연속 미제출'});
   }
@@ -8127,7 +8208,7 @@ function weeklyData(s, cw, note) {
   const voc = (scores[s.id]||[]).find(function(x){ return x.week === cw && x.type === cfg().retestSubject; });
   const cut = getRetestCutoff(s.cls, s.id);
   const vocLine = voc ? (voc.score + '점 (기준 ' + cut + '점, ' + (voc.score < cut ? '재시험 대상' : '통과') + ')') : (trig ? '지난 시험 재시험 대상' : '이번 주 점수 없음');
-  const hw = (homework[s.id]||{})[cw] || {}, items = getHwItems(s.cls, s.id).filter(function(x){ return hw[hwItemKey(x)]; });
+  const hw = (homework[s.id]||{})[cw] || {}, items = getHwItems(s.cls, s.id, cw).filter(function(x){ return hw[hwItemKey(x)]; });
   const miss = items.filter(function(x){ return !hw[hwItemKey(x)].done; }).map(hwItemLabel);
   return '[학생] ' + callName(s.name) + ' (부르는 이름)\n'
     + '[강점 태그] ' + (sN.join(', ') || '없음') + '\n[약점 태그] ' + (wN.join(', ') || '없음') + '\n'
@@ -8229,9 +8310,9 @@ function studentDataBlock(s, from, to, subj) {
   L.push('[출석] 기록 ' + att.length + '회 · 결석 ' + abs.length + '회' + (abs.length ? ' (' + abs.join(', ') + ')' : ''));
   const wks = Object.keys(homework[s.id]||{}).filter(function(w){ const d = weekStartYmd(w); return d >= addDays(from, -6) && d <= to; }).sort();
   if(wks.length) L.push('[숙제] ' + wks.map(function(w){
-    const hw = homework[s.id][w], keys = Object.keys(hw).filter(function(k){ return k.charAt(0) !== '_' && k.indexOf('opt_') !== 0; });
-    const lab = function(k){ const it = (cfg().hwItems||[]).find(function(x){ return x && x.key === k; }); return it ? it.label : k; };
-    const miss = keys.filter(function(k){ return hw[k] && hw[k].done === false; }).map(lab);
+    const hw = homework[s.id][w];
+    // 그 주 숙제 항목만 (그 주에 없는 숙제 · 2027 목록에 없는 예전 항목은 빼고)
+    const miss = getHwItems(s.cls, s.id, w).filter(function(h){ const k = hwItemKey(h); return hw[k] && hw[k].done === false; }).map(function(h){ return typeof h === 'string' ? h : h.label; });
     return w + (currentClass === 'KG6' ? ' 점수 ' + calcHwTotal(s.id, w, s.cls) : '') + (miss.length ? ' 미완성:' + miss.join('/') : ' 완료');
   }).join(' · '));
   const tags = getObsTags(), cnt = {strength: {}, weakness: {}};
@@ -8388,7 +8469,8 @@ const HWFB_TPL_DEFAULT = {
 };
 // G5 숙제 항목 → 학부모가 알아보기 쉬운 이름
 const G5_HW_LABEL = {'VOC HW':'단어 숙제', 'Sci HW':'과학 숙제', 'Adv Reading HW':'독해 숙제(Advanced Reading)', 'TFL RCT Sum':'토플 리딩 요약',
-  'GR HW':'문법 숙제', 'GR Sum':'문법 정리', 'GR 오답노트':'문법 오답노트', 'Novel HW':'노블 숙제', 'Sci Teachback Script':'티치백 발표 준비', 'Grasp':'GraSP', 'Review+':'Review+ 복습지'};
+  'GR HW':'문법 숙제', 'GR Sum':'문법 정리', 'GR 오답노트':'문법 오답노트', 'Novel HW':'노블 숙제', 'Sci Teachback Script':'티치백 발표 준비', 'Grasp':'GraSP', 'Review+':'Review+ 복습지',
+  'GR 불규칙동사':'불규칙동사 암기', 'Review+ Grammar':'Review+ 문법 복습지', 'Review+ Vocab':'Review+ 단어 연습'};
 let hwfb = null;
 function hwItemKey(h) { return typeof h === 'string' ? h : h.key; }
 function hwItemLabel(h) { return typeof h === 'string' ? (G5_HW_LABEL[h] || h) : h.label; }
@@ -8402,7 +8484,7 @@ function hwfbTargets(week) {
   getStudents(null).forEach(function(s){
     const d = (homework[s.id]||{})[week];
     if(!d || !Object.keys(d).length) return;            // 그 주 숙제 기록이 없으면 대상 아님
-    const items = getHwItems(s.cls, s.id);
+    const items = getHwItems(s.cls, s.id, week);
     const recorded = items.filter(function(h){ return d[hwItemKey(h)]; });
     if(!recorded.length) return;
     const miss = recorded.filter(function(h){ return !d[hwItemKey(h)].done; }).map(hwItemLabel);
@@ -9540,7 +9622,7 @@ const GRADE_DEFAULT_TYPES = {
     {k: 'gram', name: '문법시험', subj: '문법시험', hw: '', rules: ''},
     {k: 'read', name: '수능토플독해', subj: '수능토플독해', hw: '', rules: ''},
     {k: 'naesin', name: '내신기출', subj: '내신기출', hw: '', rules: ''},
-    {k: 'rq', name: '독해 문제풀이 숙제', subj: '', hw: 'reading_q', rules: ''},
+    // 2027: 독해 문제풀이는 수업 중 (숙제에서 빠짐) → 기본 종류에서 뺌
     {k: 'gq', name: '문법 문제풀이 숙제', subj: '', hw: 'gram_q', rules: ''}
   ]
 };
@@ -9569,7 +9651,7 @@ function gradeHasKey(k, label) { return gradeKeyItems_(gradeKeyText(k, label)).l
 function gradeScoring() { return appSettings['gscore|' + currentClass] === 'round' ? 'round' : 'floor'; }
 function gradeAliases() { try { return JSON.parse(appSettings['galias|' + currentClass] || '{}') || {}; } catch(e) { return {}; } }
 function gradeHwList() { return (cfg().hwItems || []).map(function(x){ return x && x.key ? {k: x.key, l: x.label} : {k: x, l: x}; }); }
-function gradeHwLabel(k) { const it = gradeHwList().find(function(x){ return x.k === k; }); return it ? it.l : k; }
+function gradeHwLabel(k) { const it = gradeHwList().find(function(x){ return x.k === k; }); return it ? it.l : k + ' (지금 숙제 목록에 없음)'; }
 function gradeDestText(t) {
   const a = [];
   if(t.subj) a.push('성적 <b>' + escHtml(t.subj) + '</b> 칸에 100점 만점 점수');
@@ -10229,7 +10311,7 @@ async function gradeRvCommit() {
           if(i >= 0) Object.assign(scores[s.id][i], rec); else scores[s.id].push(rec);
           sd.push({name: s.name, cls: s.cls, week: week, type: p.subj, score: x.score, date: date, memo: ''});
         }
-        if(p.hw) {
+        if(p.hw && hwKnownKey(p.hw)) {   // 2027 숙제 목록에 없는 항목(예: 예전 독해 문제풀이)은 표시하지 않음
           homework[s.id] = homework[s.id] || {}; homework[s.id][week] = homework[s.id][week] || {};
           homework[s.id][week][p.hw] = Object.assign({}, homework[s.id][week][p.hw] || {}, {done: true, score: x.score});
           hwSet = true;
@@ -10611,9 +10693,9 @@ function cvFind(sid) {
   return r || (students[currentClass] || []).filter(function(s){ return s.id === sid; })[0] || null;
 }
 function cvHere(s, date) { const st = getAttStatus(s.id, date); return st !== 'absent' && st !== 'bogang'; }
-function cvHwKeys(s) { return getHwItems(s.cls, s.id).map(function(h){ return currentClass === 'KG6' ? h.key : h; }); }
+function cvHwKeys(s, week) { return getHwItems(s.cls, s.id, week).map(function(h){ return currentClass === 'KG6' ? h.key : h; }); }
 function cvHwState(s, week) {
-  const d = (homework[s.id] || {})[week] || {}, keys = cvHwKeys(s);
+  const d = (homework[s.id] || {})[week] || {}, keys = cvHwKeys(s, week);
   const has = keys.some(function(k){ return d[k] && typeof d[k] === 'object'; });
   const done = keys.filter(function(k){ return (d[k] || {}).done; }).length;
   return {has: has, done: done, n: keys.length, total: currentClass === 'KG6' ? calcHwTotal(s.id, week, s.cls) : null};
@@ -10894,11 +10976,29 @@ function cvBoCls(sid, sel) {
 }
 function cvBoOther(sid, name) { cvBoSave(sid, {targetCls: String(name || '').trim()}); }
 function cvBoDate(sid, d) { cvBoSave(sid, {targetDate: d || ''}); }
+// 숙제 단계 맨 위 한 줄 — 그 주에 없는 숙제 (점검표 X 칸) · 단어 Review 주
+function cvHwWeekNote(week) {
+  const r = hwWeekRule(week); if(!r.wk) return '';
+  if(currentClass === 'KG6') {
+    if(r.wk === 1) return 'WK1 오리엔테이션 — 점수 있는 숙제는 어휘 Activity · 독해 단어찾기뿐이에요. 나머지 80점은 그냥 줘요';
+    const rc = ['reading_word','reading_topic','reading_para'], items = (cfg().hwItems || []).filter(function(h){ return h.max && r.x[h.key]; });
+    const sel = items.filter(function(h){ return rc.indexOf(h.key) >= 0; }), off = items.filter(function(h){ return rc.indexOf(h.key) < 0; });
+    const parts = [];
+    if(r.review) parts.push('단어 Review 주 — Root 칸은 Review');
+    if(sel.length) parts.push('Reading Core는 선택');
+    if(off.length) parts.push('없는 숙제: ' + off.map(function(h){ return h.label; }).join(' · '));
+    return parts.length ? 'WK' + r.wk + ' · ' + parts.join(' · ') + (items.length ? ' — 그 점수는 그냥 줘요' : '') : '';
+  }
+  const items = (cfg().hwItems || []).concat(cfg().optHwItems || []).filter(function(h){ return r.x[h]; });
+  return items.length ? 'WK' + r.wk + (r.wk === 1 ? ' 오리엔테이션' : '') + ' · 이번 주에 없는 숙제: ' + items.join(' · ') : '';
+}
 // 숙제
 function cvHwHtml(cls, date, week, ss) {
   const isK = currentClass === 'KG6';
   const here = ss.filter(function(s){ return cvHere(s, date); }), away = ss.filter(function(s){ return !cvHere(s, date); });
   let h = '';
+  const wn = cvHwWeekNote(week);
+  if(wn) h += '<div class="cv-wknote">' + escHtml(wn) + '</div>';
   const undo = cvHwUndo && cvHwUndo.k === cvKeyOf(cls, date) && cvHwUndo.week === week, anyRec = here.some(function(s){ return cvHwState(s, week).has; });
   if(here.length && !anyRec)
     h += '<div class="cv-bulk"><button type="button" class="cv-bulk-btn" onclick="cvBulkHw()">' + CV_SVG.ok + '모두 다 해 옴</button><div class="cv-hint">안 해 온 학생만 눌러서 항목을 빼면 돼요</div></div>';
@@ -10914,17 +11014,17 @@ function cvHwHtml(cls, date, week, ss) {
     let r = '<div class="cv-item' + (open ? ' open' : '') + '"><button type="button" class="cv-line" aria-expanded="' + open + '" onclick="cvToggle(\'' + key + '\')"><span class="nm">' + escHtml(s.name) + '</span>' + pill + '</button>';
     if(open) {
       const d = (homework[s.id] || {})[week] || {};
-      r += '<div class="cv-chks">' + getHwItems(s.cls, s.id).map(function(it){
+      r += '<div class="cv-chks">' + getHwItems(s.cls, s.id, week).map(function(it){
         const k = isK ? it.key : it, on = !!(d[k] || {}).done;
         return '<button type="button" class="cv-chk' + (on ? ' on' : '') + '" aria-pressed="' + on + '" onclick="cvHwItem(\'' + s.id + '\',\'' + escHtml(k) + '\')"><span class="bx">✓</span><span class="tx">' + escHtml(isK ? it.label : it) + '</span>'
           + (isK ? '<span class="pt">' + (it.max ? it.max + '점' : '선택') + '</span>' : '') + '</button>';
       }).join('');
-      const auto = getAutoGivenPts(s.cls, s.id);
-      if(isK && auto) r += '<div class="cv-auto">기본 +' + auto + '점</div>';
-      const opt = getOptionalHwItems(s.cls, s.id);
-      if(opt.length) r += '<div class="cv-chk-h">선택 숙제 · 해 오면 Market Day +200</div>' + opt.map(function(it){
+      const auto = getAutoGivenPts(s.cls, s.id, week);
+      if(isK && auto) { const an = hwAutoNote(s.cls, s.id, week); r += '<div class="cv-auto">기본 +' + auto + '점' + (an ? '<span class="cv-auto-n">' + escHtml(an) + '</span>' : '') + '</div>'; }
+      const opt = getOptionalHwItems(s.cls, s.id, week);
+      if(opt.length) r += '<div class="cv-chk-h">' + (isK ? '선택 숙제 · 해 오면 Market Day +200' : '선택 숙제 · 안 해 와도 미완성 아님 · 해 오면 Market Points') + '</div>' + opt.map(function(it){
         const k = 'opt_' + it.key, on = !!(d[k] || {}).done;
-        return '<button type="button" class="cv-chk' + (on ? ' on' : '') + '" aria-pressed="' + on + '" onclick="cvHwItem(\'' + s.id + '\',\'' + k + '\')"><span class="bx">✓</span><span class="tx">' + escHtml(it.label) + '</span><span class="pt">+200</span></button>';
+        return '<button type="button" class="cv-chk' + (on ? ' on' : '') + '" aria-pressed="' + on + '" onclick="cvHwItem(\'' + s.id + '\',\'' + escHtml(k) + '\')"><span class="bx">✓</span><span class="tx">' + escHtml(it.label) + '</span><span class="pt">' + (isK ? '+200' : '선택') + '</span></button>';
       }).join('');
       r += '</div><div class="cv-sub"><button type="button" class="dc-link" onclick="cvHwAll(\'' + s.id + '\',true)">모두 체크</button><button type="button" class="dc-link" onclick="cvHwAll(\'' + s.id + '\',false)">모두 빼기</button>'
         + (st.has ? '<button type="button" class="dc-link cv-clr" onclick="cvHwClear(\'' + s.id + '\')">기록 취소</button>' : '')
@@ -10942,14 +11042,14 @@ function cvHwEnsure(s, week) {
   if(!homework[sid]) homework[sid] = {};
   if(!homework[sid][week]) homework[sid][week] = {};
   const d = homework[sid][week];
-  getHwItems(s.cls, sid).forEach(function(h){ const k = isK ? h.key : h; if(!d[k] || typeof d[k] !== 'object') d[k] = isK ? {done: false, score: 0} : {done: false}; });
-  if(isK) getOptionalHwItems(s.cls, sid).forEach(function(h){ if(!d['opt_' + h.key]) d['opt_' + h.key] = {done: false}; });
+  getHwItems(s.cls, sid, week).forEach(function(h){ const k = isK ? h.key : h; if(!d[k] || typeof d[k] !== 'object') d[k] = isK ? {done: false, score: 0} : {done: false}; });
+  getOptionalHwItems(s.cls, sid, week).forEach(function(h){ if(!d['opt_' + h.key]) d['opt_' + h.key] = {done: false}; });
   if(cvSel) d._classDate = cvSel.date;
   return d;
 }
 function cvHwSet(s, d, k, on) {
   if(currentClass === 'KG6' && k.indexOf('opt_') !== 0) {
-    const h = getHwItems(s.cls, s.id).filter(function(x){ return x.key === k; })[0];
+    const h = (cfg().hwItems || []).filter(function(x){ return x.key === k; })[0];
     d[k] = {done: on, score: on ? ((h && h.max) || 0) : 0};
   } else d[k] = {done: on};
 }
@@ -10974,7 +11074,7 @@ function cvHwItem(sid, k) {
 function cvHwAll(sid, on) {
   const s = cvFind(sid), week = cvWeek(); if(!s) return;
   const d = cvHwEnsure(s, week);
-  cvHwKeys(s).forEach(function(k){ cvHwSet(s, d, k, on); });
+  cvHwKeys(s, week).forEach(function(k){ cvHwSet(s, d, k, on); });
   cvRender(); cvHwSave(s, week);
 }
 function cvBulkHw() {
@@ -10983,7 +11083,7 @@ function cvBulkHw() {
   const list = cvRoster(cvSel.cls, date).filter(function(s){ return cvHere(s, date) && !cvHwState(s, week).has; });
   const prev = {};
   list.forEach(function(s){ const d0 = (homework[s.id] || {})[week]; prev[s.id] = d0 ? JSON.stringify(d0) : ''; });
-  list.forEach(function(s){ const d = cvHwEnsure(s, week); cvHwKeys(s).forEach(function(k){ cvHwSet(s, d, k, true); }); });
+  list.forEach(function(s){ const d = cvHwEnsure(s, week); cvHwKeys(s, week).forEach(function(k){ cvHwSet(s, d, k, true); }); });
   cvHwUndo = {k: cvKeyOf(cvSel.cls, date), week: week, prev: prev, n: list.length};
   cvOpen = ''; cvRender();
   list.forEach(function(s){ cvHwSave(s, week, true); });
