@@ -2211,7 +2211,7 @@ span.sv-name{cursor:default}
 <div class="toast" id="toast"></div>
 
 <script>
-const APP_VERSION = '1.28.0';
+const APP_VERSION = '1.28.1';
 document.addEventListener('DOMContentLoaded', function() {
   const el = document.getElementById('versionBadge');
   if(el) el.textContent = 'v' + APP_VERSION;
@@ -2288,9 +2288,10 @@ const CLASS_CONFIG = {
     classes: ['G5-36TH','G5-43TH','G5-31F','G5-42F','G5-38SA','G5-46SA'],   // 2027
     subjects: ['VOC Test','Gram HW','GraSP','Sci HW','Sci Test','Sci Teachback','TFL Reading','Grammar Test','TFL Speaking','Novel','MarketDay Points'],
     // 2027 숙제 (점수 없음 — 2026과 같은 체크 방식) · 「G5TFS_숙제점검표_ReviewPlus_제작기준_v1」 점검표 줄 기준
-    // 2026에서 뺌: GR Sum(문법 요약 숙제 없음) · Sci Teachback Script(원고 숙제 없음) · Grasp(G5에 없음) / 새로: GR 불규칙동사
+    // 2026에서 뺌: GR Sum(문법 요약 숙제 없음) · Sci Teachback Script(원고 숙제 없음) · Grasp(G5에 없음)
+    // 불규칙동사는 공부해 오는 것이라 체크 항목에 넣지 않음 (12/19 선생님)
     // Review+ → Review+ Grammar(필수) + Review+ Vocab(선택) · TFL RCT Sum(토플 리딩 요약)은 선택 숙제
-    hwItems: ['VOC HW','Sci HW','Adv Reading HW','GR HW','GR 불규칙동사','GR 오답노트','Novel HW','Review+ Grammar'],
+    hwItems: ['VOC HW','Sci HW','Adv Reading HW','GR HW','GR 오답노트','Novel HW','Review+ Grammar'],
     optHwItems: ['TFL RCT Sum','Review+ Vocab'],   // 선택 숙제 — 안 해 와도 미완성 아님, 해 오면 Market Points
     retestSubject: 'VOC Test',
     retestKey: 'retest-g5',
@@ -8470,7 +8471,7 @@ const HWFB_TPL_DEFAULT = {
 // G5 숙제 항목 → 학부모가 알아보기 쉬운 이름
 const G5_HW_LABEL = {'VOC HW':'단어 숙제', 'Sci HW':'과학 숙제', 'Adv Reading HW':'독해 숙제(Advanced Reading)', 'TFL RCT Sum':'토플 리딩 요약',
   'GR HW':'문법 숙제', 'GR Sum':'문법 정리', 'GR 오답노트':'문법 오답노트', 'Novel HW':'노블 숙제', 'Sci Teachback Script':'티치백 발표 준비', 'Grasp':'GraSP', 'Review+':'Review+ 복습지',
-  'GR 불규칙동사':'불규칙동사 암기', 'Review+ Grammar':'Review+ 문법 복습지', 'Review+ Vocab':'Review+ 단어 연습'};
+  'Review+ Grammar':'Review+ 문법 복습지', 'Review+ Vocab':'Review+ 단어 연습'};
 let hwfb = null;
 function hwItemKey(h) { return typeof h === 'string' ? h : h.key; }
 function hwItemLabel(h) { return typeof h === 'string' ? (G5_HW_LABEL[h] || h) : h.label; }
