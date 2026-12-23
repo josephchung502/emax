@@ -1,0 +1,30 @@
+{
+  "id": "./?widget=1",
+  "name": "eMAX 위젯",
+  "short_name": "eMAX 위젯",
+  "description": "달력 · 오늘 할 일 · 확인할 것을 바탕화면에 띄우는 eMAX 위젯",
+  "start_url": "./?widget=1",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0d0f14",
+  "theme_color": "#0d0f14",
+  "lang": "ko",
+  "icons": [
+    {
+      "src": "icon-wg-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "icon-wg-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    },
+    {
+      "src": "icon-wg-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

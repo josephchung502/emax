@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>eMAX 학생 관리 시스템</title>
 <link rel="manifest" href="manifest.webmanifest">
+<script>/* v1.30 바탕화면 위젯(?widget=1): 위젯용 앱 정보(따로 설치) · 앱 화면이 잠깐 보이지 않게 */if(/[?&]widget=1(&|$)/.test(location.search)){document.documentElement.classList.add('wg');document.querySelector('link[rel="manifest"]').href='manifest-widget.webmanifest';document.title='eMAX 위젯';}</script>
 <meta name="theme-color" content="#0d0f14">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -1531,6 +1532,61 @@ span.sv-name{cursor:default}
   .cv-kbd{text-align:left;padding:0 6px}
 }
 @media(prefers-reduced-motion:reduce){.pv-gc.f,.sd-tile{transition:none}}
+/* ═══ v1.30 바탕화면 위젯 (?widget=1) — 앱 화면은 숨기고 #wg만 ═══ */
+html.wg #app,html.wg #splash,html.wg #upd-bar{display:none!important}
+#wg{display:none}
+html.wg #wg{display:block;position:fixed;inset:0;overflow-y:auto;overscroll-behavior:contain}
+html.wg body{background:var(--bg);overflow-x:hidden}
+.wg-panel{display:flex;flex-direction:column;gap:12px;max-width:1120px;margin:0 auto;padding:12px 12px 20px}
+.wg-head{display:flex;flex-direction:column;gap:8px;padding:2px 2px 0}
+.wg-r1,.wg-r2{display:flex;align-items:center;gap:8px;min-width:0}
+.wg-when{flex:1;min-width:0;display:flex;align-items:baseline;gap:10px}
+.wg-date{min-width:0;font-size:18px;font-weight:800;letter-spacing:-.4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wg-clock{flex-shrink:0;font-family:'DM Mono',monospace;font-size:16px;font-weight:500;color:var(--text2)}
+.wg-icons{display:flex;gap:6px;flex-shrink:0}
+.wg-ic{width:36px;height:36px;display:flex;align-items:center;justify-content:center;border:none;border-radius:10px;background:var(--surface2);color:var(--text2);cursor:pointer}
+.wg-ic:hover{background:var(--surface3);color:var(--text)}
+.wg-ic.on{color:var(--yellow)}
+.wg-seg{display:inline-flex;flex-shrink:0;padding:3px;border-radius:11px;background:var(--surface2)}
+.wg-seg button{height:30px;padding:0 12px;border:none;border-radius:8px;background:transparent;color:var(--text2);font-family:inherit;font-size:13px;font-weight:700;cursor:pointer}
+.wg-seg button:hover{color:var(--text)}
+.wg-seg button.on{background:var(--accent);color:#0d0f14}
+.wg-sync{flex:1;min-width:0;text-align:right;font-size:12px;color:var(--text3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wg-body{display:flex;flex-direction:column;gap:12px}
+html.wg-2 .wg-body{display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,1fr);gap:14px;align-items:start}
+html.wg-3 .wg-body{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr) minmax(0,.92fr)}
+html.wg-3 .wg-panel{max-width:1440px}
+.wg-col{display:flex;flex-direction:column;gap:12px;min-width:0}
+.wg-sec{background:var(--surface);border-radius:16px;padding:10px 6px 6px}
+.wg-h{display:flex;align-items:center;margin:0;padding:2px 10px 6px;font-size:14px;font-weight:800;letter-spacing:-.2px}
+#wg .ck-row{min-height:50px;padding:6px 10px}
+#wg .ck-none{padding:2px 12px 10px}
+#wg .pv-calbox{padding:10px 8px 8px}
+#wg .pv-m{font-size:18px}
+#wg .pv-arrow{width:36px;height:36px;border-radius:10px}
+#wg .pv-chips{padding:6px 4px 10px}
+#wg .pv-c{height:46px}
+#wg .pv-c .n{width:30px;height:30px;font-size:14px}
+#wg .dc-card{padding:14px 14px 6px}
+#wg .dc-title{font-size:19px}
+#wg .dc-cls{min-height:48px}
+#wg .dc-ev{min-height:44px}
+.wg-today{height:32px;margin-right:2px;padding:0 12px;border:none;border-radius:9px;background:rgba(79,156,249,.14);color:#8cc0ff;font-family:inherit;font-size:13px;font-weight:700;cursor:pointer}
+.wg-today:hover{background:rgba(79,156,249,.22)}
+.wg-up{display:flex;align-items:center;gap:8px;width:100%;min-height:42px;margin:0 0 4px;padding:0 10px;border:none;border-left:3px solid var(--ec,#a5b4cb);border-radius:9px;background:var(--surface2);color:var(--text);font-family:inherit;font-size:13.5px;text-align:left}
+button.wg-up{cursor:pointer}
+button.wg-up:hover{background:var(--surface3)}
+.wg-up .d{width:62px;flex-shrink:0;font-size:12.5px;font-weight:700;color:var(--text2)}
+.wg-up .k{flex-shrink:0;font-size:12.5px;font-weight:700;color:var(--ec,#a5b4cb)}
+.wg-up .tx{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.wg-up.stu{--ec:#f472b6}.wg-up.me{--ec:#34d399}.wg-up.ev{--ec:#a5b4cb}.wg-up.due{--ec:var(--orange)}
+.wg-more{padding:2px 10px 6px;font-size:12px;color:var(--text2)}
+/* 바탕화면 (Lively Wallpaper처럼 화면 전체) — 오른쪽에 판 하나, 아이콘이 있는 왼쪽은 비워 둠 */
+html.wg-wall body{min-height:100vh;background:radial-gradient(1100px 720px at 78% 16%,#18203a 0%,#0d0f14 62%) fixed}
+html.wg-wall #wg{inset:28px 28px 72px auto;width:min(940px,calc(100vw - 56px))}
+html.wg-wall.wg-3 #wg{width:min(1240px,calc(100vw - 56px))}
+html.wg-wall.wg-left #wg{inset:28px auto 72px 28px}
+html.wg-wall .wg-panel{max-width:none;padding:16px 16px 18px;border:1px solid var(--border);border-radius:22px;background:rgba(9,11,16,.74);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);box-shadow:0 18px 50px rgba(0,0,0,.35)}
 </style>
 </head>
 <body>
@@ -2221,7 +2277,9 @@ span.sv-name{cursor:default}
 <div class="toast" id="toast"></div>
 
 <script>
-const APP_VERSION = '1.29.1';
+const APP_VERSION = '1.30.0';
+// v1.30 바탕화면 위젯 화면 — 주소에 ?widget=1 (맨 아래 「바탕화면 위젯」)
+const WG = /[?&]widget=1(&|$)/.test(location.search);
 document.addEventListener('DOMContentLoaded', function() {
   const el = document.getElementById('versionBadge');
   if(el) el.textContent = 'v' + APP_VERSION;
@@ -2881,7 +2939,8 @@ const MORE_ICON = {
   trk: 'M7 4L3 8l4 4M3 8h14M17 20l4-4-4-4M21 16H7',
   set: 'M4 7h9M17 7h3M4 17h3M11 17h9M15 5v4M9 15v4',
   backup: 'M12 3v12M7 10l5 5 5-5M4 20h16',
-  sync: 'M20.5 12a8.5 8.5 0 1 1-2.5-6L20.5 8.5M20.5 3.5v5h-5'
+  sync: 'M20.5 12a8.5 8.5 0 1 1-2.5-6L20.5 8.5M20.5 3.5v5h-5',
+  wg: 'M3 4h18v12H3zM8 20h8M12 16v4M13.5 7h4.5v6h-4.5z'
 };
 function renderMore() {
   const el = document.getElementById('more-view'); if(!el) return;
@@ -2900,6 +2959,7 @@ function renderMore() {
     ]],
     ['앱', [
       ['trk', '반 바꾸기', '지금 ' + cfg().label + ' · ' + other + '로 바꾸기', 'toggleTrack()'],
+      ['wg', '바탕화면 위젯', '달력 · 할 일 · 확인할 것만 따로 띄우기', "window.open('./?widget=1','emax-widget')"],
       ['set', '설정', '반 설정 · 연결 · 알림', 'openSettings()'],
       ['backup', '백업', '데이터 내려받기 · 되살리기', 'openBackup()'],
       ['sync', '동기화', synced ? '모두 저장됨' : (syncTx || '미연결'), 'syncNow()']
@@ -3242,6 +3302,7 @@ async function submitLogin(ev) {
       hideLogin();
       showToast('로그인되었습니다','s');
       if(document.getElementById('app').style.display === 'flex') syncNow();
+      else if(WG) wgEnter(wgTrack());
       else if(lastTrack()) enterClass(lastTrack());
     } else {
       const err = r && r.error;
@@ -3269,6 +3330,7 @@ function logout() {
 function lastTrack() { try { const t = localStorage.getItem('emax_last_track'); return t && CLASS_CONFIG[t] ? t : ''; } catch(e) { return ''; } }
 document.addEventListener('DOMContentLoaded', function() {
   if(!appKey) { showLogin(); return; }
+  if(WG) { wgEnter(wgTrack()); return; }
   const t = lastTrack();
   if(t && document.getElementById('app').style.display !== 'flex') enterClass(t);
 });
@@ -9282,10 +9344,11 @@ function briefText() {
 }
 // 12시 이후 그날 처음 열면 팝업. 알림을 눌러 열었으면 알림이 가리키는 화면으로
 function maybeShowBriefing() {
+  if(WG) return;
   const held = window.__navPending; window.__navPending = null;
   readPendingNav().then(function(o){
     o = o || held;
-    if(!o && !window.__tabOpened && /[?&](tab|brief)=/.test(location.search)) o = {url: location.href, t: 0};
+    if(!o && !window.__tabOpened && /[?&](tab|brief|cls|stu)=/.test(location.search)) o = {url: location.href, t: 0};
     if(o) {
       window.__tabOpened = true;
       try { history.replaceState(null, '', location.pathname); } catch(e) { /* 무시 */ }
@@ -9302,7 +9365,7 @@ function maybeShowBriefing() {
    서비스 워커가 '이 화면 열기' 메시지를 보내고, 놓쳤을 때를 위해 잠깐 저장해 둠 (2분) */
 let navLastT = 0;
 const NAV_KEY = new URL('__nav', document.baseURI).href;
-function appReady() { const a = document.getElementById('app'); return !!(a && a.style.display === 'flex' && currentClass); }
+function appReady() { if(WG) return false; const a = document.getElementById('app'); return !!(a && a.style.display === 'flex' && currentClass); }   // 위젯 창은 알림 이동을 받지 않음 (앱 창이 받음)
 async function readPendingNav() {
   try {
     if(!('caches' in window)) return null;
@@ -9322,6 +9385,7 @@ async function routeNav(url, t, atLoad) {
     goTab(tab);
     if(!atLoad) { try { await loadWorkTables(); } catch(e) { /* 보이던 것으로 */ } }
     if(tab === 'work') setTimeout(function(){ if(q.get('chat') === '1' && q.get('task')) openChatWhenReady(q.get('task'), 0); else focusWorkItem(q.get('task')); }, 120);
+    if(tab === 'org' && q.get('node')) setTimeout(function(){ try { orgOpen(q.get('node')); } catch(e) { /* 무시 */ } }, 120);
   } else if(q.get('grade')) {
     goTab('attendance');
     const gid = q.get('grade');
@@ -9332,6 +9396,15 @@ async function routeNav(url, t, atLoad) {
     if(!atLoad) { try { await loadWorkTables(); } catch(e) { /* 보이던 것으로 */ } }
     showBriefing();
     try { localStorage.setItem('emax_brief_seen', todayYmd()); } catch(e) { /* 무시 */ }
+  }
+  // v1.30 바탕화면 위젯에서 누른 것 — 반 그날 출석·숙제 · 학생 화면 · 학생 판정
+  else if(q.get('cls') && getAllClasses().indexOf(q.get('cls')) >= 0) {
+    openClassDay(q.get('cls'), /^\d{4}-\d{2}-\d{2}$/.test(q.get('day') || '') ? q.get('day') : todayYmd());
+  } else if(q.get('stu')) {
+    if(getStudents(null, true).some(function(s){ return s.id === q.get('stu'); })) openStudentFromDash(q.get('stu'));
+  } else if(tab === 'students') {
+    judgeView = 'focus'; goTab('students');
+    setTimeout(function(){ const e = document.getElementById('d-judge'); if(e) e.scrollIntoView({behavior:'smooth', block:'start'}); }, 120);
   }
 }
 // 알림에서 대화창 열기 — 전달함을 아직 못 받았으면 받을 때까지 잠깐 기다림 (최대 약 20초)
@@ -9350,7 +9423,7 @@ function focusWorkItem(id) {
 }
 if('serviceWorker' in navigator) navigator.serviceWorker.addEventListener('message', function(e){
   const d = e.data || {};
-  if(d.type !== 'emax-open') return;
+  if(d.type !== 'emax-open' || WG) return;
   if('caches' in window) caches.open('emax-nav').then(function(c){ return c.delete(NAV_KEY); }).catch(function(){});
   if(appReady()) routeNav(d.url, d.t); else window.__navPending = d;
 });
@@ -11365,6 +11438,257 @@ function addCardResizeHandles() {
     }
   });
   initCardResize();
+}
+/* ═══════════════════════════════════════════════════════
+   v1.30 바탕화면 위젯 — 주소 끝에 ?widget=1
+   - 달력 · 고른 날(처음엔 오늘) 카드(수업·일정·할 일) · 확인할 것 · 다가오는 7일
+   - 엣지·크롬에서 「앱으로 설치」하면 작은 창(eMAX 위젯), Lively Wallpaper에 주소를 넣으면 바탕화면
+   - 앱 화면(#app)은 숨기고 같은 데이터 · 같은 카드를 씀 → 앱을 고치면 위젯도 같이 바뀜
+   - 10분마다 새로 받음 · 날짜가 바뀌면 다시 그림 · 새 버전이 올라오면 저절로 새로 고침
+   - 반·학생·업무 화면으로 가는 버튼은 eMAX 앱을 새 창으로 열어 그 화면으로 (?cls= · ?stu= · ?tab=)
+   - 위젯에서 반(KG6 · G5 TFS)을 바꿔도 앱이 열리는 반은 그대로
+═══════════════════════════════════════════════════════ */
+let wgSel = '', wgDay = '', wgQ = 0, wgSt = '', wgGot = 0, wgTry = 0, wgVerAt = 0, wgLoading = false, wgLayout = '';
+const WG_RELOAD_MS = 10 * 60 * 1000;
+const WG_SVG = {
+  re: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.34-5.66"/><path d="M20 4v5h-5"/></svg>',
+  eye: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>',
+  eyeOff: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3l18 18"/><path d="M10.6 5.1A10.6 10.6 0 0 1 12 5c6.4 0 10 7 10 7a17 17 0 0 1-3.2 4.1M6.6 6.6C3.9 8.4 2 12 2 12s3.6 7 10 7a9.8 9.8 0 0 0 4.8-1.3"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg>',
+  open: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6"/><path d="M20 4l-9 9"/><path d="M19 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1h5"/></svg>'
+};
+function wgTrack() {
+  try { const t = localStorage.getItem('emax_wg_track'); if(t && CLASS_CONFIG[t]) return t; } catch(e) { /* 무시 */ }
+  return lastTrack() || 'KG6';
+}
+function wgEnter(t) {
+  if(!CLASS_CONFIG[t]) return;
+  let prev = null;
+  try { prev = localStorage.getItem('emax_last_track'); localStorage.setItem('emax_wg_track', t); } catch(e) { /* 무시 */ }
+  if(t !== currentClass || document.getElementById('app').style.display !== 'flex') {
+    wgSel = ''; planYm = ''; planMemoEdit = ''; wgTry = Date.now();
+    enterClass(t);
+  }
+  try { if(prev) localStorage.setItem('emax_last_track', prev); else localStorage.removeItem('emax_last_track'); } catch(e) { /* 무시 */ }
+  wgQueue();
+}
+function wgMaskOn() { try { return localStorage.getItem('emax_wg_mask') === '1'; } catch(e) { return false; } }
+function wgToggleMask() { const on = !wgMaskOn(); try { localStorage.setItem('emax_wg_mask', on ? '1' : '0'); } catch(e) { /* 무시 */ } wgRender(); }
+// 이름 가리기: 김민준 → 김○○ (위젯에 보이는 글자와 이름표만 — 눌러서 여는 창, 고치는 메모 칸은 그대로)
+function wgMask(root) {
+  if(!wgMaskOn()) return;
+  const set = {};
+  Object.keys(students || {}).forEach(function(k){ (students[k] || []).forEach(function(s){ const n = String((s && s.name) || '').trim(); if(n.length >= 2) set[n] = 1; }); });
+  (schedRows || []).forEach(function(r){ schedStu(r).forEach(function(p){ const n = String(p[0] || '').trim(); if(n.length >= 2) set[n] = 1; }); });
+  const names = Object.keys(set).sort(function(a, b){ return b.length - a.length; });
+  if(!names.length) return;
+  const re = new RegExp(names.map(function(n){ return n.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); }).join('|'), 'g');
+  const mk = function(n){ return n.charAt(0) + '○'.repeat(n.length - 1); };
+  const tw = document.createTreeWalker(root, NodeFilter.SHOW_TEXT), nodes = [];
+  let t; while((t = tw.nextNode())) { if(!t.parentElement || !t.parentElement.closest('textarea,input,[contenteditable]')) nodes.push(t); }
+  nodes.forEach(function(n){ const v = n.nodeValue, nv = v.replace(re, mk); if(nv !== v) n.nodeValue = nv; });
+  root.querySelectorAll('[aria-label],[title]').forEach(function(el){
+    ['aria-label', 'title'].forEach(function(a){ const v = el.getAttribute(a); if(!v) return; const nv = v.replace(re, mk); if(nv !== v) el.setAttribute(a, nv); });
+  });
+}
+function wgPick(ds) { wgSel = ds === todayYmd() ? '' : ds; planMemoEdit = ''; wgQueue(); }
+function wgToday() { wgSel = ''; planYm = ''; planMemoEdit = ''; wgQueue(); }
+// eMAX 앱을 새 창(같은 창 이름이면 그 창)으로 — 위젯의 반으로 열리게
+function wgOpenApp(p) {
+  try { localStorage.setItem('emax_last_track', currentClass); } catch(e) { /* 무시 */ }
+  const q = new URLSearchParams(p || {}).toString();
+  const w = window.open('./' + (q ? '?' + q : ''), 'emax-app');
+  if(!w) showToast('eMAX 앱 창을 열지 못했어요 — 팝업 차단을 풀어 주세요', 'e');
+}
+function wgBusy() { return !!planMemoEdit || !!document.querySelector('.modal-overlay.open'); }
+function wgQueue() { if(!WG || wgQ) return; wgQ = setTimeout(function(){ wgQ = 0; try { wgRender(); } catch(e) { console.error('[eMAX 위젯]', e); } }, 0); }
+// 칸 수: 좁은 창 1칸 · 넓은 창 2칸 · 아주 넓으면 3칸(달력 | 그날 | 확인할 것·다가오는 7일)
+// 바탕화면(화면 전체 = Lively, 또는 주소에 wall=1): 판 하나를 오른쪽에 (side=left면 왼쪽) — 큰 화면은 3칸, 작은 화면은 2칸
+function wgLayoutOf() {
+  const w = window.innerWidth, h = window.innerHeight, sc = window.screen || {};
+  const full = w >= 1000 && w >= (sc.width || 99999) - 8 && h >= (sc.height || 99999) - 8;
+  const wall = /[?&]wall=1(&|$)/.test(location.search) || full;
+  return {wall: wall, cols: wall ? (w >= 1700 ? 3 : 2) : (w >= 1400 ? 3 : w >= 720 ? 2 : 1)};
+}
+function wgApplyLayout() {
+  const l = wgLayoutOf(), de = document.documentElement, key = (l.wall ? 'w' : '') + l.cols;
+  de.classList.toggle('wg-wall', l.wall);
+  de.classList.toggle('wg-2', l.cols >= 2);
+  de.classList.toggle('wg-3', l.cols === 3);
+  de.classList.toggle('wg-left', /[?&]side=left(&|$)/.test(location.search));
+  const changed = key !== wgLayout; wgLayout = key; return changed;
+}
+function wgHm(d) { return d.getHours() + ':' + String(d.getMinutes()).padStart(2, '0'); }
+function wgDateText(d) { return (d.getMonth() + 1) + '월 ' + d.getDate() + '일 ' + PLAN_DOW_LONG[d.getDay()]; }
+function wgSyncText() {
+  const n = _outbox ? _outbox.length : 0;
+  if(!appKey) return '로그인이 필요해요';
+  if(wgLoading || wgSt === 'syncing' || wgSt === 'cached') return '새로 받는 중…';
+  if(wgSt === 'error') return '못 받았어요 — ↻를 눌러 다시 받기';
+  return (wgGot ? wgHm(new Date(wgGot)) + '에 받음' : '') + (n ? (wgGot ? ' · ' : '') + '저장 대기 ' + n + '건' : '');
+}
+function wgSyncPaint() { const el = document.getElementById('wg-sync'); if(el) el.textContent = wgSyncText(); }
+function wgHeadHtml() {
+  const now = new Date(), mask = wgMaskOn();
+  return '<header class="wg-head">'
+    + '<div class="wg-r1"><div class="wg-when"><span class="wg-date">' + escHtml(wgDateText(now)) + '</span><span class="wg-clock" id="wg-clock">' + wgHm(now) + '</span></div>'
+    + '<div class="wg-icons">'
+    + '<button type="button" class="wg-ic" onclick="wgReload(true)" aria-label="새로 받기" title="새로 받기">' + WG_SVG.re + '</button>'
+    + '<button type="button" class="wg-ic' + (mask ? ' on' : '') + '" onclick="wgToggleMask()" aria-pressed="' + mask + '" aria-label="학생 이름 가리기" title="' + (mask ? '학생 이름 보이기' : '학생 이름 가리기') + '">' + (mask ? WG_SVG.eyeOff : WG_SVG.eye) + '</button>'
+    + '<button type="button" class="wg-ic" onclick="wgOpenApp()" aria-label="eMAX 앱 열기" title="eMAX 앱 열기">' + WG_SVG.open + '</button>'
+    + '</div></div>'
+    + '<div class="wg-r2"><div class="wg-seg" role="group" aria-label="반">' + ['KG6', 'G5TFS'].map(function(t){
+        const on = t === currentClass;
+        return '<button type="button"' + (on ? ' class="on"' : '') + ' aria-pressed="' + on + '" onclick="wgEnter(\'' + t + '\')">' + escHtml(CLASS_CONFIG[t].label) + '</button>';
+      }).join('') + '</div>'
+    + '<span class="wg-sync" id="wg-sync">' + escHtml(wgSyncText()) + '</span></div></header>';
+}
+// 달력 — 앱 폰 달력과 같은 칸 (누르면 그날 카드가 옆/아래에)
+function wgCalBox(sel) {
+  const ms = planMonths(), mi = ms.indexOf(planYm), mo = parseInt(planYm.slice(5), 10), today = todayYmd();
+  const tw = planWeekOf(today), away = !!wgSel || (!!tw && tw.ym !== planYm);
+  const head = '<div class="pv-mhead"><h2 class="pv-m">' + mo + '월</h2><span class="pv-y">' + planYm.slice(0, 4) + '</span><span class="sp"></span>'
+    + (away ? '<button type="button" class="wg-today" onclick="wgToday()">오늘</button>' : '')
+    + '<button type="button" class="pv-arrow" aria-label="이전 달"' + (mi > 0 ? '' : ' disabled') + ' onclick="planMonth(-1)">' + PV_SVG.l + '</button>'
+    + '<button type="button" class="pv-arrow" aria-label="다음 달"' + (mi < ms.length - 1 ? '' : ' disabled') + ' onclick="planMonth(1)">' + PV_SVG.r + '</button></div>';
+  const due = planDueSet();
+  let cal = '<div class="pv-dow" aria-hidden="true">' + PLAN_HEAD.map(function(t, i){ return '<span' + (i === 6 ? ' class="sun"' : '') + '>' + t + '</span>'; }).join('') + '</div><div class="pv-cal">';
+  planMonthWeeks(planYm).forEach(function(w){
+    for(let k = 0; k < 7; k++) { const ds = addDays(w.mon, k); cal += planCellBtn(planCell(ds, due), k, ds === sel, false); }
+  });
+  return '<section class="pv-calbox wg-cal" aria-label="수업 달력">' + head + planChipsHtml(planYm) + cal + '</div></section>';
+}
+function wgEvBtn(r) {
+  const tx = [schedWho(r, 3), [r.x, r.t].filter(Boolean).join(' ')].filter(Boolean).join(' · ') || (r.k === '상담' ? '전화상담' : r.k);
+  return '<button type="button" class="dc-ev ' + schedCat(r.k) + '" onclick="openSchedView(\'' + r.id + '\')" aria-label="' + escHtml(schedLine(r)) + ' — 일정 보기"><span class="t">' + escHtml(r.tm ? planHm(r.tm) : '') + '</span><span class="k">' + escHtml(r.k) + '</span><span class="tx">' + escHtml(tx) + '</span>' + PV_SVG.chev + '</button>';
+}
+function wgDueOn(ds) {
+  const out = [], linked = schedLinkedIds();
+  reportItems.forEach(function(r){ if(r['마감'] === ds && r['단계'] !== '발송 완료') out.push('보고서 마감 — ' + (r['보고서'] || '') + (r['대상'] ? ' · ' + r['대상'] : '')); });
+  inboxItems.forEach(function(r){ if(r['마감'] === ds && r['상태'] !== '완료' && !linked[r.id]) out.push('마감 — ' + String(r['메모'] || r['내용'] || '').slice(0, 40)); });
+  return out;
+}
+// 2027 플랜 밖의 날(지금 12월 등): 수업 내용 대신 그날 일정 · 마감만
+function wgOffCard(ds) {
+  const evs = schedDayItems(ds), due = wgDueOn(ds), today = todayYmd(), first = planTodayDs();
+  let h = '<div class="dc dc-card"><div class="dc-top"><div class="dc-date">' + (ds === today ? '<b>오늘</b> · ' : '') + escHtml(planDayLong(ds)) + '</div></div>'
+    + '<div class="dc-none">2027 수업 플랜 밖의 날이라 수업 내용은 없어요</div>';
+  if(evs.length) h += '<div class="dc-evs" style="margin-top:2px"><div class="dc-evh">일정 ' + evs.length + '</div>' + evs.map(wgEvBtn).join('') + '</div>';
+  if(due.length) h += '<div class="dc-todos">' + due.map(function(t){ return '<div class="dc-todo info"><span class="mk o" aria-hidden="true">◆</span><span class="tx">' + escHtml(t) + '</span></div>'; }).join('') + '</div>';
+  h += '<div class="dc-foot"><button type="button" class="dc-link" onclick="openSchedEdit(\'\',{d:\'' + ds + '\'})">＋ 일정</button>'
+    + (first && first > ds && planWeekOf(first) ? '<button type="button" class="dc-link" onclick="wgPick(\'' + first + '\')">첫 수업 날 ' + escHtml(mdLabel(first, true)) + ' 보기 ›</button>' : '') + '</div>';
+  return h + '</div>';
+}
+function wgDayHtml(ds) { return '<div class="wg-day">' + (planWeekOf(ds) ? planDayCard(ds, 'card') : wgOffCard(ds)) + '</div>'; }
+// 확인할 것 — 앱 「확인할 것」과 같은 줄 (누르면 eMAX 앱의 그 화면)
+function wgChecksHtml() {
+  let b = null; try { b = buildBriefing(); } catch(e) { b = null; }
+  if(!b) return '';
+  const rows = b.sec.filter(function(x){ return x.n > 0; }).map(function(x){
+    let first = x.items[0] || '';
+    if(x.k === '오늘') first = x.items.filter(function(t){ return /^(오늘 마감|⏰)/.test(t); })[0] || x.items.filter(function(t){ return !/^(🗓|오늘 수업)/.test(t); })[0] || first;
+    const red = x.k === '확인 대기' || x.k === '학생' || /⏰/.test(first);
+    return '<button type="button" class="ck-row" onclick="wgOpenApp({tab:\'' + (x.k === '학생' ? 'students' : 'work') + '\'})" title="eMAX 앱에서 열기"><span class="ck-dot' + (red ? ' r' : '') + '"></span>'
+      + '<span class="ck-tx"><span class="ck-t">' + escHtml(x.k) + (x.k === '회의' ? '' : ' ' + x.n) + '</span><span class="ck-s">' + escHtml(first.replace(/^(⏰|🆕|📅|🗓)\s*/, '')) + '</span></span>' + PV_SVG.chev + '</button>';
+  });
+  return '<section class="wg-sec" aria-label="확인할 것"><h2 class="wg-h">확인할 것' + (rows.length ? '<span class="ck-n">' + rows.length + '</span>' : '') + '</h2>'
+    + (rows.length ? rows.join('') : '<div class="ck-none">지금 확인할 것이 없어요</div>') + '</section>';
+}
+// 다가오는 7일 — 내일부터 일정(휴원·보강 포함) · 마감
+function wgUpcomingHtml() {
+  const t = todayYmd(), end = addDays(t, 7), linked = schedLinkedIds(), list = [];
+  (schedRows || []).forEach(function(r){ if(schedMine(r) && r.d > t && r.d <= end) list.push({d: r.d, tm: r.tm || '98', r: r}); });
+  reportItems.forEach(function(r){ const d = r['마감']; if(d && d > t && d <= end && r['단계'] !== '발송 완료') list.push({d: d, tm: '99', due: (r['보고서'] || '보고서') + (r['대상'] ? ' · ' + r['대상'] : '')}); });
+  inboxItems.forEach(function(r){ const d = r['마감']; if(d && d > t && d <= end && r['상태'] !== '완료' && !linked[r.id]) list.push({d: d, tm: '99', due: String(r['메모'] || r['내용'] || '').slice(0, 40)}); });
+  if(!list.length) return '';
+  list.sort(function(a, b){ return a.d.localeCompare(b.d) || String(a.tm).localeCompare(String(b.tm)); });
+  return '<section class="wg-sec" aria-label="다가오는 7일"><h2 class="wg-h">다가오는 7일</h2>' + list.slice(0, 6).map(function(x){
+    const dl = mdLabel(x.d, true);
+    if(x.due) return '<div class="wg-up due"><span class="d">' + escHtml(dl) + '</span><span class="k">마감</span><span class="tx">' + escHtml(x.due) + '</span></div>';
+    const r = x.r, tx = [schedWho(r, 2), [r.x, r.t].filter(Boolean).join(' ')].filter(Boolean).join(' · ') || (r.cls && r.cls !== '전체' ? r.cls : r.k);
+    return '<button type="button" class="wg-up ' + schedCat(r.k) + '" onclick="openSchedView(\'' + r.id + '\')" aria-label="' + escHtml(dl + ' ' + schedLine(r)) + ' — 일정 보기">'
+      + '<span class="d">' + escHtml(dl) + '</span><span class="k">' + escHtml((r.tm ? planHm(r.tm) + ' ' : '') + r.k) + '</span><span class="tx">' + escHtml(tx) + '</span></button>';
+  }).join('') + (list.length > 6 ? '<div class="wg-more">외 ' + (list.length - 6) + '개 — 달력에서 날짜를 눌러 보세요</div>' : '') + '</section>';
+}
+function wgRender() {
+  const root = document.getElementById('wg'); if(!root || !WG) return;
+  wgApplyLayout();
+  const P = planData(), today = todayYmd(), sel = wgSel || today;
+  if(P) { const ms = planMonths(), sw = planWeekOf(sel); if(!planYm || ms.indexOf(planYm) < 0) planYm = sw ? sw.ym : planDefaultYm(); }
+  // 다시 그려도 스크롤 · 고치던 메모는 그대로
+  const sy = window.scrollY, sr = root.scrollTop;
+  const ta0 = root.querySelector('#pl-memo-ta'), ta = ta0 ? {v: ta0.value, a: ta0.selectionStart, b: ta0.selectionEnd, f: document.activeElement === ta0} : null;
+  const cal = P ? wgCalBox(sel) : '<div class="pv-load">수업 플랜 불러오는 중...</div>';
+  const day = P ? wgDayHtml(sel) : '', chk = wgChecksHtml(), up = wgUpcomingHtml();
+  const cols = document.documentElement.classList.contains('wg-3') ? 3 : document.documentElement.classList.contains('wg-2') ? 2 : 1;
+  const body = cols === 1 ? '<div class="wg-col">' + cal + day + chk + up + '</div>'
+    : cols === 2 ? '<div class="wg-col">' + cal + chk + up + '</div><div class="wg-col">' + day + '</div>'
+    : '<div class="wg-col">' + cal + '</div><div class="wg-col">' + day + '</div><div class="wg-col">' + chk + up + '</div>';
+  root.innerHTML = '<div class="wg-panel">' + wgHeadHtml() + '<div class="wg-body">' + body + '</div></div>';
+  wgMask(root);
+  root.scrollTop = sr; if(window.scrollY !== sy) window.scrollTo(0, sy);
+  const t2 = root.querySelector('#pl-memo-ta');
+  if(t2 && ta) { t2.value = ta.v; if(ta.f) { t2.focus(); try { t2.setSelectionRange(ta.a, ta.b); } catch(e) { /* 무시 */ } } }
+}
+async function wgReload(manual) {
+  if(!WG || wgLoading || !currentClass) return;
+  if(!appKey) { showLogin(); return; }
+  if(!gasUrl) return;
+  if(wgSt === 'syncing' || wgSt === 'cached') { if(manual) showToast('지금 받는 중이에요', 'i'); return; }
+  wgLoading = true; wgTry = Date.now(); wgSyncPaint();
+  try { await freshLoad(currentClass, true, 0); } catch(e) { /* 표시는 setSyncStatus가 */ }
+  finally { wgLoading = false; }
+  wgSyncPaint(); wgQueue();
+}
+// 새 버전이 올라오면 저절로 새로 고침 (위젯 주소는 그대로)
+async function wgVersionCheck() {
+  wgVerAt = Date.now();
+  if(location.protocol === 'file:') return;
+  try {
+    const r = await fetch('./index.html?vc=' + Date.now(), {cache: 'no-store'});
+    if(!r.ok) return;
+    const m = (await r.text()).match(/const APP_VERSION = '([\d.]+)'/);
+    if(m && m[1] !== APP_VERSION && !wgBusy() && !_outbox.length) {
+      const q = new URLSearchParams(location.search); q.set('widget', '1'); q.set('r', String(Date.now()));
+      location.replace(location.pathname + '?' + q.toString());
+    }
+  } catch(e) { /* 오프라인 등은 다음에 */ }
+}
+function wgTick() {
+  const now = new Date(), d = todayYmd();
+  const c = document.getElementById('wg-clock'); if(c) c.textContent = wgHm(now);
+  if(d !== wgDay) { const first = !wgDay; wgDay = d; if(!first) { if(wgSel && wgSel < d) wgSel = ''; planYm = ''; wgQueue(); } }
+  if(document.hidden || !appKey || !currentClass) return;
+  const gap = wgSt === 'error' ? 2 * 60 * 1000 : WG_RELOAD_MS;
+  if(Date.now() - Math.max(wgTry, wgGot) > gap && !wgBusy()) wgReload();
+  if(Date.now() - wgVerAt > 30 * 60 * 1000) wgVersionCheck();
+}
+if(WG) {
+  document.documentElement.classList.add('wg');
+  (function(){
+    const el = document.createElement('div'); el.id = 'wg';
+    el.innerHTML = '<div class="wg-panel"><div class="pv-load">불러오는 중...</div></div>';
+    document.body.insertBefore(el, document.getElementById('toast'));
+  })();
+  wgApplyLayout();
+  wgDay = todayYmd(); wgVerAt = Date.now(); wgTry = Date.now();
+  // 앱이 다시 그릴 때마다 위젯도 · 반·학생 화면으로 가는 버튼은 eMAX 앱 창으로
+  const _wgPlanCard = renderPlanCard; renderPlanCard = function(){ try { return _wgPlanCard.apply(this, arguments); } finally { wgQueue(); } };
+  const _wgDash = renderDashboard; renderDashboard = function(){ try { return _wgDash.apply(this, arguments); } finally { wgQueue(); } };
+  const _wgSync = setSyncStatus; setSyncStatus = function(st){ _wgSync(st); wgSt = st; if(st === 'synced' || st === 'pending') wgGot = Date.now(); wgSyncPaint(); };
+  planPick = function(ds){ wgPick(ds); };
+  planGo = function(cls, ds){ wgOpenApp({cls: cls, day: ds}); };
+  schedGoStudent = function(sid){ svCloseAll(); wgOpenApp({stu: sid}); };
+  svGoChat = function(iid){ closeModal('modal-sched-view'); wgOpenApp({tab: 'work', chat: '1', task: iid}); };
+  svGoOrg = function(id){ svCloseAll(); wgOpenApp({tab: 'org', node: id}); };
+  svGoClass = function(cls, ds){ svCloseAll(); wgOpenApp({cls: cls, day: ds}); };
+  let wgRt = 0;
+  window.addEventListener('resize', function(){ clearTimeout(wgRt); wgRt = setTimeout(function(){ if(wgApplyLayout()) wgQueue(); }, 150); });
+  document.addEventListener('visibilitychange', function(){
+    if(document.hidden) return;
+    wgTick();
+    if(appKey && currentClass && Date.now() - Math.max(wgTry, wgGot) > 2 * 60 * 1000 && !wgBusy()) wgReload();
+  });
+  setInterval(wgTick, 15000);
 }
 </script>
 </body>

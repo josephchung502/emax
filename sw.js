@@ -15,7 +15,8 @@ self.addEventListener('notificationclick', function (e) {
     .catch(function () {})
     .then(function () { return self.clients.matchAll({type: 'window', includeUncontrolled: true}); })
     .then(function (list) {
-      const c = list.filter(function (x) { return x.url.indexOf(self.registration.scope) === 0; })[0];
+      // 바탕화면 위젯 창(?widget=1)은 빼고 앱 창으로 — 앱 창이 없으면 새로 엶
+      const c = list.filter(function (x) { return x.url.indexOf(self.registration.scope) === 0 && !/[?&]widget=1(&|$)/.test(x.url); })[0];
       if (c) {
         c.postMessage({type: 'emax-open', url: url, t: t});
         return c.focus ? c.focus().catch(function () {}) : null;
