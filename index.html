@@ -2443,9 +2443,10 @@ html.wg-wall .wg-panel{padding:14px;border:1px solid var(--border);border-radius
 <div class="toast" id="toast"></div>
 
 <script>
-const APP_VERSION = '1.33.0';
+const APP_VERSION = '1.33.1';
 // v1.30~ 바탕화면 위젯 화면 — 주소에 ?widget=1 (맨 아래 「바탕화면 위젯」)
 const WG = /[?&]widget=1(&|$)/.test(location.search);
+const WG_ISSUB = WG && /[?&]sub=(KG6|G5TFS)(&|$)/.test(location.search);   // 앱·위젯이 다른 반을 받아 두는 보이지 않는 작은 창
 document.addEventListener('DOMContentLoaded', function() {
   const el = document.getElementById('versionBadge');
   if(el) el.textContent = 'v' + APP_VERSION;
@@ -3231,7 +3232,13 @@ function enterClass(cls) {
   }
 }
 // 읽기 순서는 예전과 같음 (_boot가 있으면 서버에 가지 않고 바로 채워짐)
+let _piping = 0, _loadedTrack = '';   // 받은 데이터를 채우는 중 · 이 창이 다 채운 반
 async function runLoadPipeline() {
+  const track = currentClass; _piping++;
+  try { const failed = await runLoadSteps(); if(currentClass === track && (students[track]||[]).length) _loadedTrack = track; return failed; }
+  finally { _piping--; }
+}
+async function runLoadSteps() {
   await loadClassSettings(); // 반 목록이 학생 분류 기준이라 먼저 읽음
   await loadStudentsFromSheets();
   if(!_boot && !(students[currentClass]||[]).length) {
@@ -3258,18 +3265,29 @@ async function startLoad(track) {
   setSyncStatus('syncing');
   _touched = false;
   let shown = false;
-  const cached = appKey ? await idbGet('boot|' + track) : null;
-  if(cached && cached.d && currentClass === track) {
+  // v1.33.1 다른 반 창이 갖고 있던 그 반 데이터를 그대로 넘겨받음 — 바로 열리고, 방금 저장한 것도 그대로 (몇 분 안에 받은 것이면 서버에 다시 묻지 않음)
+  const took = wgTake(track);
+  if(took) {
+    refreshClassSelects(); renderDashboard(); maybeShowBriefing();
+    if(Date.now() - took < 3 * 60 * 1000) { setSyncStatus('synced'); wgGot = took; return; }
+    setSyncStatus('cached');
+    await freshLoad(track, true, 0);
+    return;
+  }
+  const cached = appKey ? await idbGet('boot|' + track) : null, cFrom = cached ? (cached.from || cached.at - 60000) : 0;
+  // 저장본보다 나중에 이 반 출석·숙제·점수를 저장했으면 저장본은 건너뜀 (옛 값이 보이거나 옛 값 위에 저장되지 않게)
+  if(cached && cached.d && currentClass === track && !((wgUp() || window).wgWroteAt(track) > cFrom)) {
     _boot = Object.assign({}, cached.d); _quietLoad = true;
     try { await runLoadPipeline(); } catch(e) {} finally { _boot = null; _quietLoad = false; }
     if(currentClass !== track) return;
+    wgReplay(cFrom);
     refreshClassSelects();
     renderDashboard();
     maybeShowBriefing();
     shown = true;
     setSyncStatus('cached');
-    // v1.32 「오늘」의 보이지 않는 작은 창(다른 반): 몇 분 안에 받은 저장본이면 서버에 다시 묻지 않음 (반을 바꿀 때마다 두 번 받지 않게)
-    if(WG_SUB && cached.at && Date.now() - cached.at < 3 * 60 * 1000) { setSyncStatus('synced'); wgGot = cached.at; return; }
+    // 작은 창은 앱 창이 지금 반을 다 받은 다음에 받음 (지금 반이 느려지지 않게)
+    if(wgUp()) { await wgTurn(); if(currentClass !== track) return; }
   }
   await freshLoad(track, shown, 0);
 }
@@ -3287,17 +3305,20 @@ async function bootFetch(track) {
   return any ? {ok: true, d: d} : null;
 }
 async function freshLoad(track, shown, attempt) {
-  if(_outbox.length) await flushOutbox();
-  const seq = _writeSeq;
+  const up = wgUp();
+  if(up) await up.wgSettled();   // 앱 창이 보내던 저장이 끝난 뒤에 받음
+  else if(_outbox.length) await flushOutbox();
+  if(currentClass !== track) return;
+  const seq = _writeSeq, from = Date.now();
   let boot = null, failed = 0;
   try { boot = await bootFetch(track); }
   catch(e) { if(e && e.message === 'unauthorized') { setSyncStatus('error'); return; } }
   if(currentClass !== track) return;
   if(boot && boot.ok && boot.d) {
     // 받는 사이에 저장한 것이 있으면 그 저장이 반영된 뒤 한 번 더 받음
-    if(_writeSeq !== seq && attempt < 2) { await new Promise(r => setTimeout(r, 2500)); return freshLoad(track, shown, attempt + 1); }
+    if(!up && _writeSeq !== seq && attempt < 2) { await new Promise(r => setTimeout(r, 2500)); return freshLoad(track, shown, attempt + 1); }
     if(_outbox.length) _resyncAfterFlush = true;   // 아직 못 보낸 저장이 있으면 다 보낸 뒤 한 번 더 받음
-    idbSet('boot|' + track, {at: Date.now(), d: boot.d});
+    idbSet('boot|' + track, {at: Date.now(), from: from, d: boot.d});
     _boot = Object.assign({}, boot.d); _quietLoad = shown;   // 얕은 사본 — 읽으면서 지워도 저장본은 그대로
     try { failed = await runLoadPipeline(); } catch(e) { failed = 1; } finally { _boot = null; _quietLoad = false; }
   } else {
@@ -3305,6 +3326,7 @@ async function freshLoad(track, shown, attempt) {
     try { failed = await runLoadPipeline(); } catch(e) { failed = 1; }
   }
   if(currentClass !== track) return;
+  wgReplay(from);   // 받기 시작한 뒤에 저장한 줄은 다시 얹음
   _lastScoresLoad = Date.now();
   setSyncStatus(failed ? 'error' : 'synced');
   if(failed && appKey) showToast('일부 데이터를 불러오지 못했습니다 — ↻ 동기화를 눌러 다시 시도해주세요','e');
@@ -3479,6 +3501,7 @@ async function submitLogin(ev) {
       localStorage.setItem('emax_app_token', appKey);
       hideLogin();
       showToast('로그인되었습니다','s');
+      if(!WG) wgDropSub();   // 작은 창은 새 로그인으로 다시 엶
       if(WG) wgAfterLogin();
       else if(document.getElementById('app').style.display === 'flex') syncNow();
       else enterClass(lastTrack() || 'KG6');
@@ -3498,6 +3521,7 @@ function logout() {
   const t = appKey;
   appKey = '';
   localStorage.removeItem('emax_app_token');
+  wgDropSub();   // 다른 반 데이터를 갖고 있는 작은 창도 닫음
   idbClear();
   if(t && gasUrl) jsonpFetch(gasUrl + '?action=logout&key=' + encodeURIComponent(t), 8000).catch(function(){});
   closeModal('modal-settings');
@@ -3529,15 +3553,55 @@ function notifyUnauthorized() {
 // 예전엔 실패해도 '연동됨'으로 표시됐음 → 이제 실패하면 알려줌
 let _writeQueue = Promise.resolve();
 let _writeFailToastAt = 0;
+// v1.33.1 앱은 창이 둘(지금 반 + 보이지 않는 다른 반 창) — 저장은 늘 앱 창의 줄 하나로 보내고, 저장한 줄은 두 창 데이터에 같이 반영
+let _recLog = [];      // 이번에 저장한 표의 줄 {b: 보낸 내용, done: 서버가 받은 시각 (0 = 아직)}
+let _wroteAt = {};     // 반마다 출석·숙제·점수처럼 표가 아닌 것을 마지막으로 저장한 시각
+function wgUp() { try { const p = window.parent; return WG_ISSUB && p && p !== window && typeof p.postBody === 'function' ? p : null; } catch(e) { return null; } }
+function wgWroteAt(track) { return _wroteAt[track] || 0; }
+function wgIsRec(b) { return !!b && (b.action === 'upsertRecord' || b.action === 'deleteRecord'); }
+function wgLogDone(b) { _recLog.forEach(function(e){ if(e.b === b) e.done = Date.now(); }); }
+function wgLogSince(from) { return _recLog.filter(function(e){ return !e.done || e.done > from; }).map(function(e){ return e.b; }); }
+// 받은 데이터가 이 시각 전의 것이면, 그 뒤에 저장했거나 아직 못 보낸 줄을 다시 얹음
+function wgReplay(from) { (wgUp() || window).wgLogSince(from).forEach(function(b){ wgApply(b); }); }
+function wgSettled() { return _writeQueue.then(function(){ return _outbox.length ? flushOutbox() : true; }, function(){ return true; }); }
+// 저장한 줄 하나를 이 창 데이터에 반영 (다른 반에만 있는 줄은 그 반 창에만)
+function wgApply(b) {
+  const del = b.action === 'deleteRecord', r = b.record || {}, id = del ? b.id : r.id, g = r['반구분'];
+  if(!id) return;
+  const mine = g !== undefined && (!g || g === currentClass);
+  if(b.table === 'appSettings') {
+    if(del) delete appSettings[id];
+    else if(mine || (g === undefined && id in appSettings)) appSettings[id] = r['값'];
+    else return;
+    if(id.indexOf('sched|') === 0) rebuildSched();
+    if(id.indexOf('rules|judge|') === 0) judgeRules = null;
+    return;
+  }
+  const list = {reports: reportItems, inbox: inboxItems, studentLog: studentLog, sendLog: sendLogRows, grade: gradeJobs}[b.table]; if(!list) return;
+  const i = list.findIndex(function(x){ return x.id === id; });
+  if(del) { if(i >= 0) list.splice(i, 1); }
+  else if(i >= 0) Object.assign(list[i], r);
+  else if(mine) list.push(JSON.parse(JSON.stringify(r)));
+}
 function postToSheets(payload) {
   if(!gasUrl) return Promise.resolve();
+  const body = Object.assign({}, payload, {classGroup: currentClass}), up = wgUp();
+  if(up) { _writeSeq++; return up.postBody(body, true); }
+  return postBody(body);
+}
+function postBody(body, fromSub) {
   _writeSeq++;
-  const body = Object.assign({}, payload, {classGroup: currentClass});
+  if(wgIsRec(body)) {
+    if(_recLog.length > 300) _recLog = _recLog.filter(function(e){ return !e.done || Date.now() - e.done < 5 * 60 * 1000; });
+    _recLog.push({b: body, done: 0});
+    try { if(fromSub) { wgApply(body); wgQueue(); } else { const w = wgSubWin(); if(w) w.wgApply(body); } } catch(e) { console.error('[eMAX 저장]', e); }
+  } else _wroteAt[body.classGroup] = Date.now();
   const run = function() {
     // 보내지 못한 저장이 남아 있으면 순서를 지키려고 뒤에 붙임
     if(_outbox.length || (typeof navigator !== 'undefined' && navigator.onLine === false)) { outboxAdd(body); return {ok: true, queued: true}; }
     return sendWrite(body).then(function(r) {
       if(r.net) { outboxAdd(body); return {ok: true, queued: true}; }
+      wgLogDone(body);
       if(r.res && r.res.ok === false) { reportWriteFail(r.res.error); return r.res; }
       setSyncStatus('synced');
       return r.res;
@@ -3563,9 +3627,11 @@ function reportWriteFail(reason) {
   showToast('Sheets 저장 실패' + (why ? ' (' + why + ')' : '') + ' — 다시 저장해주세요', 'e');
 }
 /* ── v1.12 저장 대기열: 와이파이가 끊겨 못 보낸 저장을 이 기기에 보관했다가 연결되면 순서대로 다시 보냄 ── */
-const OUTBOX_KEY = 'emax_outbox';
+// 창마다 따로 — 작은 창은 앱 창의 줄을 쓰므로 여기에 남기지 않고, 바탕화면 위젯은 앱과 다른 칸을 씀 (같은 저장을 두 창이 두 번 보내거나 서로 덮지 않게)
+const OUTBOX_KEY = WG_ISSUB ? 'emax_outbox_sub' : WG ? 'emax_outbox_wg' : 'emax_outbox';
 var _outbox = [], _flushing = null, _flushTimer = null, _resyncAfterFlush = false, _queuedToastAt = 0, _lastQueuedAt = 0;
-try { _outbox = JSON.parse(localStorage.getItem(OUTBOX_KEY) || '[]') || []; if(!Array.isArray(_outbox)) _outbox = []; } catch(e) { _outbox = []; }
+try { _outbox = WG_ISSUB ? [] : JSON.parse(localStorage.getItem(OUTBOX_KEY) || '[]') || []; if(!Array.isArray(_outbox)) _outbox = []; } catch(e) { _outbox = []; }
+_outbox.forEach(function(it){ if(it && wgIsRec(it.p)) _recLog.push({b: it.p, done: 0}); });   // 지난번에 못 보낸 줄도 저장본 위에 얹어서 보여 줌
 function outboxSave() {
   try { localStorage.setItem(OUTBOX_KEY, JSON.stringify(_outbox)); } catch(e) {}
   renderOutboxChip();
@@ -3612,7 +3678,7 @@ function flushOutbox(manual) {
         if(manual) showToast('아직 연결이 안 돼요 — 저장 대기 ' + _outbox.length + '건은 이 기기에 그대로 있어요', 'w');
         return false;
       }
-      _outbox.shift(); outboxSave(); sent++;
+      _outbox.shift(); outboxSave(); sent++; wgLogDone(it.p);
       if(r.res && r.res.ok === false && !outboxDupOk(it.p, r.res)) rejected.push(r.res.error || '오류');
     }
     setSyncStatus('synced');
@@ -3633,17 +3699,18 @@ async function syncNow() {
   // 못 보낸 저장이 남았으면 먼저 보냄 — 못 보내면 화면을 새로 받지 않음 (입력한 내용이 옛 값으로 덮이지 않게)
   if(_outbox.length && !(await flushOutbox(true))) { setSyncStatus('pending'); return; }
   setSyncStatus('syncing');
-  const track = currentClass, seq = _writeSeq;
+  const track = currentClass, seq = _writeSeq, from = Date.now();
   try {
     let boot = null;
     try { boot = await bootFetch(track); } catch(e) { if(e && e.message === 'unauthorized') throw e; }
     if(currentClass !== track) return;
     let failed = 0;
     if(boot && boot.ok && boot.d && _writeSeq === seq) {
-      idbSet('boot|' + track, {at: Date.now(), d: boot.d});
+      idbSet('boot|' + track, {at: Date.now(), from: from, d: boot.d});
       _boot = Object.assign({}, boot.d); _quietLoad = true;
       try { failed = await runLoadPipeline(); } finally { _boot = null; _quietLoad = false; }
     } else failed = await runLoadPipeline();
+    wgReplay(from);
     _lastScoresLoad = Date.now();
     refreshClassSelects();
     setSyncStatus(failed ? 'error' : 'synced');
@@ -6253,10 +6320,12 @@ async function loadTable(key) {
 function saveRecord(table, record) { return postToSheets({action:'upsertRecord', table, record}); }
 function removeRecord(table, id) { return postToSheets({action:'deleteRecord', table, id}); }
 async function loadWorkTables() {
+  const from = Date.now();
   const res = await Promise.all([loadTable('studentLog'), loadTable('reports'), loadTable('inbox'), loadTable('appSettings'), loadTable('grade')]);
   studentLog = res[0]; reportItems = res[1]; inboxItems = res[2];
   gradeJobs = res[4] || []; gradeSortJobs(); renderGradeStrip(); gradePollKick();
   appSettings = {}; res[3].forEach(function(r){ appSettings[r.id] = r['값']; });
+  if(!_boot) wgReplay(from);
   rebuildSched(); renderSchedCard(); renderMnmCard(); renderNoticeCard();
   if(typeof renderScheduleCards === 'function' && document.getElementById('scheduleRow')) renderScheduleCards();
   judgeRules = null;
@@ -9082,12 +9151,24 @@ function planCell(ds, dueSet) {
     ev: schedCalItems(ds)
   };
 }
-function planState(mon) { try { return JSON.parse(appSettings['plan|' + currentClass + '|' + mon] || '{}') || {}; } catch(e) { return {}; } }
-async function planSave(mon, st, msg) {
-  const key = 'plan|' + currentClass + '|' + mon;
-  appSettings[key] = JSON.stringify(st);
+// 주 메모·할 일 체크 — v1.33.1: 메모 한 줄(planm|반|월요일) · 체크마다 한 줄(plant|반|월요일|항목)로 따로 저장
+// (예전에는 메모와 체크를 plan|반|월요일 한 줄에 같이 저장해서, 다른 창·다른 기기에서 체크하면 그사이 적은 메모가 지워질 수 있었음 — 예전 줄은 그대로 읽음)
+function planState(mon) {
+  const at = currentClass + '|' + mon, js = function(k){ try { return JSON.parse(appSettings[k] || 'null'); } catch(e) { return null; } };
+  const st = js('plan|' + at) || {}, m = js('planm|' + at), pre = 'plant|' + at + '|', done = (st.done || []).slice();
+  if(m) st.memo = m.memo || '';
+  Object.keys(appSettings).forEach(function(k){
+    if(k.indexOf(pre) !== 0) return;
+    const v = js(k), t = k.slice(pre.length), i = done.indexOf(t);
+    if(v && v.on) { if(i < 0) done.push(t); } else if(i >= 0) done.splice(i, 1);
+  });
+  st.done = done;
+  return st;
+}
+async function planPut(id, v, msg) {
+  appSettings[id] = JSON.stringify(v);
   planRefresh();
-  const res = await saveRecord('appSettings', {id: key, '반구분': '', '값': appSettings[key], '수정': nowStamp()});
+  const res = await saveRecord('appSettings', {id: id, '반구분': '', '값': appSettings[id], '수정': nowStamp()});
   if(res && res.ok && msg) showToast(msg, 's');
 }
 function planRowsOf(x, skip) { return (x.r || []).filter(function(p){ return !skip || skip.indexOf(p[0]) < 0; }); }
@@ -9374,9 +9455,7 @@ function planDayCard(ds, mode, note, skipC) {
 }
 function planToggle(mon, i, ds) {
   const t = (planTodoItems(ds)[i] || {}).t; if(!t) return;
-  const st = planState(mon), done = (st.done || []).slice(), k = done.indexOf(t);
-  if(k >= 0) done.splice(k, 1); else done.push(t);
-  st.done = done; planSave(mon, st);
+  planPut('plant|' + currentClass + '|' + mon + '|' + t, {on: planState(mon).done.indexOf(t) < 0});
 }
 function planMemoOpen(mon) {
   planMemoEdit = mon; planRefresh();
@@ -9387,8 +9466,8 @@ function planMemoSave(mon) {
   all.forEach(function(t){ if(t.offsetParent) ta = t; });
   if(!ta) ta = all[0];
   if(!ta) return;
-  const st = planState(mon); st.memo = ta.value.replace(/\s+$/, ''); planMemoEdit = '';
-  planSave(mon, st, planMd(mon) + ' 주 메모 저장됨');
+  planMemoEdit = '';
+  planPut('planm|' + currentClass + '|' + mon, {memo: ta.value.replace(/\s+$/, '')}, planMd(mon) + ' 주 메모 저장됨');
 }
 
 /* ── SPK · 티치백 레슨 자세히 ── */
@@ -11648,7 +11727,8 @@ function addCardResizeHandles() {
    - 지금 반은 앱이 받은 데이터, 다른 반은 보이지 않는 작은 창(?widget=1&sub=다른 반)이 받은 데이터 → 합쳐서 한 화면
    - 확인할 것 · 할 일 · 두 반 달력(주마다 두 반 진도) · 재시험 알림 · 그날 카드(두 반 다)
    - 다른 반 것을 누르면 그 반으로 바꾼 뒤(그 반 데이터가 오면) 그 화면을 엶 — dashGo()
-   - 반을 바꾸면 작은 창도 다른 반으로 (새로 열지 않고 그 안에서 바꿈 · 방금 받은 저장본이면 서버에 다시 묻지 않음)
+   - 반을 바꾸면 두 창이 갖고 있던 데이터를 그대로 맞바꿈(wgTake) → 바로 열리고, 방금 저장한 것도 그대로. 아직 다 못 받았을 때만 저장본·서버에서 받음
+   - 저장은 늘 앱 창의 줄 하나로(postBody), 저장한 줄은 두 창 데이터에 같이 반영(wgApply)
    - v1.33 브리핑 전체도 두 반 · 다른 화면(수업·성적·학생·보내기…)에서 반을 바꾸면 그 화면 그대로 다른 반으로
 ═══════════════════════════════════════════════════════ */
 const WG_SUB = WG ? ((location.search.match(/[?&]sub=(KG6|G5TFS)(&|$)/) || [])[1] || '') : '';
@@ -11671,6 +11751,54 @@ function wgToggleTrack(t) { const m = wgHideMap(); if(m[t]) delete m[t]; else m[
 function wgRerender() { if(WG) wgRender(); else mixRender(); }
 function wgReadyNow() { return !wgSwitch || !gasUrl; }
 function wgSwitchDone(st) { if(st === 'cached' || st === 'synced' || st === 'pending' || st === 'error') wgSwitch = ''; }
+// 상태 표시가 바뀔 때마다 — 데이터를 채우는 도중에 나오는 것은 빼고 (점수 읽기가 중간에 「연동됨」을 냄)
+function wgStatus(st) { if(_piping) return; wgSt = st; wgSwitchDone(st); if(st === 'synced' || st === 'pending') wgGot = Date.now(); }
+/* ── 두 창이 반 데이터를 맞바꿈 ── */
+const WG_BYID = {scores: 1, attendance: 1, homework: 1, retests: 1, obsTags: 1, consultations: 1};
+let wgPrev = null;   // 바꾸기 전 반 {t, got} — 이 창이 다 받아 둔 반일 때만
+function wgMaps() { return {scores: scores, attendance: attendance, homework: homework, retests: retests, obsTags: obsTags, consultations: consultations}; }
+function wgStateOut(t) {
+  const ids = (students[t] || []).map(function(s){ return s.id; }), M = wgMaps();
+  const o = {t: t, students: students[t] || [], classSettings: classSettings, scheduleData: scheduleData, studentLog: studentLog, reportItems: reportItems, inboxItems: inboxItems,
+    appSettings: appSettings, sendLogRows: sendLogRows, gradeJobs: gradeJobs, lastScores: _lastScoresLoad, map: {}};
+  Object.keys(WG_BYID).forEach(function(k){ const m = {}; ids.forEach(function(id){ if(M[k][id] !== undefined) m[id] = M[k][id]; }); o.map[k] = m; });
+  return JSON.stringify(o);
+}
+function wgStateIn(json) {
+  const o = JSON.parse(json), M = wgMaps();
+  students[o.t] = o.students; classSettings = o.classSettings; scheduleData = o.scheduleData; studentLog = o.studentLog; reportItems = o.reportItems; inboxItems = o.inboxItems;
+  appSettings = o.appSettings; sendLogRows = o.sendLogRows; gradeJobs = o.gradeJobs; _lastScoresLoad = o.lastScores || 0;
+  Object.keys(WG_BYID).forEach(function(k){ Object.assign(M[k], o.map[k]); });
+  applyClassSettings(); judgeRules = null; rebuildSched();
+  _loadedTrack = o.t;
+}
+// 이 창이 그 반을 다 갖고 있으면 받은 시각, 아니면 0
+function wgLoadedGot(t) { return currentClass === t && _loadedTrack === t && !_piping && !wgSwitch ? (wgGot || 1) : 0; }
+function wgSubWin() { try { const w = wgSubEl && wgSubEl.contentWindow; return w && typeof w.wgStateOut === 'function' ? w : null; } catch(e) { return null; } }
+// (앱 창) 작은 창이 가진 t 반을 넘겨받고, 이 창이 갖고 있던 반은 작은 창에 넘김 → 받은 시각 (못 바꾸면 0 = 저장본·서버에서 받음)
+function wgTake(t) {
+  const prev = wgPrev, w = WG ? null : wgSubWin(); wgPrev = null;
+  if(!w || _piping) return 0;
+  try {
+    const got = w.wgLoadedGot(t); if(!got) return 0;
+    const json = w.wgStateOut(t);
+    if(prev && prev.t !== t) { w.wgTakeOver(wgStateOut(prev.t), prev.got); wgSubEl.dataset.t = prev.t; wgSubEl.title = wgLabel(prev.t) + ' 데이터'; }
+    wgStateIn(json);
+    return got;
+  } catch(e) { console.error('[eMAX 반 바꾸기]', e); return 0; }
+}
+// (작은 창) 앱 창이 넘겨준 반으로
+function wgTakeOver(json, got) {
+  currentClass = JSON.parse(json).t; wgSwitch = '';
+  wgStateIn(json);
+  wgSt = 'synced'; wgGot = got || Date.now(); wgTry = Date.now();
+  renderSchedCard(); renderMnmCard();
+  wgQueue();
+}
+// (작은 창) 앱 창이 지금 반을 다 받을 때까지 기다림 (길어야 12초)
+async function wgTurn() { const up = wgUp(); for(let i = 0; up && i < 60 && up.wgGetting(); i++) await new Promise(function(r){ setTimeout(r, 200); }); }
+function wgGetting() { return wgSt === 'syncing' || wgSt === 'cached' || wgSt === ''; }
+function wgDropSub() { if(!wgSubEl) return; const f = wgSubEl; wgSubEl = null; f.remove(); }
 // 반 하나로 들어가기 — 앱이 열리는 반(emax_last_track)은 그대로
 function wgEnter(t) {
   if(!CLASS_CONFIG[t]) return;
@@ -11693,7 +11821,7 @@ function wgAfterLogin() {
   wgSubKick();
 }
 // 다시 로그인하면 작은 창도 다시 (로그인 전에 열려 있었으면)
-function wgSubKick() { if(WG_SUB || !wgSubEl || !wgSubEl.dataset.t) return; let w = null; try { w = wgSubEl.contentWindow; } catch(e) { w = null; } if(!w || typeof w.wgHasKey !== 'function' || !w.wgHasKey()) wgSubEl.src = './?widget=1&sub=' + wgSubEl.dataset.t + '&r=' + Date.now(); }
+function wgSubKick() { if(WG_SUB || !WG || !wgSubEl || !wgSubEl.dataset.t) return; let w = null; try { w = wgSubEl.contentWindow; } catch(e) { w = null; } if(!w || typeof w.wgHasKey !== 'function' || !w.wgHasKey()) wgSubEl.src = './?widget=1&sub=' + wgSubEl.dataset.t + '&r=' + Date.now(); }
 // 다른 반을 받는 보이지 않는 작은 창 — 위젯은 늘 G5 TFS, 앱은 지금 반이 아닌 반 (반을 바꾸면 따라 바뀜)
 function wgSubWant() { return WG ? WG_OTHER : (currentClass === 'KG6' ? 'G5TFS' : 'KG6'); }
 function wgSubSync() {
@@ -11771,7 +11899,7 @@ function dashGo(track, fn) {
   const t = CLASS_CONFIG[track] ? track : currentClass;
   if(t === currentClass && wgReadyNow()) { fn(); return; }
   mixPend = {track: t, fn: fn, at: Date.now()};
-  if(t !== currentClass) { showToast(wgLabel(t) + '로 바꾸는 중…', 'i'); switchTrack(t); }
+  if(t !== currentClass) { switchTrack(t); if(!wgReadyNow()) showToast(wgLabel(t) + '로 바꾸는 중…', 'i'); }
   setTimeout(mixRunPend, 0);
 }
 function mixWaitOff() { const a = document.getElementById('app'); if(a) a.classList.remove('tk-wait'); }
@@ -12387,7 +12515,7 @@ if(WG) {
   // 앱이 다시 그릴 때마다 위젯도 (G5 TFS 창은 부모에게 알림) · 반·학생 화면으로 가는 버튼은 eMAX 앱 창으로
   const _wgPlanCard = renderPlanCard; renderPlanCard = function(){ try { return _wgPlanCard.apply(this, arguments); } finally { wgQueue(); } };
   const _wgDash = renderDashboard; renderDashboard = function(){ try { return _wgDash.apply(this, arguments); } finally { wgQueue(); } };
-  const _wgSync = setSyncStatus; setSyncStatus = function(st){ _wgSync(st); wgSt = st; wgSwitchDone(st); if(st === 'synced' || st === 'pending') wgGot = Date.now(); wgQueue(); };
+  const _wgSync = setSyncStatus; setSyncStatus = function(st){ _wgSync(st); wgStatus(st); wgQueue(); };
   planPick = function(ds){ wgOpenDay(ds); };
   planGo = function(cls, ds){ wgOpenClass(currentClass, cls, ds); };
   schedGoStudent = function(sid){ svCloseAll(); wgOpenApp({stu: sid}); };
@@ -12410,9 +12538,10 @@ if(!WG) {
   const tabD = document.getElementById('tab-dashboard'); if(tabD) tabD.classList.add('mx');
   const _mxDash = renderDashboard; renderDashboard = function(){ try { return _mxDash.apply(this, arguments); } finally { wgQueue(); } };
   const _mxPlan = renderPlanCard; renderPlanCard = function(){ try { return _mxPlan.apply(this, arguments); } finally { wgQueue(); } };
-  const _mxSync = setSyncStatus; setSyncStatus = function(st){ _mxSync(st); wgSt = st; wgSwitchDone(st); if(st === 'synced' || st === 'pending') wgGot = Date.now(); wgQueue(); mixRunPend(); };
+  const _mxSync = setSyncStatus; setSyncStatus = function(st){ _mxSync(st); wgStatus(st); wgQueue(); mixRunPend(); };
   const _mxEnter = enterClass; enterClass = function(cls){
     const sw = !!currentClass && cls !== currentClass && document.getElementById('app').style.display === 'flex';
+    wgPrev = sw && _loadedTrack === currentClass && !_piping ? {t: currentClass, got: wgGot} : null;
     wgSt = ''; wgGot = 0;
     if(sw && gasUrl && appKey) { wgSwitch = cls; mixHoldTo = Date.now() + 5000; }
     const r = _mxEnter.apply(this, arguments);
@@ -12429,13 +12558,12 @@ if(!WG) {
     if(back === 'dashboard' || mixPend || !gasUrl || document.getElementById('app').style.display !== 'flex') { _mxSwitch(t); return; }
     if(back === 'attendance' && typeof cvFlush === 'function') cvFlush();
     closeModal('modal-more');
-    document.getElementById('app').classList.add('tk-wait');
-    showToast(wgLabel(t) + '로 바꾸는 중…', 'i');
     enterClass(t);
+    if(!wgReadyNow()) { document.getElementById('app').classList.add('tk-wait'); showToast(wgLabel(t) + '로 바꾸는 중…', 'i'); }
     mixPend = {track: t, fn: function(){ mixWaitOff(); goTab(back); }, at: Date.now()};
     setTimeout(mixRunPend, 0);
   };
-  const _mxSyncNow = syncNow; syncNow = function(){ const s = wgSub(); if(s) { try { s.wgReload(true); } catch(e) { /* 무시 */ } } return _mxSyncNow.apply(this, arguments); };
+  const _mxSyncNow = syncNow; syncNow = async function(){ const r = await _mxSyncNow.apply(this, arguments); const s = wgSub(); if(s) { try { s.wgReload(true); } catch(e) { /* 무시 */ } } return r; };
   let mxRt = 0, mxL = '';
   window.addEventListener('resize', function(){ clearTimeout(mxRt); mxRt = setTimeout(function(){ const l = mixLayout(); if(l !== mxL) { mxL = l; wgQueue(); } else wgFitCells(document.getElementById('d-mix')); }, 150); });
 }
