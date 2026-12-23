@@ -1730,6 +1730,25 @@ html.wg-wall .wg-panel{padding:14px;border:1px solid var(--border);border-radius
 .mx-today .dc-card{padding:14px 12px 6px}
 @media(min-width:641px){#modal-plan-day.wgd-open .modal{width:min(600px,94vw);max-height:88vh;overflow-y:auto}}
 @media(max-width:640px){.mx-bar .wg-lg{height:34px}}
+/* ── v1.33 지금 어느 반 — 오늘(두 반 화면)은 반 바꾸기 없이 「두 반 함께」 · 다른 화면은 반 색(KG6 파랑 · G5 TFS 보라) ── */
+#app{--tkc:#4f9cf9}
+#app[data-tk="G5TFS"]{--tkc:#a78bfa}
+#app .trk-seg button.on{background:var(--tkc);color:#0d0f14}
+.trk-both{display:none;align-items:center;justify-content:center;gap:5px;margin-top:14px;min-height:43px;padding:0 10px;border:1px dashed var(--border2);border-radius:10px;color:var(--text2);font-size:12.5px;font-weight:700;white-space:nowrap}
+.trk-both i{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+.trk-both i.k{background:#4f9cf9}.trk-both i.g{background:#a78bfa;margin-right:4px}
+#app.tk-both .trk-seg{display:none}
+#app.tk-both .trk-both{display:flex}
+.tb-tk{display:none}
+@media(min-width:641px){
+  .tb-tk{display:inline-flex;align-items:center;gap:7px;flex-shrink:0;margin-left:12px;padding:4px 12px 4px 10px;border-radius:999px;background:rgba(79,156,249,.14);color:#8cc0ff;font-size:13px;font-weight:800;white-space:nowrap}
+  #app[data-tk="G5TFS"] .tb-tk{background:rgba(167,139,250,.16);color:#c4b5fd}
+  .tb-tk i{width:8px;height:8px;border-radius:50%;background:var(--tkc)}
+  #app.tk-both .tb-tk{display:none}
+}
+.tb-trk .tk-dot{width:8px;height:8px;margin-right:6px;border-radius:50%;background:var(--tkc);flex-shrink:0}
+@media(max-width:640px){#app.tk-both .tb-trk{display:none}}
+#app.tk-wait .content{opacity:.45;pointer-events:none;transition:opacity .15s}
 </style>
 </head>
 <body>
@@ -1782,7 +1801,8 @@ html.wg-wall .wg-panel{padding:14px;border:1px solid var(--border);border-radius
     <div class="logo">
       <div class="logo-class" id="sidebarClass">—</div>
       <div class="logo-main">eMAX <span style="font-size:10px;font-weight:400;color:var(--text3);letter-spacing:0" id="versionBadge"></span></div>
-      <div class="trk-seg" id="trk-seg"><button type="button" data-t="KG6" onclick="switchTrack('KG6')">KG6</button><button type="button" data-t="G5TFS" onclick="switchTrack('G5TFS')">G5 TFS</button></div>
+      <div class="trk-seg" id="trk-seg" role="group" aria-label="반 바꾸기"><button type="button" data-t="KG6" onclick="switchTrack('KG6')">KG6</button><button type="button" data-t="G5TFS" onclick="switchTrack('G5TFS')">G5 TFS</button></div>
+      <div class="trk-both" id="trk-both"><i class="k" aria-hidden="true"></i><i class="g" aria-hidden="true"></i>두 반 함께 보는 중</div>
     </div>
     <nav class="nav" aria-label="메뉴">
       <button type="button" class="nav-item active" data-group="dashboard" onclick="goTab('dashboard')"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4M12 16a4 4 0 1 0 0-8 4 4 0 0 0 0 8z"/></svg><span>오늘</span></button>
@@ -1813,6 +1833,7 @@ html.wg-wall .wg-panel{padding:14px;border:1px solid var(--border);border-radius
         <button type="button" class="tb-back" id="tbBack" onclick="goBack()" aria-label="뒤로"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button>
         <span class="class-badge tb-class" id="topbarClass">—</span>
         <div class="page-title" id="pageTitle">오늘</div>
+        <span class="tb-tk" id="tbTk"></span>
       </div>
       <div class="topbar-right">
         <div class="sync-dot" id="syncDot" title="동기화 상태"></div>
@@ -2422,7 +2443,7 @@ html.wg-wall .wg-panel{padding:14px;border:1px solid var(--border);border-radius
 <div class="toast" id="toast"></div>
 
 <script>
-const APP_VERSION = '1.32.0';
+const APP_VERSION = '1.33.0';
 // v1.30~ 바탕화면 위젯 화면 — 주소에 ?widget=1 (맨 아래 「바탕화면 위젯」)
 const WG = /[?&]widget=1(&|$)/.test(location.search);
 document.addEventListener('DOMContentLoaded', function() {
@@ -3147,6 +3168,7 @@ function goTab(id, el) {
   }
   if(id === 'send') renderSend();
   document.getElementById('pageTitle').textContent = pageTitles[id];
+  renderTrackMark();
   const ctEl = document.querySelector('.content'); if(ctEl && !sameTab) ctEl.scrollTop = 0;
   if(id==='report' && typeof renderAiRepCard==='function') renderAiRepCard();
   if(id==='message' && typeof renderNoticeCard==='function') renderNoticeCard();
@@ -3170,7 +3192,16 @@ function goTab(id, el) {
    CLASS SWITCHING
 ═══════════════════════════════════════════════════════ */
 // v1.13 PC: 사이드바 맨 위 KG6 | G5 TFS 버튼으로 트랙 바로 전환 (반 선택 화면을 거치지 않음)
-function renderTrackSeg() { document.querySelectorAll('#trk-seg button').forEach(function(b){ b.classList.toggle('on', b.dataset.t === currentClass); }); }
+function renderTrackSeg() { document.querySelectorAll('#trk-seg button').forEach(function(b){ b.classList.toggle('on', b.dataset.t === currentClass); b.setAttribute('aria-pressed', b.dataset.t === currentClass ? 'true' : 'false'); }); renderTrackMark(); }
+// v1.33 지금 어느 반 — 오늘(두 반 화면)은 반 바꾸기 없이 「두 반 함께」, 다른 화면은 반 색(KG6 파랑 · G5 TFS 보라)으로 표시
+function renderTrackMark() {
+  const app = document.getElementById('app'); if(!app || !CLASS_CONFIG[currentClass]) return;
+  const tab = document.getElementById('tab-dashboard');
+  app.dataset.tk = currentClass;
+  app.classList.toggle('tk-both', curTab === 'dashboard' && !!tab && tab.classList.contains('mx'));
+  const el = document.getElementById('tbTk');
+  if(el) { el.innerHTML = '<i aria-hidden="true"></i>' + escHtml(cfg().label); el.title = '지금 ' + cfg().label + ' 화면'; }
+}
 function switchTrack(t) { if(t === currentClass) return; goTab('dashboard'); enterClass(t); }
 function enterClass(cls) {
   currentClass = cls;
@@ -3186,7 +3217,7 @@ function enterClass(cls) {
   renderPlanCard();
   const tbc = document.getElementById('topbarClass'); if(tbc) tbc.textContent = cfg().label;
   cvSel = null; cvOpen = ''; cvPickOn = false;
-  const tbt = document.getElementById('tbTrk'); if(tbt) { tbt.innerHTML = escHtml(cfg().label) + TRK_CHEV; tbt.setAttribute('aria-label', '반 바꾸기 — 지금 ' + cfg().label); }
+  const tbt = document.getElementById('tbTrk'); if(tbt) { tbt.innerHTML = '<i class="tk-dot" aria-hidden="true"></i>' + escHtml(cfg().label) + TRK_CHEV; tbt.setAttribute('aria-label', '반 바꾸기 — 지금 ' + cfg().label); }
   if(curTab === 'more') renderMore();
   // 대시보드 로딩 중 상태 표시
   const hwEl = document.getElementById('d-hw-incomplete');
@@ -9487,8 +9518,10 @@ function renderBriefCard() {
   document.getElementById('d-brief-title').innerHTML = '확인할 것' + (rows.length ? '<span class="ck-n">' + rows.length + '</span>' : '');
   el.innerHTML = rows.length ? rows.join('') : '<div class="ck-none">지금 확인할 것이 없어요</div>';
 }
+// 브리핑 팝업·복사에 쓰는 내용 (v1.33 앱: 두 반 — 지금 반 + 다른 반에만 있는 것)
+function briefingNow() { return buildBriefing(); }
 function showBriefing() {
-  const b = buildBriefing();
+  const b = briefingNow();
   document.getElementById('brief-title').textContent = '📣 ' + b.title;
   document.getElementById('brief-body').innerHTML = b.sec.map(function(x, i){
     return '<div class="brief-sec"><h4>' + (i+1) + '. ' + x.k + (x.k !== '회의' ? ' <span class="brief-n">' + x.n + '</span>' : '') + '</h4>'
@@ -9499,7 +9532,7 @@ function showBriefing() {
   document.getElementById('modal-brief').classList.add('open');
 }
 function briefText() {
-  const b = buildBriefing();
+  const b = briefingNow();
   return '[' + b.title + ']\n' + b.sec.map(function(x, i){ return (i+1) + '. ' + x.k + '\n' + (x.items.length ? x.items.map(function(t){ return ' - ' + t; }).join('\n') : ' - 없음'); }).join('\n');
 }
 // 12시 이후 그날 처음 열면 팝업. 알림을 눌러 열었으면 알림이 가리키는 화면으로
@@ -11616,6 +11649,7 @@ function addCardResizeHandles() {
    - 확인할 것 · 할 일 · 두 반 달력(주마다 두 반 진도) · 재시험 알림 · 그날 카드(두 반 다)
    - 다른 반 것을 누르면 그 반으로 바꾼 뒤(그 반 데이터가 오면) 그 화면을 엶 — dashGo()
    - 반을 바꾸면 작은 창도 다른 반으로 (새로 열지 않고 그 안에서 바꿈 · 방금 받은 저장본이면 서버에 다시 묻지 않음)
+   - v1.33 브리핑 전체도 두 반 · 다른 화면(수업·성적·학생·보내기…)에서 반을 바꾸면 그 화면 그대로 다른 반으로
 ═══════════════════════════════════════════════════════ */
 const WG_SUB = WG ? ((location.search.match(/[?&]sub=(KG6|G5TFS)(&|$)/) || [])[1] || '') : '';
 const WG_HOME = 'KG6', WG_OTHER = 'G5TFS', WG_RELOAD_MS = 10 * 60 * 1000;
@@ -11740,9 +11774,10 @@ function dashGo(track, fn) {
   if(t !== currentClass) { showToast(wgLabel(t) + '로 바꾸는 중…', 'i'); switchTrack(t); }
   setTimeout(mixRunPend, 0);
 }
+function mixWaitOff() { const a = document.getElementById('app'); if(a) a.classList.remove('tk-wait'); }
 function mixRunPend() {
   const p = mixPend; if(!p) return;
-  if(p.track !== currentClass || Date.now() - p.at > 45000) { mixPend = null; return; }
+  if(p.track !== currentClass || Date.now() - p.at > 45000) { mixPend = null; mixWaitOff(); return; }
   if(!wgReadyNow()) return;
   mixPend = null;
   setTimeout(function(){ try { p.fn(); } catch(e) { console.error('[eMAX 오늘]', e); } }, 0);
@@ -12249,6 +12284,25 @@ function mixBriefHtml() {
     + '<button type="button" class="mx-all" onclick="showBriefing()">브리핑 전체 ›</button></h2>'
     + (rows.length ? '<div class="mx-ckl">' + rows.join('') + '</div>' : '<div class="wg-none">지금 확인할 것이 없어요</div>') + '</section>';
 }
+// (앱) 브리핑 전체(팝업 · 복사)도 두 반 — 지금 반 브리핑에 다른 반에만 있는 것을 [반 이름]으로 더함
+let mixBriefB = false;
+function mixBriefAll() {
+  const A = buildBriefing(), s = wgSub();
+  mixBriefB = !!s;
+  if(!s) return A;
+  const seen = []; A.sec.forEach(function(x){ seen.push.apply(seen, x.items); });
+  let B = null; try { B = s.buildBriefing(true, seen); } catch(e) { B = null; }
+  if(!B) { mixBriefB = false; return A; }
+  const lab = wgLabel(s.wgExportTrack());
+  A.title += ' · ' + lab;
+  A.sec.forEach(function(x){
+    const y = B.sec.filter(function(z){ return z.k === x.k; })[0];
+    if(!y || !y.items.length) return;
+    x.n += y.n;
+    x.items = x.items.concat(y.items.map(function(t){ return '[' + lab + '] ' + t; }));
+  });
+  return A;
+}
 /* ── (앱) 「오늘」 화면 그리기 — PC 넓은 화면: 확인할 것·할 일 | 달력 | 재시험 알림 · PC: 달력 | 확인할 것·할 일·재시험 · 폰: 차례로 ── */
 function mixLayout() { const w = window.innerWidth; return w >= 1640 ? 'big' : w >= 1180 ? 'two' : 'small'; }
 function mixRender() {
@@ -12264,6 +12318,10 @@ function mixRender() {
   if(planMemoEdit && ae && ae.id === 'pl-memo-ta' && (root.contains(ae) || (md && md.contains(ae)))) { mixHoldT = setTimeout(wgQueue, 1500); return; }
   try { mixDraw(root); tab.classList.add('mx'); }
   catch(e) { console.error('[eMAX 오늘]', e); tab.classList.remove('mx'); }
+  renderTrackMark();
+  // 브리핑 팝업이 다른 반 데이터보다 먼저 떴으면, 다른 반이 오면 한 번 다시
+  const bm = document.getElementById('modal-brief');
+  if(!mixBriefB && bm && bm.classList.contains('open') && wgSub()) showBriefing();
 }
 function mixDraw(root) {
   const L = mixLayout(); root.className = 'wgx L-' + L;
@@ -12362,7 +12420,21 @@ if(!WG) {
     if(!gasUrl) mixRunPend();
     return r;
   };
-  const _mxTab = goTab; goTab = function(id){ if(id !== 'dashboard' && mixPend && Date.now() - mixPend.at > 300) mixPend = null; const r = _mxTab.apply(this, arguments); if(id === 'dashboard') wgQueue(); return r; };
+  const _mxTab = goTab; goTab = function(id){ if(id !== 'dashboard' && mixPend && Date.now() - mixPend.at > 300) { mixPend = null; mixWaitOff(); } const r = _mxTab.apply(this, arguments); if(id === 'dashboard') wgQueue(); return r; };
+  briefingNow = mixBriefAll;
+  // 오늘이 아닌 화면에서 반을 바꾸면: 보던 화면 그대로 다른 반으로 (그 반 데이터가 올 때까지 잠깐 흐리게 · 누를 수 없게)
+  const _mxSwitch = switchTrack; switchTrack = function(t){
+    if(!CLASS_CONFIG[t] || t === currentClass) return;
+    const back = curTab;
+    if(back === 'dashboard' || mixPend || !gasUrl || document.getElementById('app').style.display !== 'flex') { _mxSwitch(t); return; }
+    if(back === 'attendance' && typeof cvFlush === 'function') cvFlush();
+    closeModal('modal-more');
+    document.getElementById('app').classList.add('tk-wait');
+    showToast(wgLabel(t) + '로 바꾸는 중…', 'i');
+    enterClass(t);
+    mixPend = {track: t, fn: function(){ mixWaitOff(); goTab(back); }, at: Date.now()};
+    setTimeout(mixRunPend, 0);
+  };
   const _mxSyncNow = syncNow; syncNow = function(){ const s = wgSub(); if(s) { try { s.wgReload(true); } catch(e) { /* 무시 */ } } return _mxSyncNow.apply(this, arguments); };
   let mxRt = 0, mxL = '';
   window.addEventListener('resize', function(){ clearTimeout(mxRt); mxRt = setTimeout(function(){ const l = mixLayout(); if(l !== mxL) { mxL = l; wgQueue(); } else wgFitCells(document.getElementById('d-mix')); }, 150); });
