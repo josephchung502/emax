@@ -2500,7 +2500,7 @@ html.wg-wall .wg-panel{padding:14px;border:1px solid var(--border);border-radius
 <div class="toast" id="toast"></div>
 
 <script>
-const APP_VERSION = '1.35.0';
+const APP_VERSION = '1.35.1';
 // v1.30~ 바탕화면 위젯 화면 — 주소에 ?widget=1 (맨 아래 「바탕화면 위젯」)
 const WG = /[?&]widget=1(&|$)/.test(location.search);
 const WG_ISSUB = WG && /[?&]sub=(KG6|G5TFS)(&|$)/.test(location.search);   // 앱·위젯이 다른 반을 받아 두는 보이지 않는 작은 창
@@ -8724,11 +8724,11 @@ function actLogs(t, src, stu, at, mark) {
   });
   return out;
 }
-// 같은 것이 두 번이면 뒤의 것만 · 결석+보강이면 보강만 · 번호표
+// 같은 것이 두 번이면 뒤의 것만 · 번호표
 function actTidy(acts) {
   for(let i = acts.length - 1; i >= 0; i--) {
     const a = acts[i];
-    if(acts.some(function(b, j){ return j > i && a.txt && b.txt === a.txt && ((a.k === b.k && ['out', 'in', 'move', 'add'].indexOf(a.k) >= 0) || (a.k === 'att' && b.k === 'att') || (a.k === 'att' && a.v === 'absent' && b.k === 'bo')) && (a.k !== 'att' || b.k === 'bo' || JSON.stringify(a.D || '') === JSON.stringify(b.D || '')); })) acts.splice(i, 1);
+    if(acts.some(function(b, j){ return j > i && a.txt && b.txt === a.txt && a.k === b.k && (['out', 'in', 'move', 'add'].indexOf(a.k) >= 0 || (a.k === 'att' && JSON.stringify(a.D || '') === JSON.stringify(b.D || ''))); })) acts.splice(i, 1);
   }
   const seen = {};
   acts.forEach(function(a){
@@ -8966,7 +8966,10 @@ function actRows(id) {
   // 「나머지 출석」처럼 반을 안 적은 줄은 같이 적은 학생들의 반으로
   const cs = []; bx.acts.forEach(function(a){ if(a.c && (a.k === 'att' || a.k === 'hw' || a.k === 'bo')) { const s = a.c.filter(function(x){ return x.on; }); if(s.length === 1 && cs.indexOf(s[0].cls) < 0) cs.push(s[0].cls); } });
   bx.cls = cs.length === 1 ? cs[0] : ''; bx.dayRow = {};
-  return bx.acts.map(function(a){ const r = actSolve(a, bx); if(bx.off[a.key] !== undefined) r.on = !bx.off[a.key]; if(r.err || r.ask) r.on = false; return r; });
+  const R = bx.acts.map(function(a){ const r = actSolve(a, bx); if(bx.off[a.key] !== undefined) r.on = !bx.off[a.key]; if(r.err || r.ask) r.on = false; return r; });
+  // 같은 날 결석 + 보강이면 보강 하나로 (줄은 숨김)
+  R.forEach(function(r){ if(r.s && r.v === 'absent' && R.some(function(q){ return q.on && q.s && q.s.id === r.s.id && q.d === r.d && q.v && q.v.status === 'bogang'; })) { r.on = false; r.drop = true; } });
+  return R;
 }
 function actReady(id) { return actRows(id).filter(function(r){ return r.on; }); }
 function actLine(r) {
@@ -8976,8 +8979,9 @@ function actLine(r) {
 function actHtml(id) {
   const bx = actBox[id]; if(!bx) return '';
   if(bx.st !== 'edit') return actDoneHtml(id);
-  const rows = actRows(id); if(!rows.length) return '';
+  const rows = actRows(id); if(!rows.length) return '';   // 줄 번호 = acts 번호
   return '<div class="ac-h">앱에서 바로 바꿀 것<span>확인을 눌러야 바뀌어요</span></div>' + rows.map(function(r, i){
+    if(r.drop) return '';
     const dis = !!(r.err || r.ask), P = r.ask || r.opts;
     return '<div class="ac-it' + (r.on ? ' on' : '') + (r.err ? ' bad' : '') + '"><button type="button" class="ac-row" aria-pressed="' + r.on + '"' + (dis ? ' disabled' : '') + ' onclick="actTog(\'' + escHtml(id) + '\',' + i + ')">'
       + '<span class="bx">' + (r.on ? '✓' : '') + '</span><span class="tx"><b>' + escHtml(r.who) + (r.cls && r.k !== 'move' && r.k !== 'add' ? '<i>' + escHtml(actShort(r.cls)) + '</i>' : '') + '</b><span>' + escHtml(r.what) + '</span>'
