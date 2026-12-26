@@ -1181,6 +1181,39 @@ span.sv-name{cursor:default}
 .cp-sch .tx{display:flex;flex-direction:column;gap:2px;min-width:0}
 .cp-sch .tx b{font-size:13.5px}
 .cp-sch .tx span{font-size:13px;color:var(--text2);overflow-wrap:anywhere}
+/* v1.35 메인 비서 — 앱에서 바로 바꿀 것 (전달 창 · 비서가 올린 「앱 변경」) */
+.ac{margin-top:12px}
+.ac:empty,#cp-also:empty{margin:0}
+.ac-h{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 8px;font-size:14.5px;font-weight:700}
+.ac-h span{font-size:13px;font-weight:500;color:var(--text2)}
+.ac-h span.ok{color:#6ee7b7}.ac-h span.er{color:#fca5a5}
+.ac-it{margin-top:8px;border:1px solid var(--border);border-radius:12px;background:var(--surface2)}
+.ac-it.on{border-color:rgba(79,156,249,.6);background:rgba(79,156,249,.1)}
+.ac-it.bad{border-style:dashed}
+.ac-row{display:flex;align-items:flex-start;gap:12px;width:100%;min-height:52px;padding:11px 14px;border:none;border-radius:12px;background:transparent;color:var(--text);font-family:inherit;text-align:left}
+button.ac-row{cursor:pointer}button.ac-row:disabled{cursor:default}
+.ac-row .bx{width:22px;height:22px;flex-shrink:0;display:flex;align-items:center;justify-content:center;border-radius:7px;border:1.5px solid var(--text2);font-size:14px;font-weight:800;color:#0d0f14}
+.ac-it.on .bx{background:var(--accent);border-color:var(--accent)}
+.ac-it.bad .bx,.ac-row:disabled .bx{border-color:var(--border2);color:var(--text2)}
+.ac-row .tx{display:flex;flex-direction:column;gap:2px;min-width:0;line-height:1.45}
+.ac-row b{font-size:15px}
+.ac-row b i{margin-left:6px;font-size:13px;font-style:normal;font-weight:500;color:var(--text2)}
+.ac-row .tx span{font-size:14px;overflow-wrap:anywhere}
+.ac-row .tx small{font-size:12.5px;color:var(--text2);overflow-wrap:anywhere}
+.ac-row .tx em{font-size:13px;font-style:normal;color:var(--yellow);overflow-wrap:anywhere}
+.ac-it.bad .tx em{color:#fca5a5}
+.ac-pk{display:flex;flex-wrap:wrap;gap:6px;padding:0 14px 12px 48px}
+.ac-pk .stage{min-height:36px;padding:5px 13px;border-radius:18px;font-size:13.5px;color:var(--text)}
+.ac-pk .stage.on{color:#8cc0ff}
+.ac-ft{display:flex;justify-content:flex-end;margin-top:10px}
+.ac-ft .btn:disabled{opacity:.5;cursor:default}
+.ac-ft .btn-ghost{border-color:var(--border2)}
+.ac-sent{margin-bottom:12px;font-size:14px;font-weight:600}
+#modal-compose .modal-footer{position:sticky;bottom:-26px;z-index:2;margin:14px 0 -12px;padding:10px 0 14px;background:var(--surface)}
+@media(max-width:640px){#modal-compose .modal-footer{bottom:calc(-16px - env(safe-area-inset-bottom));padding-bottom:calc(8px + env(safe-area-inset-bottom))}#modal-compose .modal-footer .btn{min-height:44px}#modal-compose .modal-footer .btn-primary{flex:1 1 auto}}
+.cp-sch.ac-also{margin-top:10px}
+.cp-sch.ac-also.on{border-color:var(--border2);background:var(--surface2)}
+.cp-sch.ac-also.on .bx{background:var(--text2);border-color:var(--text2)}
 .pb-prev{margin-top:8px;font-size:12.5px;line-height:1.6;color:var(--text2)}
 .pb-prev b{color:var(--text)}
 .pb-prev .bad{color:#fca5a5}
@@ -2195,8 +2228,9 @@ html.wg-wall .wg-panel{padding:14px;border:1px solid var(--border);border-radius
 <!-- COMPOSE (메인 비서에게 전달) -->
 <div class="modal-overlay" id="modal-compose">
   <div class="modal">
-    <div class="modal-title">📥 메인 비서에게 전달</div>
-    <textarea class="fi" id="cp-text" rows="5" placeholder="무엇이든 적거나 말하세요 (예: 다음 주 토요일 월내문 클리닉, 범위 문법 3영역)" oninput="cpClassify()"></textarea>
+    <div class="modal-title" id="cp-title">📥 메인 비서에게 전달</div>
+    <div id="cp-in">
+    <textarea class="fi" id="cp-text" rows="5" aria-label="메인 비서에게 할 말" placeholder="무엇이든 적거나 말하세요&#10;예: 김하늘 휴원, 박바다 32M 등록&#10;예: 다음 주 토요일 월내문 클리닉, 범위 문법 3영역" oninput="cpClassify()"></textarea>
     <div class="rts-row" style="margin-top:8px">
       <button class="btn btn-ghost" id="cp-mic" onclick="toggleDictation()">🎤 말하기</button>
       <label class="btn btn-ghost" style="cursor:pointer">📎 사진·파일<input type="file" id="cp-file" multiple accept="image/*,application/pdf,.doc,.docx,.hwp,.hwpx,.xls,.xlsx,.ppt,.pptx" style="display:none" onchange="cpAddFiles(this.files);this.value=''"></label>
@@ -2204,6 +2238,10 @@ html.wg-wall .wg-panel{padding:14px;border:1px solid var(--border);border-radius
     </div>
     <div id="cp-files" class="rts-row" style="margin-top:8px"></div>
     <div id="cp-sched" class="cp-sched" hidden></div>
+    </div>
+    <div id="cp-act" class="ac" data-act-box="cp" role="group" aria-label="앱에서 바로 바꿀 것"></div>
+    <div id="cp-also" hidden></div>
+    <div id="cp-cls">
     <div class="rts-title" style="margin-top:16px">메인 비서 분류 <span class="wk-sub" style="font-weight:400">— 틀리면 눌러서 고치세요</span></div>
     <div class="cs-lbl" style="margin-bottom:4px">담당</div>
     <div id="cp-owner" class="rt-pick" style="flex-wrap:wrap"></div>
@@ -2211,8 +2249,10 @@ html.wg-wall .wg-panel{padding:14px;border:1px solid var(--border);border-radius
     <input class="fi" id="cp-task" placeholder="할 일 한 줄 (자동으로 채워져요)" oninput="cpTaskTouched=true">
     <div class="cs-lbl" style="margin:12px 0 4px">마감</div>
     <div class="rts-row"><input type="date" class="fi fi-sm" id="cp-due" onchange="cpDueTouched=true"><span id="cp-due-quick" class="rt-pick"></span></div>
+    </div>
     <div class="modal-footer">
-      <button class="btn btn-ghost" onclick="closeModal('modal-compose')">닫기</button>
+      <button class="btn btn-ghost" id="cp-undo" onclick="actUndo('cp')" hidden>되돌리기</button>
+      <button class="btn btn-ghost" id="cp-close" onclick="closeModal('modal-compose')">닫기</button>
       <button class="btn btn-primary" id="cp-send" onclick="sendCompose()">전달하기</button>
     </div>
   </div>
@@ -2460,7 +2500,7 @@ html.wg-wall .wg-panel{padding:14px;border:1px solid var(--border);border-radius
 <div class="toast" id="toast"></div>
 
 <script>
-const APP_VERSION = '1.34.0';
+const APP_VERSION = '1.35.0';
 // v1.30~ 바탕화면 위젯 화면 — 주소에 ?widget=1 (맨 아래 「바탕화면 위젯」)
 const WG = /[?&]widget=1(&|$)/.test(location.search);
 const WG_ISSUB = WG && /[?&]sub=(KG6|G5TFS)(&|$)/.test(location.search);   // 앱·위젯이 다른 반을 받아 두는 보이지 않는 작은 창
@@ -5016,10 +5056,12 @@ function stuMenu(ev, id, inactive) {
     ? [{label: '↩︎ 복원', fn: function(){ restoreStudent(id); }}, {label: '🗑 삭제', danger: true, fn: function(){ deleteStudent(id); }}]
     : [{label: '📇 학생 카드 열기', fn: function(){ openStudentDetail(id); }}, {label: '🙈 숨기기 (나중에 복원)', fn: function(){ hideStudent(id); }}, {label: '🗑 삭제', danger: true, fn: function(){ deleteStudent(id); }}]);
 }
+let stuDetailSid = '';
 function openStudentDetail(sid) {
   if(spEditSid && spEditSid !== sid) spEditSid = '';
   const s = (students[currentClass]||[]).find(st=>st.id===sid);
   if(!s) return;
+  stuDetailSid = sid;
   document.getElementById('student-list-view').style.display='none';
   const detail = document.getElementById('student-detail-view');
   detail.style.display='block';
@@ -6704,6 +6746,7 @@ function aivRender() {
   const body = document.getElementById('aiv-body');
   body.innerHTML = '<div class="aiv-msg">불러오는 중…</div>';
   if(!fid) { body.innerHTML = '<div class="aiv-msg">파일 주소를 알 수 없어요</div>'; return; }
+  if(isActFile(cur)) { body.innerHTML = '<div style="padding:0 16px 16px">' + actAiSlot(r, cur) + '</div>'; actFill(body); return; }
   const my = aiv;
   aiFetchFile(fid).then(function(d){ if(aiv === my) return aiRenderInto(body, d, false); })
     .catch(function(e){ if(aiv !== my) return;
@@ -6787,6 +6830,8 @@ function chatThreadHtml(r) {
     if(isChatFile(x)) {
       const live = i === lastAiChat && !answeredAfter(i) && r['상태'] !== '수정 요청';
       h += '<div class="ch-row ai"><div class="ch-av">🤖</div><div class="ch-bub ai"' + (fid ? ' data-chat-fid="' + escHtml(fid) + '" data-iid="' + escHtml(r.id) + '"' + (live ? ' data-live' : '') : '') + '><span class="ch-dim">불러오는 중…</span></div></div>';
+    } else if(isActFile(x)) {
+      h += '<div class="ch-row ai"><div class="ch-av">⚙️</div><div class="ch-res" style="cursor:default">' + (x.u === actAiFile(r).u ? actAiSlot(r, x) : '<div class="ch-lbl">앱 바꾸기 — 앞에 올린 것</div>') + '</div></div>';
     } else if(isFolderRes(x)) {
       h += '<div class="ch-row ai"><div class="ch-av">📁</div><div class="ch-res" onclick="closeModal(\'modal-chat\');goTab(\'report\')"><div class="ch-lbl">결과물</div><b>' + escHtml(aiCleanTitle(x.t)) + '</b><span class="ch-open">📁 리포트 탭에서 학생별로 보기</span></div></div>';
     } else {
@@ -6826,7 +6871,7 @@ function chatRender(force) {
     ? '<button class="btn btn-primary btn-sm" onclick="setInboxField(\'' + r.id + '\',\'상태\',\'완료\');renderConfirmBox();chatRender(true)">✓ 확인 완료</button>' : '';
   const list = document.getElementById('ch-list');
   list.innerHTML = chatThreadHtml(r);
-  chatAiFill(list); chatPrevFill(list);
+  chatAiFill(list); chatPrevFill(list); actFill(list);
   setTimeout(chatScrollEnd, 30);
 }
 async function chatSend(iid, text) {
@@ -7590,12 +7635,12 @@ let cpOwner = '미분류', cpOwnerTouched = false, cpTaskTouched = false, cpDueT
 // owner·prefix: 조직도에서 '이 비서에게 맡기기'로 열 때 담당·말머리 미리 채움
 function openCompose(owner, prefix) {
   cpOwner = owner || '미분류'; cpOwnerTouched = !!owner; cpTaskTouched = cpDueTouched = false; cpFiles = [];
-  cpSched = null; cpSchedOn = false; cpSchedTouched = false; renderCpSched();
+  cpSched = null; cpSchedOn = false; cpSchedTouched = false; cpBoth = null; cpLeft = cpRest = ''; actBoxSet('cp', []); renderCpSched();
   ['cp-text','cp-task','cp-due'].forEach(function(id){ document.getElementById(id).value = ''; });
   if(prefix) document.getElementById('cp-text').value = prefix;
   document.getElementById('cp-mic-msg').textContent = '';
   document.getElementById('cp-send').disabled = false; document.getElementById('cp-send').textContent = '전달하기';
-  renderCpOwner(); renderCpFiles(); renderCpDueQuick();
+  renderCpOwner(); renderCpFiles(); renderCpDueQuick(); actDraw('cp');
   document.getElementById('modal-compose').classList.add('open');
   setTimeout(function(){ document.getElementById('cp-text').focus(); }, 50);
 }
@@ -7613,11 +7658,13 @@ function renderCpDueQuick() {
 function cpClassify() {
   const text = document.getElementById('cp-text').value;
   cpSched = cpSchedDetect(text);
-  if(!cpSchedTouched) cpSchedOn = !!(cpSched && cpSched.strong);
+  cpActRead(text);
+  if(!cpSchedTouched) cpSchedOn = !!(cpSched && cpSched.strong) && !(/상담|개인|기타/.test(cpSched.k) && actBox.cp.acts.length);   // 「여행이라 결석」 「통화함」은 내 일정이 아님
   renderCpSched();
-  if(!cpOwnerTouched) { cpOwner = (cpSched && cpSched.strong && schedOwnerFor(cpSched.k, cpSched.g)) || classifyOwner(text); renderCpOwner(); }
+  if(!cpOwnerTouched) { cpOwner = (cpSched && cpSched.strong && schedOwnerFor(cpSched.k, cpSched.g)) || (cpActAsk(text) ? '업무' : '') || classifyOwner(text); renderCpOwner(); }
   if(!cpTaskTouched) document.getElementById('cp-task').value = summarizeTask(text);
   if(!cpDueTouched) { document.getElementById('cp-due').value = parseDueKo(text); renderCpDueQuick(); }
+  actDraw('cp');
 }
 // 음성: 브라우저 받아쓰기 (안 되면 키보드 🎤 받아쓰기 안내)
 let dictRec = null, dictOn = false;
@@ -7646,6 +7693,7 @@ function renderCpFiles() {
     return '<span class="cp-file">' + (f.file.type.indexOf('image') === 0 ? '🖼️' : '📄') + '<span>' + escHtml(f.file.name) + '</span>'
       + (f.status ? '<b>' + escHtml(f.status) + '</b>' : '<a href="#" onclick="cpFiles.splice(' + i + ',1);renderCpFiles();return false" style="color:var(--text3)">✕</a>') + '</span>';
   }).join('');
+  if(actBox.cp) cpActSync();
 }
 function readAsDataUrl(file) { return new Promise(function(res, rej){ const fr = new FileReader(); fr.onload = function(){ res(String(fr.result)); }; fr.onerror = rej; fr.readAsDataURL(file); }); }
 // 사진은 긴 쪽 1600px JPEG로 줄여서 보냄 (휴대폰 사진이 너무 커서)
@@ -7674,7 +7722,10 @@ async function uploadOne(file) {
 async function sendCompose() {
   const text = document.getElementById('cp-text').value.trim();
   if(!text && !cpFiles.length) { showToast('전달할 내용을 적거나 파일을 넣어주세요','e'); return; }
+  if(actBox.cp.st !== 'edit') return;
   if(dictOn) { try { dictRec.stop(); } catch(e) {} }
+  const act = actReady('cp');
+  if(act.length && !cpActAlso()) { cpActGo(text); return; }   // 앱만 바꾸고 끝
   const btn = document.getElementById('cp-send');
   btn.disabled = true; btn.textContent = '보내는 중...';
   const urls = [];
@@ -7688,7 +7739,7 @@ async function sendCompose() {
   } catch(e) {
     const m = String(e.message||'');
     showToast('첨부 올리기 실패 — ' + (/DriveApp|permission|권한/i.test(m) ? '구글 드라이브 권한 승인이 아직 안 됐어요' : m), 'e');
-    btn.disabled = false; btn.textContent = '전달하기';
+    btn.disabled = false; cpActSync();
     cpFiles.forEach(function(f){ if(f.status !== '✓') f.status = ''; }); renderCpFiles();
     return;
   }
@@ -7696,9 +7747,10 @@ async function sendCompose() {
   const rec = {id:newId('I'), '반구분':'', '시각':nowStamp(), '내용':text, '첨부':urls.join(' '), '담당':cpOwner,
     '마감':due, '상태':'접수', '메모':document.getElementById('cp-task').value.trim()};
   if(sc) rec['내용'] = (text ? text + '\n' : '') + '📅 달력에 넣음 — ' + cpSchedDesc(sc);
+  if(act.length) rec['내용'] += '\n⚙️ 앱에서 이미 바꿈 — ' + act.map(actLine).join(', ');
   inboxItems.push(rec);
   const schedMsg = sc ? cpSchedSave(sc, rec, text) : '';
-  closeModal('modal-compose');
+  if(act.length) { actBox.cp.sent = cpOwner; actApply('cp'); } else closeModal('modal-compose');
   if(document.getElementById('tab-work').classList.contains('active')) renderWork();
   if(orgActive()) renderOrg();
   renderBriefCard();
@@ -8276,6 +8328,7 @@ function renderCpSched() {
   el.hidden = false;
   el.innerHTML = '<button type="button" class="cp-sch' + (cpSchedOn ? ' on' : '') + '" aria-pressed="' + cpSchedOn + '" onclick="cpSchedOn=!cpSchedOn;cpSchedTouched=true;renderCpSched()">'
     + '<span class="bx">' + (cpSchedOn ? '✓' : '') + '</span><span class="tx"><b>📅 달력에도 넣기</b><span>' + escHtml(cpSchedDesc(cpSched)) + '</span></span></button>';
+  if(actBox.cp) cpActSync();
 }
 // 일정 이름: 날짜·시간 말과 학생 이름을 뺀 첫 줄
 function schedCleanTitle(text, st) {
@@ -8307,6 +8360,781 @@ function cpSchedSave(c, rec, text) {
   rebuildSched();
   try { renderSchedCard(); planRefresh(); } catch(e) {}
   return ' · 📅 ' + mdLabel(c.d, true) + ' 달력에 넣음';
+}
+
+/* ═══════════════════════════════════════════════════════
+   v1.35 메인 비서 — 말한 대로 앱 바꾸기
+   "김하늘 휴원, 박바다 32M 등록" → 바뀔 것을 먼저 보여 주고, 확인을 눌러야 바뀜
+   - 명단(휴원 · 복귀 · 등록 · 반 이동) · 출석(출석 · 지각 · 결석 · 보강) · 숙제(해 옴 · 안 해 옴) · 학생 기록
+   - 글 읽기(actParse)는 이 기기에서 바로 (AI를 쓰지 않음). 못 읽은 말은 업무 비서가 「[작업 id] 앱 변경」 파일로 올리고, 같은 카드에서 확인
+   - 바꾸는 일은 그 반 데이터가 있는 창에서(actWin), 저장은 postToSheets → 늘 앱 창의 줄 하나로
+   - 한 일은 op로 남겨 두어 [되돌리기] · 서버가 받지 않으면 화면도 원래대로
+═══════════════════════════════════════════════════════ */
+function actWin(t) { return t === currentClass ? (wgReadyNow() ? window : null) : workWin(); }
+// 이 창의 반 학생 (숨긴 학생 포함)
+function actStuList() { return (students[currentClass] || []).map(function(s){ return {id: s.id, name: s.name, n: cpBare(s.name), cls: s.cls, t: currentClass, on: s.active !== false}; }); }
+function actRoster() { return ['KG6', 'G5TFS'].reduce(function(a, t){ const w = actWin(t); return w ? a.concat(w.actStuList()) : a; }, []); }
+function actClasses() {
+  return ['KG6', 'G5TFS'].reduce(function(a, t){
+    const w = actWin(t);
+    return a.concat((w ? w.getAllClasses() : CLASS_CONFIG[t].classes).map(function(c){
+      const m = String(c).match(/(\d{2})([A-Za-z]*)$/) || [];
+      return {c: c, t: t, num: m[1] || '', day: (m[2] || '').toUpperCase(), dow: (w || window).getClassDayOfWeek(c)};
+    }));
+  }, []);
+}
+function actShort(c) { return String(c || '').replace(/^G[56]-/, ''); }
+function actTrackOf(c) { const x = actClasses().find(function(y){ return y.c === c; }); return x ? x.t : ''; }
+
+/* ── 글 읽기 ── */
+const ACT_CLSK = {'티에이치': 'TH', '티유': 'TU', '에스에이': 'SA', '엠': 'M', '에프': 'F'};
+const ACT_SUR = '김이박최정강조윤장임한오서신권황안송류유전홍고문양손배백허남심노하곽성차주우구민진지엄채원천방공현함변염여추도소석선설마길연위표명기라왕금옥육인맹제모탁국은편용예봉경사부복태목형두음빈온호범';
+const ACT_NONAME = /^(새로|새로운|신규|신입|신입생|학생|학생들|학생이|새학생|아이|오늘|내일|모레|어제|이번|이번주|다음|다음주|지난|부터|명단|명단에|추가|등록|그리고|우리|친구|한명|두명|세명|네명|전원|모두|전체|나머지|전부|이동|결석|지각|출석|보강|숙제|휴원|퇴원|복귀|기록|메모|어머님|아버님|학부모|선생님|원장님|안내|안내문|문자|상담|시험|재시험|단어|독해|문법|영어|정규|정규반|내신|수업|이제|방금|지금|주세요|부탁|성적|점수|자료|교재|화면|일정|회의|이름|이고|이랑|하고|해주|해서|인데|하는|있는|없는|온|옴|명|반|에|으로|로|이|가|은|는|을|를|도|와|과)$/;
+const ACT_NOUN = /(?:문제지|시험지|성적표|시간표|안내문|안내장|답안지|정답지|해설지|오답지|학습지|활동지|유인물|교재비|수업료|단어장|숙제장|점검표|진도표|계획표|평가표|평가지|안건지|보고서|신청서|동의서|출석부|이름표|문법책|단어책|독해책|과학책|교과서|문제집|교재|노트|공지|방학|서류|신청|정리|조정|기타|원장|주간|전화|연락|고민|차량|구두|주소|번호|연락처|이메일|방송|기출|모의|유형|한글|영상|사진|파일|표지|주제|지문|본문|문장|문항|문제|해설|정답|오답|진도|범위|과제|주말|평일|아침|저녁|오전|오후|이유|사유|기간|기한|마감|예약|신청자|인원|한번|두번|이거|이것|여기|거기|저거|조금|정도|계속|아직|바로|다시|같이|지난주|이번달|다음달|공휴일|성탄절|설연휴|설날|신정|추석|현충일|한글날|선거일|임시|정기|주말반|특강|보충|클리닉)$/;
+const ACT_JOSA = '(?:이가|이는|이도|이랑|이를|이만|이의|이하고|이|가|은|는|도|랑|와|과|를|을|의|만|에게|한테|하고|님|학생|양|군)';
+const ACT_WHO = '(?:어머님|어머니|엄마|아버님|아버지|아빠|학부모님?|부모님|할머니|할머님)';
+// 동작 말 — 앞에 있는 것이 먼저 (같은 자리에서는 긴 것)
+const ACT_KW = [
+  ['in', /다시\s*(?:다녀|다님|다니|다닌|나와|나옴|나온|등록|시작)|재등록|복귀|복원|돌아(?:옴|왔|와|온)/y],
+  ['out', /휴원|퇴원|휴강생?|종강생|그만\s*(?:둠|둔|뒀|둬|두)|안\s*다(?:녀|님|닌|니)|명단에서\s*(?:빼|빠|제외|지워|삭제|내려)|숨(?:겨|김)/y],
+  ['move', /(?:반을?\s*)?옮(?:겨|김|긴|기|겼|길)|(?:반\s*)?이동|반을?\s*(?:변경|바꿔|바꿈|바꾸|바뀜|바뀌|바뀐|바꼈)/y],
+  ['bo', /보강/y],
+  ['add', /(?:신규|새로)\s*등록|등록|추가|입학|입반|새로\s*(?:왔|옴|와|온|들어(?:왔|옴|온|와|오))|들어(?:왔|옴|온|와|오)|배정/y],
+  ['absent', /결석|(?:안|못)\s*(?:왔|옴|와|온)/y],
+  ['late', /지각|늦게\s*(?:왔|옴|와|온)/y],
+  ['present', /(?:다|모두|전원)\s*(?:왔|옴)|출석|등원/y],
+  ['hw0', /(?:안|못)\s*(?:해\s*(?:왔|옴|와|온)|했|함|냈|냄|가져\s*(?:왔|옴|와|온))|미완성|미완|미제출/y],
+  ['hw1', /(?:(?:다|전부|모두)\s*)?(?:해\s*(?:왔|옴|온)|완성|완료|제출)|(?:다|전부|모두)\s*(?:했|함|냈|냄)/y],
+  ['ex', /빼고|제외하고|제외|말고/y]
+];
+// 동작 말 뒤에 이어질 수 있는 말끝 — 이것 말고 다른 말이 오면(「휴원 안내문」 「결석 많아서」) 앱 바꾸기로 보지 않음
+const ACT_END = ['예정', '이라고', '라고', '처리', '반영', '체크', '표시', '입력', '저장', '확정', '완료', '신청', '생', '으로', '로', '해주세요', '해주십시오', '해줘요', '해줘', '해줄래', '해두', '해둬', '해놔', '해라', '해요', '하기로', '하기', '하고', '하자', '하심', '하셨', '하신대요', '하신대', '하였', '한대요', '한대', '한다고', '한다', '할게요', '할게', '합니다', '해', '하', '했', '함', '됩니다', '되었', '된대', '됨', '됐', '돼', '시켜', '바꿔', '바꾸', '고쳐', '고치', '수정', '변경', '부탁해요', '부탁해', '부탁드려요', '부탁드립니다', '부탁드려', '부탁', '드립니다', '줘요', '줘', '주세요', '주십시오', '줄래', '둬', '놔', '어요', '아요', '습니다', '입니다', '이에요', '예요', '이야', '이래요', '이래', '이고', '네요', '대요', '지요', '는데요', '는데', '은데', '다고', '고요', '간대', '간다고', '간다', '갔', '감', '음', '임', '네', '대', '다', '고', '어', '아', '요', '지', '가', '님', '온', '옴', '왔']
+  .sort(function(a, b){ return b.length - a.length; });
+const ACT_LATER = { test: function(x){ return /까지만|까지\s*(?:만\s*)?(?:다니|하고|나오|나온|듣)|예정|고민|생각\s*중|수도\s*있|할지|같아|같음|\d{1,2}\s*월\s*(?:말|초|중순)|다음\s*(?:달|주)|월말|이번\s*달/.test(x) || (/부터/.test(x) && !/(?:오늘|지금|이제)\s*부터/.test(x)); } };
+const ACT_FUT = /예정|한대|하신대|못\s*온|안\s*온|할\s*거|할거|내일|모레|다음|부터|미리/;
+const ACT_HW = {
+  G5TFS: [['VOC HW', /VOC(?:\s*HW)?|단어/iy], ['Sci HW', /Sci(?:ence)?(?:\s*HW)?|과학|사이언스/iy], ['GR 오답노트', /(?:(?:GR|문법)\s*)?오답\s*(?:노트|정리)?/iy], ['Adv Reading HW', /Adv(?:anced)?(?:\s*(?:Reading|RC))?(?:\s*HW)?|Reading|리딩|독해/iy],
+    ['GR HW', /GR(?:ammar)?(?:\s*HW)?|문법/iy], ['Novel HW', /Novel(?:\s*HW)?|노블|소설/iy], ['Review+ Grammar', /Review\s*\+?(?:\s*Grammar)?|리뷰\s*(?:플러스|\+)?/iy]],
+  KG6: [['root_front', /(?:어휘\s*)?(?:Root|루트)/iy], ['vocab_activity', /(?:어휘\s*)?(?:Activity|액티비티)/iy], ['reading_word', /(?:독해\s*)?단어\s*찾기/iy], ['reading_topic', /(?:독해\s*)?TMP/iy], ['reading_para', /(?:독해\s*)?(?:문단\s*)?영작/iy],
+    ['gram_note', /(?:문법\s*)?개념\s*노트/iy], ['gram_book_err', /(?:문법\s*)?책\s*오답/iy], ['gram_exam_err', /(?:문법\s*)?시험지\s*오답/iy], ['naesin_err', /(?:내신|월내문)\s*오답/iy], ['gram_q', /문법\s*문제(?:\s*풀이)?/iy], ['naesin_q', /내신\s*문제(?:\s*풀이)?/iy],
+    ['reading_word,reading_topic,reading_para', /독해|Reading\s*Core|리딩/iy], ['gram_q,gram_note,gram_book_err,gram_exam_err', /문법/iy], ['root_front,vocab_activity', /어휘|단어/iy], ['naesin_err,naesin_q', /내신(?:기출)?/iy], ['gram_book_err,gram_exam_err,naesin_err', /오답(?:\s*노트)?/iy]]
+};
+const ACT_DOW = '일월화수목금토';
+
+function actClsTokens(t, CL) {
+  const out = [], hit = function(num, f){ const a = CL.filter(function(x){ return x.num === num && f(x); }); return a.length === 1 ? a[0] : null; };
+  const add = function(i, e, x, bare){ if(x && !out.some(function(o){ return i < o.e && e > o.i; })) out.push({k: 'cls', i: i, e: e, c: x.c, t: x.t, bare: !!bare}); };
+  const run = function(re, f){ let m; while((m = re.exec(t))) { if(!/\d$/.test(t.slice(0, m.index))) f(m, t.slice(0, m.index)); } };
+  // 43TH · G5-43TH · 43 th · 43티에이치
+  run(/(?:G\s*[56]\s*-?\s*)?(\d{2})\s*-?\s*(티에이치|티유|에스에이|엠|에프|TH|TU|SA|[MTWFS])(?![A-Za-z])/gi, function(m){
+    const d = (ACT_CLSK[m[2]] || m[2]).toUpperCase();
+    add(m.index, m.index + m[0].length, hit(m[1], function(x){ return x.day === d; }) || hit(m[1], function(x){ return d.length === 1 && x.day.charAt(0) === d; }));
+  });
+  // 43목 · 43 목요일반 (12/31 금요일 같은 날짜는 아님)
+  run(/(\d{2})\s*([월화수목금토])(?:요일)?(?![가-힣])|(\d{2})\s*([월화수목금토])(?:요일)?(?=\s*반|에|은|는|이|의|로|으로|도)/g, function(m, bf){
+    const num = m[1] || m[3], w = ACT_DOW.indexOf(m[2] || m[4]);
+    if(+num <= 31 && /(?:[\/.\-]|월)\s*$/.test(bf)) return;
+    add(m.index, m.index + m[0].length, hit(num, function(x){ return x.dow === w; }));
+  });
+  // 43반 · G5-43
+  run(/(?:G\s*[56]\s*-?\s*)?(\d{2})(?=\s*반)|G\s*[56]\s*-\s*(\d{2})(?![\dA-Za-z])/gi, function(m){ add(m.index, m.index + m[0].length, hit(m[1] || m[2], function(){ return true; })); });
+  // 46으로 (옮기기·등록에서만)
+  run(/(\d{2})(?=\s*(?:으로|로|에서)(?:\s|$))/g, function(m){ add(m.index, m.index + m[0].length, hit(m[1], function(){ return true; }), true); });
+  // 「43TH 반」의 '반'까지 (「43TH 반 이동」의 반은 빼고)
+  out.forEach(function(o){ const m = t.slice(o.e).match(/^\s*반(?!\s*(?:이동|변경|을?\s*(?:바|옮)))(?=[^가-힣]|에|으로|로|의|은|는|이|도|$)/); if(m) o.e += m[0].length; });
+  return out;
+}
+function actDateTokens(t) {
+  const out = [], b = parseYmd(todayYmd()), re = /(\d{1,2})\s*월\s*(\d{1,2})\s*일|(\d{1,2})\s*\/\s*(\d{1,2})(?!\d)|(그저께|그제|어제|오늘|내일|모레)|(지지난|지난|저번|이번|다다음|다음)?\s*(주)?\s*([일월화수목금토])요일|(지지난|지난|저번|이번|다다음|다음)\s*주(?!말)/g;
+  // 말한 날짜는 오늘에서 가장 가까운 해로 (1월에 말하는 12/31은 지난해)
+  const near = function(mo, d){
+    let best = '', gap = 1e12;
+    [-1, 0, 1].forEach(function(k){ const x = new Date(b.getFullYear() + k, mo - 1, d); if(x.getMonth() !== mo - 1) return; const g = Math.abs(x - b); if(g < gap) { gap = g; best = ymd(x); } });
+    return best;
+  };
+  let m;
+  while((m = re.exec(t))) {
+    const o = {k: 'date', i: m.index, e: m.index + m[0].length, d: '', w: -1, pre: '', wk: false};
+    if(m[1] || m[3]) {
+      if(m[3] && /\d$/.test(t.slice(0, m.index))) continue;
+      o.d = near(+(m[1] || m[3]), +(m[2] || m[4])); if(!o.d) continue;
+      const p = t.slice(o.e).match(/^\s*\(?[일월화수목금토](?:요일)?\)?(?![가-힣])|^\s*[일월화수목금토]요일/); if(p) { o.e += p[0].length; re.lastIndex = o.e; }
+    } else if(m[5]) o.d = addDays(todayYmd(), {'그저께': -2, '그제': -2, '어제': -1, '오늘': 0, '내일': 1, '모레': 2}[m[5]]);
+    else if(m[9]) o.off = {'지지난': -14, '지난': -7, '저번': -7, '이번': 0, '다음': 7, '다다음': 14}[m[9]];
+    else { o.w = ACT_DOW.indexOf(m[8]); o.pre = m[6] || ''; o.wk = !!m[7]; while(/\s/.test(t[o.i])) o.i++; }
+    out.push(o);
+  }
+  return out;
+}
+// 요일만 말한 날짜 → 지난 일이면 지난 요일, 앞일이면 다음 요일
+function actDay(o, fut) {
+  if(!o || o.off !== undefined) return ''; if(o.d) return o.d;   // 「이번 주」는 그 반 수업 날로 (actSolve)
+  const today = todayYmd(), cur = (parseYmd(today).getDay() + 6) % 7; let df = (o.w + 6) % 7 - cur;
+  if(o.wk) df += {'지지난': -14, '지난': -7, '저번': -7, '다음': 7, '다다음': 14}[o.pre] || 0;
+  else if(o.pre === '지난' || o.pre === '저번') { if(df >= 0) df -= 7; }
+  else if(o.pre === '다음') { if(df <= 0) df += 7; }
+  else if(!o.pre) { if(fut && df < 0) df += 7; else if(!fut && df > 0) df -= 7; }
+  return addDays(today, df);
+}
+function actStuTokens(t, ROS, skip) {
+  const by = {}, out = [];
+  const put = function(k, s, full){ const x = by[k] = by[k] || {full: [], part: []}, a = full ? x.full : x.part; if(a.indexOf(s) < 0) a.push(s); };
+  ROS.forEach(function(s){
+    const b = s.n.replace(/\([^)]*\)/g, '').trim(); if(b.length < 2) return;
+    put(s.n, s, true); put(b, s, true);
+    if(/^[가-힣]{3}$/.test(b)) put(b.slice(1), s, false);
+  });
+  // 세 글자가 다 이름인데 「○○」+이 로도 읽히면 둘 다 (어느 학생인지 물음)
+  Object.keys(by).forEach(function(k){ const p = /^[가-힣]{2}이$/.test(k) && by[k].full.length && by[k.slice(0, 2)]; if(p) p.part.forEach(function(s){ put(k, s, false); }); });
+  const busy = function(i, e){ return out.concat(skip).some(function(x){ return i < x.e && e > x.i; }); };
+  const tail = new RegExp('^(?:이?\\s*' + ACT_WHO + '|' + ACT_JOSA + ')(?![가-힣])|^(?:이?\\s*' + ACT_WHO + '|이?학생|이?하고|이?랑|이?한테)');
+  Object.keys(by).sort(function(a, b){ return b.length - a.length; }).forEach(function(k){
+    const x = by[k], c = x.full.concat(x.part.filter(function(y){ return x.full.indexOf(y) < 0; })); let i = -1;
+    while((i = t.indexOf(k, i + 1)) >= 0) {
+      const e = i + k.length, af = t.slice(e);
+      if(busy(i, e)) continue;
+      if(/[가-힣]$/.test(t.slice(0, i)) && !skip.some(function(o){ return o.e === i; })) continue;
+      if(!(x.full.length && k.length >= 3) && /^[가-힣]/.test(af) && !tail.test(af)) continue;
+      out.push({k: 'stu', i: i, e: e, txt: k, c: c});
+    }
+  });
+  return out;
+}
+// 등록할 새 이름 — 명단에 없는 두세 글자 이름
+function actNewName(w) {
+  w = String(w || '').trim();
+  const p = (w.match(/\([^)]*\)$/) || [''])[0]; let n = p ? w.slice(0, -p.length) : w;
+  if(!/^[가-힣]{2,7}$/.test(n) || ACT_NONAME.test(n) || ACT_NOUN.test(n)) return '';
+  if(n.length >= 4) n = n.replace(/(?:이라는|이라고|라는|이랑|이하고|하고|에게|한테|이가|이는|이도|이를|이만|학생|이|가|은|는|을|를|도|랑|와|과|님|만|의)$/, '') || n;
+  if(n.length < 2 || n.length > 4 || ACT_NONAME.test(n) || ACT_NOUN.test(n) || ACT_SUR.indexOf(n.charAt(0)) < 0) return '';
+  if(n.length === 4 && !/^(남궁|황보|제갈|선우|독고|사공)/.test(n)) return '';
+  return n + p;
+}
+// 글 → {acts: 바꿀 것, left: 앱 바꾸기가 아닌 나머지 말}
+function actParse(text) {
+  const src = String(text || ''), t = src.replace(/[！-～]/g, function(c){ return String.fromCharCode(c.charCodeAt(0) - 0xfee0); }).replace(/[\u00a0\u3000]/g, ' ');
+  const out = {acts: [], left: '', rest: ''}; if(!t.trim() || t.length > 1500) return out;   // 긴 글은 비서가 읽음
+  const CL = actClasses(), ROS = actRoster(), cls = actClsTokens(t, CL);
+  const free = function(list, a){ return a.filter(function(x){ return !list.some(function(o){ return x.i < o.e && x.e > o.i; }); }); };
+  const dates = free(cls, actDateTokens(t)), stu = actStuTokens(t, ROS, cls.concat(dates));
+  const tok = cls.concat(dates, stu), at = {}; tok.forEach(function(o){ at[o.i] = o; });
+  const cover = new Uint8Array(t.length), mark = function(i, e){ for(; i < e; i++) cover[i] = 1; };
+  const josa = new RegExp('^\\s?(?:' + ACT_JOSA + '|에서|에|으로|로|부터|까지)(?![가-힣])');
+  tok.forEach(function(o){ mark(o.i, o.e); const m = t.slice(o.e).match(josa); if(m) mark(o.e, o.e + m[0].length); });
+  let seg = null;
+  const kwAt = function(p){
+    let best = seg.grp && /[왔옴]/.test(t[p]) ? {k: 'present', i: p, e: p + 1} : null;   // 나머지는 왔어
+    ACT_KW.forEach(function(q){ q[1].lastIndex = p; const m = q[1].exec(t); if(m && (!best || m[0].length > best.e - best.i)) best = {k: q[0], i: p, e: p + m[0].length}; });
+    return best;
+  };
+  // 동작 말 뒤가 말끝 · 쉼표 · 줄 끝 · 다음 학생/반인지
+  const tail = function(p){
+    const from = p;
+    for(;;) {
+      while(t[p] === ' ') p++;
+      if(p >= t.length || t[p] === '\n' || /[,.;:·|\/()!~…"'“”‘’\-–—→&+]/.test(t[p])) return {ok: true, e: p};
+      if(t[p] === '?') return {ok: false};
+      if(at[p]) return {ok: true, e: p};
+      const end = ACT_END.find(function(x){ return t.startsWith(x, p); });
+      if(end && !(at[p + end.length] === undefined && /[가-힣]/.test(t[p + end.length] || '') && !ACT_END.some(function(x){ return t.startsWith(x, p + end.length); }))) { p += end.length; continue; }
+      if(/고$/.test(t.slice(from, p).trim())) { const q = t.slice(p).match(/^(?:어머님|아버님|학부모님?)?(?:께서|이|한테서?)?\s*(?:연락|전화|문자|카톡|말씀|얘기|이야기)(?:이|을|를|가)?\s*(?:왔|옴|받|하|주|드)[가-힣]*/); if(q) { p += q[0].length; continue; } }
+      const said = t.slice(from, p).trim(), rest = t.slice(p);
+      if(t[p - 1] === ' ' && /(?:어|어요|아요|음|함|임|됨|니다|대|대요|다|네|네요|줘|줘요|세요|는데|는데요|은데|고)$/.test(said) && !(/고$/.test(said) && /^(?:싶|있|말|나서|보)/.test(rest)) && !/^(?:치|하면|면)/.test(rest)) return {ok: true, e: p};
+      const c = rest.match(/^(그리고|또|및|근데|그런데|하지만|숙제|나머지|전원|모두)(?![가-힣]*[가-힣]{3})/); if(c) return {ok: true, e: p};
+      // 다음 새 학생 이름 ("… 휴원 박바다 32M 등록")
+      const w = t.slice(p).match(/^[가-힣]+(?:\([^)]*\))?/); if(w && /등록|추가|입학|입반|배정|들어(?:왔|옴|온|오)/.test(t.slice(p)) && t[p - 1] === ' ' && actNewName(w[0]).length >= 3) return {ok: true, e: p};
+      return {ok: false};
+    }
+  };
+  const ctx = {cls: null, date: null, last: [], hw: false};
+  let head = null;
+  const fresh = function(p){ seg = {p: p, tok: [], grp: '', ex: [], items: [], no: null, hw: false}; };
+  const pick = function(k){ return seg.tok.filter(function(o){ return o.k === k; }); };
+  const words = function(a, b){ let s = ''; for(let i = a; i < b; i++) s += cover[i] ? ' ' : t[i]; return s; };
+  const push = function(a){ a.at = seg.p; out.acts.push(a); };
+  const emit = function(k, kwI, end){
+    const S = pick('stu'), C = pick('cls'), D = pick('date'), said = t.slice(seg.p, end), later = ACT_LATER.test(said), fut = ACT_FUT.test(said);
+    const full = C.filter(function(o){ return !o.bare; }), lead = !!C.length && (!S.length || C[0].i < S[0].i);
+    const near = function(o){ let x = null; full.forEach(function(q){ if(lead && q.i < o.i) x = q; if(!lead && !x && q.i > o.i) x = q; }); return (x || full[0] || {}).c || ''; };
+    if(!seg.grp && !S.length && full.length && (k === 'hw0' || k === 'hw1' || (k === 'present' && /다|모두|전원/.test(t.slice(kwI, end))))) seg.grp = 'all';
+    const by = S.length || head ? S : actLeft(words(seg.p, kwI)) ? [] : ctx.last, n0 = out.acts.length;
+    if(!by.length && !seg.grp && !head && k !== 'add') {
+      const w = (words(seg.p, kwI).match(/[가-힣A-Za-z0-9]+/g) || []).filter(function(x){ return !/^(학생|학생이|이제|오늘|반|숙제)$/.test(x); }), n = w.length === 1 ? actNewName(w[0]) : '';
+      if(n.length !== 3 || (/^hw/.test(k) && !seg.hw)) return false;
+      push({k: k, txt: n, c: null, lost: true}); return true;
+    }
+    if(k === 'out' || k === 'in') {
+      if(!by.length || seg.grp) return false;
+      const d = D.length ? actDay(D[D.length - 1], true) : '';
+      by.forEach(function(o){ push({k: k, c: o.c, txt: o.txt, hint: near(o), later: k === 'out' && (later || (!!d && d > todayYmd()))}); });
+    } else if(k === 'move') {
+      if(!by.length || seg.grp || (!C.length && !/반/.test(t.slice(kwI, end)))) return false;
+      const to = C[C.length - 1];
+      by.forEach(function(o){ push({k: 'move', c: o.c, txt: o.txt, hint: C.length > 1 ? C[0].c : '', to: to ? to.c : '', later: later}); });
+    } else if(k === 'add') {
+      const nm = [], re = /[가-힣]+(?:\([^)]*\))?/g, w = words(seg.p, head ? end : kwI); let m;
+      while((m = re.exec(w))) { const n = actNewName(m[0]); if(n) nm.push({i: m.index + seg.p, e: m.index + seg.p + m[0].length, n: n}); }
+      S.forEach(function(o){ nm.push({i: o.i, e: o.e, n: o.txt.length >= 3 ? o.txt : o.c[0].n, s: o.c}); });
+      nm.sort(function(a, b){ return a.i - b.i; });
+      const lead = C.length && nm.length && C[0].i < nm[0].i, use = C.length ? C : ctx.add ? [ctx.add] : [];
+      const bare = !use.length && !/신규|신입|새\s*학생|새로|학생/.test(t.slice(seg.p, end));   // 「송나무 등록」 → 어느 반인지 물음 (딴말이 섞여 있으면 아님)
+      if(!nm.length || (S.length && !C.length) || (bare && (nm.some(function(o){ return o.n.length < 3; }) || actLeft(w).split(' ').length > nm.length))) return false;
+      nm.forEach(function(o){
+        let c = null;
+        if(lead) use.forEach(function(x){ if(x.i < o.i) c = x; }); else c = use.find(function(x){ return x.i > o.i; }) || use[use.length - 1];
+        push({k: 'add', name: o.n, cls: c ? c.c : '', reg: D.length ? actDay(D[D.length - 1], true) : todayYmd(), txt: o.n, later: false});
+        mark(o.i, o.e);
+      });
+      ctx.add = C[C.length - 1] || null;
+    } else if(k === 'bo') {
+      if(!by.length) return false;
+      by.forEach(function(o){ push({k: 'bo', c: o.c, txt: o.txt, C: full.map(function(x){ return x.c; }), D: D.slice(), later: false}); });
+    } else if(k === 'hw0' || k === 'hw1') {
+      if((!seg.hw && !seg.items.length && !ctx.hw) || (k === 'hw1' && /반만|반\s*정도|절반|일부|조금|덜\s|거의|대충|몇\s*개|하나만|\d+\s*(?:개|%|번)|까지만/.test(said))) return false;
+      const grp = S.length ? '' : seg.grp, who = grp ? [] : by; if(!grp && !who.length) return false;
+      const base = {k: 'hw', done: k === 'hw1' && !seg.no, only: !!seg.no && k === 'hw1', hint: (full[0] || {}).c || '', D: D[D.length - 1] || ctx.date, fut: fut, items: (k === 'hw1' && seg.no || seg.items).slice()};
+      if(grp) push(Object.assign({grp: grp, cls: (full[0] || ctx.cls || {}).c || '', ex: seg.ex}, base)); else who.forEach(function(o){ push(Object.assign({c: o.c, txt: o.txt}, base)); });
+      ctx.hw = true;
+    } else {
+      const grp = S.length ? '' : seg.grp, who = grp ? [] : by; if(!grp && !who.length) return false;
+      const base = {k: 'att', v: k, hint: (full[0] || {}).c || '', D: D[D.length - 1] || ctx.date, fut: fut};
+      if(!grp && D.length > 1) who.forEach(function(o){ actDays(D, t, o, fut).forEach(function(d){ push(Object.assign({c: o.c, txt: o.txt}, base, {D: d})); }); });
+      else if(grp) push(Object.assign({grp: grp, cls: (full[0] || ctx.cls || {}).c || '', ex: seg.ex}, base)); else who.forEach(function(o){ push(Object.assign({c: o.c, txt: o.txt}, base)); });
+    }
+    if(out.acts.length === n0) return false;
+    if(k !== 'add') { ctx.last = S.length ? S : ctx.last; }
+    if(['hw0', 'hw1', 'absent', 'late', 'present'].indexOf(k) >= 0) { if(full.length) ctx.cls = full[0]; if(D.length) ctx.date = D[D.length - 1]; }
+    return true;
+  };
+  // 학생 기록: 「김하늘 기록: …」 「김하늘 … 기록해줘」 「김하늘 어머님이랑 통화함 …」
+  const logs = actLogs(t, src, stu, at, mark); logs.forEach(function(a){ out.acts.push(a); });
+  fresh(0);
+  let p = 0;
+  while(p < t.length) {
+    const lg = logs.find(function(a){ return a.only && p >= a.at && p < a.end; }); if(lg) { p = lg.end; fresh(p); ctx.last = []; continue; }
+    const ch = t[p];
+    if(at[p]) { seg.tok.push(at[p]); p = at[p].e; continue; }
+    if(ch === '\n') { if(head) { emit(head.k, head.i, p); head = null; } p++; fresh(p); ctx.last = []; ctx.hw = false; continue; }
+    let m;
+    if((m = t.slice(p).match(/^(?:(신규|신입|새|새로운|새로\s*온|들어온)|(나간|빠진|그만둔|휴원한|퇴원한)|((?:반\s*)?(?:옮긴|이동한|바뀐)))\s*(?:학생|아이|생)?들?\s*(?:\(\s*\d+\s*명?\s*\)|\d+\s*명)?\s*:/))) { if(head) emit(head.k, head.i, p); head = {k: m[1] ? 'add' : m[2] ? 'out' : 'move', i: p}; mark(p, p + m[0].length); p += m[0].length; fresh(p); continue; }
+    // 43TH→46SA
+    m = t.slice(p).match(/^(?:→|➡|=>|->)\s*/);
+    if(m) {
+      const nx = at[p + m[0].length], pv = seg.tok[seg.tok.length - 1];
+      if(nx && nx.k === 'cls' && pv && pv.k === 'cls') {
+        seg.tok.push(nx); let e = nx.e; const j = t.slice(e).match(/^\s*(?:으로|로)?\s*(?:반\s*)?(?:이동|변경)?/); if(j) e += j[0].length;
+        if(head && head.k === 'move') { const S = pick('stu'); if(S.length) { emit('move', p, e); mark(p, e); fresh(e); p = e; continue; } }
+        else if(emit('move', p, e)) { mark(p, e); fresh(e); p = e; continue; }
+      }
+      mark(p, p + m[0].length); p += m[0].length; continue;
+    }
+    if(/[,.;·|\/&+]/.test(ch)) {   // 이름만 늘어놓은 쉼표면 이어서, 다른 말이 끼었으면 새로
+      if(!head && (/[.;]/.test(ch) || (words(seg.p, p).match(/[가-힣A-Za-z0-9]+(?:\([^)]*\))?/g) || []).some(function(x){ return actNewName(x).length < 3; }))) { const S0 = pick('stu'); if(S0.length === 1) ctx.last = S0; else if(S0.length) ctx.last = []; fresh(p + 1); if(/[.;]/.test(ch)) ctx.hw = false; }
+      p++; continue;
+    }
+    if((m = t.slice(p).match(/^(전원|모두|전체|다들|다\s*같이|나머지|그\s*외)(?:는|은|에|가|이)?(?![가-힣])|^(다)\s*(?=출석|결석|지각)/))) {
+      if(!pick('stu').length || m[1] === '나머지') { seg.grp = /나머지|외/.test(m[1] || '') ? 'rest' : 'all'; if(seg.grp === 'rest') seg.tok = seg.tok.filter(function(o){ return o.k !== 'stu'; }); mark(p, p + m[0].length); p += m[0].length; continue; }
+    }
+    if((m = t.slice(p).match(/^숙제(?:를|는|가|도|은|만)?/))) { if(!/^숙제\s*(?:장|표|점검|안내|피드백|양|가\s*(?:많|어|힘)|검사|범위)/.test(t.slice(p))) { seg.hw = true; mark(p, p + m[0].length); p += m[0].length; continue; } }
+    // 숙제 이름 (뒤에 시험·책 같은 말이 오면 아님)
+    const it = actItemAt(t, p); if(it && !/^\s*(?:시험|재시험|책|점수|퀴즈|테스트|성적|수업)/.test(t.slice(it.e))) { seg.items.push(it); if(seg.hw || /^\s*(?:HW|숙제)/i.test(t.slice(it.e))) mark(p, it.e); const x = t.slice(it.e).match(/^\s*(?:HW|만|은|는|도|이랑|랑|와|과|하고|을|를)(?![가-힣])/i); p = it.e; if(x) p += x[0].length; mark(it.i, p); continue; }
+    const kw = kwAt(p);
+    if(!kw) { p++; continue; }
+    if(kw.k === 'ex' && seg.items.length && cover[p - 1 - (t[p - 1] === ' ' ? 1 : 0)] && !pick('stu').some(function(o){ return o.i > seg.items[seg.items.length - 1].i; })) { seg.no = seg.items; seg.items = []; mark(p, kw.e); p = kw.e; continue; }
+    if(kw.k === 'ex') { const S = pick('stu'); if(S.length) { seg.ex = seg.ex.concat(S); seg.tok = seg.tok.filter(function(o){ return o.k !== 'stu'; }); mark(p, kw.e); p = kw.e; continue; } p = kw.e; continue; }
+    // 바로 앞말이 딴것이면 아님: 「연락 안 왔어」 「재시험 추가」 「일정 이동」 「점수 숨김」
+    let q = p - 1; while(q >= seg.p && t[q] === ' ') q--;
+    const pw = q < seg.p || cover[q] ? '' : (words(seg.p, q + 1).match(/([가-힣A-Za-z0-9]+)$/) || [])[1] || '';
+    const odd = (kw.k === 'absent' && /^(?:안|못)/.test(t.slice(p)) && /(?:연락|답|답장|전화|문자|카톡|회신|입금|숙제|자료)(?:이|은|도|가)?$/.test(pw))
+      || ((kw.k === 'add' || kw.k === 'move' || /^숨/.test(t.slice(p, kw.e))) && pw && !actNewName(pw) && !/^(?:새로|신규|신입|신입생|새|학생|학생이|학생을|학생으로|아이|아이가|친구|친구가|명단에|명단|반|반을|반으로|정규반|앱|앱에|명)$/.test(pw));
+    const nx = t.slice(kw.e).match(/^\s*:/);
+    if(nx && !odd) { if(head) emit(head.k, head.i, p); head = {k: kw.k, i: p}; mark(p, kw.e + nx[0].length); p = kw.e + nx[0].length; const keep = pick('cls').concat(pick('date')); fresh(p); seg.tok = keep; if(/^hw/.test(kw.k)) seg.hw = true; continue; }
+    const tl = odd ? {ok: false} : tail(kw.e);
+    if(tl.ok && /^(?:absent|late|present|out|in)$/.test(kw.k) && at[tl.e] && at[tl.e].k === 'stu' && !pick('stu').length && !ctx.last.length && !seg.grp && !/결석|지각|출석|휴원|퇴원|등록|이동|보강|숙제|기록|복귀/.test(t.slice(tl.e).split('\n')[0])) {
+      const keep = seg.tok; head = {k: kw.k, i: p}; mark(p, tl.e); p = tl.e; fresh(p); seg.tok = keep; continue;
+    }
+    if(!tl.ok || !emit(kw.k, p, tl.e)) { p = kw.e; continue; }
+    mark(p, tl.e); p = tl.e; fresh(p);
+  }
+  if(head) emit(head.k, head.i, t.length);
+  // 새 학생 32M 박바다 (동작 말 없이)
+  t.split('\n').reduce(function(o, line){
+    const m = line.match(/^\s*(?:새\s*학생|신규(?:\s*학생)?|신입(?:생)?)\s+/);
+    if(m && !out.acts.some(function(a){ return a.at >= o && a.at < o + line.length; })) { fresh(o + m[0].length); tok.forEach(function(k){ if(k.i >= seg.p && k.e <= o + line.length) seg.tok.push(k); }); if(pick('cls').length && emit('add', o + line.length, o + line.length)) mark(o, o + line.length); }
+    return o + line.length + 1;
+  }, 0);
+  out.acts.sort(function(a, b){ return a.at - b.at || (a.k === 'log') - (b.k === 'log'); });
+  actTidy(out.acts, ctx);
+  out.left = actLeft(words(0, t.length));
+  if(out.left) { for(let i = 0; i < t.length; i++) out.rest += cover[i] ? ' ' : src[i]; out.rest = out.rest.replace(/\s+/g, ' ').replace(/^[\s,.·:;]+|[\s,·:;]+$/g, ''); }   // 앱에서 못 바꾸는 말
+  return out;
+}
+// 날짜 여러 개: 「1/7, 1/14 결석」은 하나씩, 「1/7~1/21」은 그 사이 수업 날마다
+function actDays(D, t, o, fut) {
+  const a = D[D.length - 2], b = D[D.length - 1], s = o.c.length === 1 ? o.c[0] : null, w = s && actWin(s.t);
+  if(!/^\s*(?:~|-|–|부터)\s*$/.test(t.slice(a.e, b.i)) || !w) return D;
+  const x = actDay(a, fut), y = actDay(b, fut), out = [];
+  for(let d = x; x && y && d <= y && out.length < 12; d = addDays(d, 1)) if(w.actIsLesson(s.cls, d)) out.push({k: 'date', d: d});
+  return out.length ? out : D;
+}
+function actItemAt(t, p) {
+  let best = null;
+  Object.keys(ACT_HW).forEach(function(g){ ACT_HW[g].forEach(function(q){ q[1].lastIndex = p; const m = q[1].exec(t); if(!m) return; const e = p + m[0].length; if(!best || e > best.e) best = {i: p, e: e, by: {}}; if(e === best.e && !best.by[g]) best.by[g] = q[0].split(','); }); });
+  if(best && /[A-Za-z]$/.test(t.slice(0, p)) && /^[A-Za-z]/.test(t.slice(p))) return null;
+  return best;
+}
+// 앱 바꾸기 말을 빼고 남은 말 (짧은 이음말은 버림)
+function actLeft(s) {
+  return s.replace(/[^가-힣A-Za-z0-9\s]/g, ' ').split(/\s+/).filter(function(w){
+    return w.length > 1 && !/^(그리고|그런데|근데|하지만|오늘|이번|이제|우리|학생|학생들|새로|새로운|신규|신입|명단|명단에|명단에서|앱에|앱에서|반은|반이|반에|숙제|으로|에서|부터|까지|까지만|해줘|해주세요|주세요|부탁|부탁해|처리|정규반|아파서|때문에|왔는데|했는데|왔어|왔어요|했어|했어요|했음|하심|주심|하셨어|주셨어|주셨어요|하셨어요|드렸어|드렸어요|다음|하나도|전혀|아예|이번에도|저번에도|오늘도|계속|자꾸|다시|그래서|\d+명?|\d+시에?|\d+분)$/.test(w) && !/(?:아파서|이라서?|라서|해서|때문|으로|느라)$/.test(w) && !/^(?:어머님|어머니|엄마|아버님|아버지|아빠|학부모님?)(?:이랑|하고|께서|께|한테|이|가|도|는)?$|^(?:통화|전화|연락|상담)(?:했|함|하|드|왔|옴|를|가|이|받|$)/.test(w);
+  }).join(' ');
+}
+const ACT_TALK = /(?:통화|전화|문자|카톡|연락|상담|면담)(?:을|를|이|가)?\s*(?:했|함|하였|드렸|드림|왔|옴|받|주셨|주심|하셨|하심|마침|마쳤|완료|끝)/;
+function actLogType(s) { return /통화|전화|문자|카톡|연락|어머님|어머니|아버님|아버지|학부모/.test(s) ? '학부모 연락' : /상담|면담/.test(s) ? '상담' : /클리닉/.test(s) ? '클리닉' : '메모'; }
+function actLogs(t, src, stu, at, mark) {
+  const out = []; let o = 0;
+  const lines = t.split('\n'), alone = stu.length && stu.every(function(x){ return x.txt === stu[0].txt; });
+  lines.forEach(function(line, li){
+    const S = stu.filter(function(x){ return x.i >= o && x.e <= o + line.length; }), end = o + line.length, start = o; o = end + 1;
+    if(!S.length) return;
+    const base = {k: 'log', c: S[0].c, txt: S[0].txt, at: start, end: end, only: true, later: false};
+    // 이름 (상담) 기록: 내용
+    const dt = function(x){ const d = actDateTokens(x)[0]; return d ? actDay(d, false) : ''; };
+    let m = line.match(/^(.*?)(?:기록|메모)(?:에|으로|로)?\s*(?:추가|남겨(?:\s*줘)?|저장|적어(?:\s*줘)?)?\s*:\s*(.*)$/);
+    if(m) {
+      let body = src.slice(end - m[2].length, end), e = end;
+      if(alone) for(let j = li + 1; j < lines.length; j++) { body += '\n' + src.slice(e + 1, e + 1 + lines[j].length); e += 1 + lines[j].length; }   // 한 학생 얘기면 아래 줄까지
+      if(body.trim()) { S.length = 1; mark(start, e); out.push(Object.assign(base, {text: body.trim(), typ: LOG_TYPES.find(function(x){ return m[1].indexOf(x) >= 0; }) || actLogType(m[1] + ' ' + body), end: e, d: dt(m[1])})); if(alone) { lines.length = li + 1; } }
+      return;
+    }
+    // 이름 … 기록해줘
+    m = line.match(/^(.*\S)\s*(?:라고|이라고|고)?\s*(?:학생\s*)?(?:기록|메모)(?:에|으로|로)?\s*(?:해|남겨|추가해?|적어|저장해?)\s*(?:줘|주세요|둬|놔|두)?[.!\s]*$/);
+    if(m && S.length === 1) {
+      const nm = S[0], a = nm.i - start, z = nm.e - start; let body = src.slice(start, start + m[1].length);
+      if(!body.slice(0, a).trim()) body = body.slice(z).replace(/^(?:이가|이는|이|가|은|는|의)?\s+/, '');
+      body = body.trim().replace(/([다라자냐])고$/, '$1');
+      if(body.length >= 2) { mark(start, end); out.push(Object.assign(base, {text: body.trim(), typ: actLogType(body)})); return; }
+    }
+    // 이미 한 통화·상담 (시킨 일이 아니라)
+    const names = S.map(function(x){ return x.txt; }).filter(function(x, i, a){ return a.indexOf(x) === i; });
+    if(ACT_TALK.test(line) && names.length === 1 && !/(?:해\s*줘|해\s*주세요|보내\s*줘|써\s*줘|만들어|작성|예정|하기로|할게|\?)/.test(line)) {
+      const all = alone && !/\n\s*\n/.test(t.trim()) ? src.trim() : src.slice(start, end).trim();
+      if(!(alone && out.length)) { base.only = !/휴원|퇴원|결석|지각|그만|이동|옮/.test(all); out.push(Object.assign(base, {text: all, typ: actLogType(line), soft: true})); }
+    }
+  });
+  return out;
+}
+// 같은 것이 두 번이면 뒤의 것만 · 결석+보강이면 보강만 · 번호표
+function actTidy(acts) {
+  for(let i = acts.length - 1; i >= 0; i--) {
+    const a = acts[i];
+    if(acts.some(function(b, j){ return j > i && a.txt && b.txt === a.txt && ((a.k === b.k && ['out', 'in', 'move', 'add'].indexOf(a.k) >= 0) || (a.k === 'att' && b.k === 'att') || (a.k === 'att' && a.v === 'absent' && b.k === 'bo')) && (a.k !== 'att' || b.k === 'bo' || JSON.stringify(a.D || '') === JSON.stringify(b.D || '')); })) acts.splice(i, 1);
+  }
+  const seen = {};
+  acts.forEach(function(a){
+    let k = [a.k, a.txt || a.name || a.grp, a.v || '', a.done === undefined ? '' : a.done, a.to || a.cls || ''].join('|'); seen[k] = (seen[k] || 0) + 1; if(seen[k] > 1) k += '#' + seen[k];
+    a.key = k;
+  });
+}
+
+/* ── 그 반 창에서 하는 일 (날짜 · 숙제 · 바꾸기) — 지금 반이면 앱 창, 다른 반이면 보이지 않는 작은 창 ── */
+// 그 반 수업 날인지 (휴원 빼고 보강 날 포함, 2027 첫 수업 전은 아님)
+function actIsLesson(cls, ds) {
+  const w = planWeeks(); if(w.length && ds < w[0].mon) return false;
+  if((schedRows || []).some(function(r){ return r.k === '보강' && r.d === ds && (r.cls === cls || r.cls === '전체') && schedMine(r); })) return true;
+  return getClassDayOfWeek(cls) === parseYmd(ds).getDay() && !isClassOff(cls, ds);
+}
+function actLesson(cls, from, step) { for(let i = 0, d = from; i < 35; i++, d = addDays(d, step)) if(actIsLesson(cls, d)) return d; return ''; }
+// 날짜를 안 적었으면: 오늘 수업이면 오늘 → 지난 6일 안의 수업 → 다음 수업 (앞일이면 다음 수업)
+function actPickDay(cls, d, fut) {
+  const today = todayYmd(), prev = actLesson(cls, today, -1), next = actLesson(cls, addDays(today, 1), 1);
+  const o = [prev, next].filter(function(x){ return x && Math.abs(parseYmd(x) - parseYmd(today)) <= 21 * 864e5; });
+  if(d) return {d: d, ok: actIsLesson(cls, d), o: o};
+  return {d: prev === today ? today : (!fut && prev && parseYmd(today) - parseYmd(prev) <= 6 * 864e5) ? prev : (next || prev), ok: true, o: o, auto: true};
+}
+function actWeekLesson(cls, ds) { const m = planMonOf(ds); for(let i = 0; i < 7; i++) if(actIsLesson(cls, addDays(m, i))) return addDays(m, i); return actLesson(cls, ds, -1); }
+function actAttNow(sid, d) { const v = (attendance[sid] || {})[d]; return {v: resolveAttStatus(v), to: v && typeof v === 'object' ? v.targetCls || '' : ''}; }
+function actHwNow(s, d, want) {
+  const sw = scoreWeekFor(s.cls, d), isK = currentClass === 'KG6', keyOf = function(h){ return isK ? h.key : h; };
+  if(sw.block) return {err: sw.block};
+  const req = getHwItems(s.cls, s.id, sw.week), cur = (homework[s.id] || {})[sw.week] || {}, sel = want.length ? req.filter(function(h){ return want.indexOf(keyOf(h)) >= 0; }) : req;
+  if(!sel.length) return {err: want.length ? '이번 주에 없는 숙제예요' : '이번 주에는 숙제가 없어요'};
+  return {wk: sw.week, all: sel.length === req.length, keys: sel.map(keyOf), names: sel.map(function(h){ return isK ? h.label : h; }),
+    has: req.some(function(h){ const x = cur[keyOf(h)]; return x && typeof x === 'object'; }),
+    done: sel.filter(function(h){ return (cur[keyOf(h)] || {}).done; }).length, n: sel.length};
+}
+function actHwMake(s, x, d, on) {
+  const isK = currentClass === 'KG6', cur = (homework[s.id] || {})[x.wk], n = cur ? JSON.parse(JSON.stringify(cur)) : {};
+  getHwItems(s.cls, s.id, x.wk).forEach(function(h){
+    const k = isK ? h.key : h, pick = x.keys.indexOf(k) >= 0;
+    if(!n[k] || typeof n[k] !== 'object') n[k] = isK ? {done: false, score: 0} : {done: false};
+    if(pick) cvHwSet(s, n, k, on); else if(!on && (!x.has || x.only)) cvHwSet(s, n, k, true);   // 기록이 없는데 「단어만 안 해 옴」이면 나머지는 해 온 것
+  });
+  getOptionalHwItems(s.cls, s.id, x.wk).forEach(function(h){ if(!n['opt_' + h.key]) n['opt_' + h.key] = {done: false}; });
+  n._classDate = d;
+  return n;
+}
+function actFind(name, cls) { return (students[currentClass] || []).find(function(s){ return s.name === name && s.cls === cls; }) || null; }
+function actId(cls, name) { return 'sh_' + cls.replace(/[^a-zA-Z0-9가-힣]/g, '') + '_' + name.replace(/[^a-zA-Z0-9가-힣]/g, ''); }
+// op 하나를 이 창 화면 데이터에 (fwd = 바꾸기, 아니면 되돌리기)
+function actLocal(op, fwd, never) {
+  const L = students[currentClass] = students[currentClass] || [];
+  if(op.o === 'add') {
+    const id = actId(op.cls, op.name);
+    if(!fwd && never) { students[currentClass] = L.filter(function(s){ return s.id !== id; }); return; }   // 서버가 받지 않은 등록
+    const had = L.find(function(s){ return s.id === id; }); if(had) { had.active = fwd; return; }
+    if(!fwd) return;
+    L.push({id: id, name: op.name, cls: op.cls, grade: op.grade, active: true, regDate: op.reg || null});
+    scores[id] = []; attendance[id] = {}; homework[id] = {}; retests[id] = {};
+    if(op.reg) setRegDate(id, op.reg, true);
+    return;
+  }
+  if(op.o === 'log') { if(!fwd) studentLog = studentLog.filter(function(r){ return r.id !== op.rec.id; }); else if(!studentLog.some(function(r){ return r.id === op.rec.id; })) studentLog.push(op.rec); return; }
+  if(op.o === 'move') { const s = actFind(op.name, fwd ? op.from : op.to); if(s) actMove(s, fwd ? op.to : op.from); return; }
+  const s = actFind(op.name, op.cls); if(!s) return;
+  if(op.o === 'on') s.active = fwd ? op.v : !op.v;
+  else if(op.o === 'att') { (attendance[s.id] = attendance[s.id] || {})[op.d] = fwd ? op.v : op.b; }
+  else if(op.o === 'hw') { (homework[s.id] = homework[s.id] || {})[op.wk] = JSON.parse(fwd ? op.v : op.b || '{}'); }
+}
+// 반을 옮기면 학생 id(반+이름)가 바뀌므로 점수·출석·숙제 묶음도 새 id로
+function actMove(s, cls) {
+  const a = s.id, b = actId(cls, s.name), M = wgMaps(); if(a === b) return;
+  Object.keys(M).forEach(function(k){ if(M[k][a] !== undefined) { M[k][b] = M[k][a]; delete M[k][a]; } });
+  s.cls = cls; s.id = b;
+}
+function actPayload(op, fwd) {
+  if(op.o === 'on') return {action: 'setStudentStatus', name: op.name, cls: op.cls, status: (fwd ? op.v : !op.v) ? 'active' : 'inactive'};
+  if(op.o === 'add') return fwd ? {action: 'addStudent', name: op.name, cls: op.cls, grade: op.grade, regDate: op.reg || ''} : {action: 'setStudentStatus', name: op.name, cls: op.cls, status: 'inactive'};
+  if(op.o === 'move') return {action: 'moveStudent', name: op.name, oldCls: fwd ? op.from : op.to, newCls: fwd ? op.to : op.from};
+  if(op.o === 'att') return {action: 'saveAtt', name: op.name, cls: op.cls, date: op.d, status: cvAttVal(fwd ? op.v : op.b)};
+  if(op.o === 'log') return fwd ? {action: 'upsertRecord', table: 'studentLog', record: op.rec} : {action: 'deleteRecord', table: 'studentLog', id: op.rec.id};
+  const s = actFind(op.name, op.cls), d = fwd ? op.v : op.b || '{}';
+  return {action: 'saveHw', name: op.name, cls: op.cls, week: op.wk, total: s && hwHasReq(JSON.parse(d)) ? calcHwTotal(s.id, op.wk, op.cls) : '', detail: d};
+}
+function actRun(op, fwd) { actLocal(op, fwd); return postToSheets(actPayload(op, fwd)); }
+// 카드 한 줄 → op 목록
+function actOps(r) {
+  const S = r.s ? [r.s] : r.list || [], cp = function(v){ return v && typeof v === 'object' ? JSON.parse(JSON.stringify(v)) : v || ''; };
+  if(r.k === 'out' || r.k === 'in') return [{o: 'on', name: r.s.name, cls: r.s.cls, v: r.k === 'in'}];
+  if(r.k === 'add') return [{o: 'add', name: r.name, cls: r.cls, grade: currentClass === 'G5TFS' ? 'G5' : 'G6', reg: r.reg}];
+  if(r.k === 'move') return [{o: 'move', name: r.s.name, from: r.s.cls, to: r.cls}];
+  if(r.k === 'att') return S.map(function(s){ return {o: 'att', name: s.name, cls: s.cls, d: r.d, v: r.v, b: cp((attendance[s.id] || {})[r.d])}; });
+  if(r.k === 'hw') return S.map(function(s){ const x = Object.assign(actHwNow(s, r.d, r.want), {only: r.only}), o = (homework[s.id] || {})[x.wk]; return {o: 'hw', name: s.name, cls: s.cls, wk: x.wk, v: JSON.stringify(actHwMake(s, x, r.d, r.done)), b: o ? JSON.stringify(o) : ''}; });
+  if(r.k === 'log') return [{o: 'log', rec: {id: newId('L'), '반구분': currentClass, '반': r.s.cls, '이름': r.s.name, '날짜': r.d, '종류': r.typ, '내용': r.text, '후속조치': '', '상태': '', '작성': nowStamp()}}];
+  return [];
+}
+// 바뀐 뒤 화면 다시 — 열어 둔 학생 카드는 그 학생이면 그대로 새로
+function actRedraw(ops) {
+  try {
+    const d = curTab === 'students' && stuDetailOn(), t = document.getElementById('log-text');
+    if(d) {
+      const s = (students[currentClass] || []).find(function(x){ return x.id === stuDetailSid && x.active !== false; }), mv = ops.find(function(o){ return o.o === 'move' && (actId(o.from, o.name) === stuDetailSid || actId(o.to, o.name) === stuDetailSid); });
+      const to = s || (mv && (actFind(mv.name, mv.to) || actFind(mv.name, mv.from)));
+      if(!to) renderStudentList();
+      else if(ops.some(function(o){ return (o.name || o.rec['이름']) === to.name; }) && !(t && t.value.trim()) && !spEditSid) { const c = document.querySelector('.content'), y = c ? c.scrollTop : 0; openStudentDetail(to.id); if(c) c.scrollTop = y; }
+    }
+    refreshActiveTab();
+  } catch(e) { console.error('[eMAX 앱 바꾸기]', e); }
+  wgQueue();
+}
+
+/* ── 확인 카드 (앱 창) ── */
+// 카드마다 {acts, off: 끈 것, pk: 고른 것, day: 반마다 고른 수업 날, st: edit|done, done: [{r, ops, ok, why}]} — 전달 창은 'cp', 비서가 올린 것은 'ai|작업 id'
+const actBox = {};
+const ACT_ATTN = {present: '출석', late: '지각', absent: '결석', bogang: '보강'};
+function actBoxSet(id, acts, keep) { const o = actBox[id]; actBox[id] = {acts: acts, off: keep && o ? o.off : {}, pk: keep && o ? o.pk : {}, day: keep && o ? o.day : {}, st: 'edit', done: []}; return actBox[id]; }
+function actMd(d) { return mdLabel(d, true); }
+// 글에서 읽은 것 하나 → 지금 명단에 맞춰 카드 한 줄 {who, what, sub, note, err, ask, opts, on}
+function actSolve(a, bx) {
+  const r = actSolve1(a, bx);
+  // 적은 반과 명단의 반이 다르면 끈 채로 보여 줌
+  if(r.s && a.hint && a.hint !== r.s.cls && !r.err && !(bx.pk[a.key] || {}).s) { r.on = false; r.note = actShort(a.hint) + '가 아니라 ' + actShort(r.s.cls) + ' 학생이에요 — 맞으면 켜 주세요'; }
+  return r;
+}
+function actSolve1(a, bx) {
+  const pk = bx.pk[a.key] || {}, r = {k: a.k, key: a.key, who: '', cls: '', what: '', sub: '', note: '', err: '', ask: null, opts: null, on: !a.later};
+  const live = actRoster(), CL = actClasses();
+  const win = function(t){ const w = actWin(t); r.t = t; if(!w) r.err = wgLabel(t) + ' 데이터를 받는 중이에요'; return w; };
+  const askCls = function(list){ r.ask = {f: 'c', t: '어느 반인가요?', o: list.map(function(x){ return [x.c, actShort(x.c)]; })}; return r; };
+  if(a.lost) { r.who = a.txt; r.err = actWin('KG6') && actWin('G5TFS') ? '명단에 없는 이름이에요' : '다른 반 명단을 받는 중이에요 — 잠시만요'; return r; }
+  if(a.err) { r.who = a.txt || ''; r.err = a.err; return r; }
+  if(a.c) {
+    const c = a.c.map(function(x){ return live.find(function(y){ return y.id === x.id; }); }).filter(Boolean);
+    let L = c.filter(function(x){ return a.k === 'in' ? !x.on : x.on; }); if(!L.length) L = c;
+    if(a.hint && L.some(function(x){ return x.cls === a.hint; })) L = L.filter(function(x){ return x.cls === a.hint; });
+    const s = pk.s ? c.find(function(x){ return x.id === pk.s; }) : L.length === 1 ? L[0] : null;
+    r.who = s ? s.n : a.txt;
+    if(!c.length) { r.err = '명단에 없는 학생이에요'; return r; }
+    if(!s) { r.ask = {f: 's', t: '어느 학생인가요?', o: L.map(function(x){ return [x.id, x.n + ' · ' + actShort(x.cls) + (x.on ? '' : ' (숨김)')]; })}; return r; }
+    r.s = s; r.cls = s.cls; r.t = s.t;
+    if(L.length > 1 || (pk.s && c.length > 1)) r.opts = {f: 's', o: c.map(function(x){ return [x.id, actShort(x.cls) + (x.on ? '' : ' (숨김)')]; }), v: s.id};
+  }
+  const s = r.s;
+  if(a.k === 'out') { r.what = '휴원 — 명단에서 숨김'; r.sub = '점수·출석 기록은 그대로 남아요'; if(!s.on) r.err = '이미 숨긴 학생이에요'; else if(a.later) r.note = '나중 일로 적혀 있어요 — 켜면 지금 바로 숨겨요'; win(s.t); return r; }
+  if(a.k === 'in') { r.what = '복귀 — 명단에 다시 보임'; if(s.on) r.err = '이미 명단에 있는 학생이에요'; win(s.t); return r; }
+  if(a.k === 'move') {
+    const to = pk.c || a.to, L = CL.filter(function(x){ return x.t === s.t && x.c !== s.cls; });
+    r.what = '반 이동'; if(!win(s.t)) return r;
+    if(!s.on) { r.err = '숨긴 학생이에요 — 먼저 복귀시켜 주세요'; return r; }
+    if(!to) return askCls(L);
+    if(to === s.cls) { r.err = '이미 ' + actShort(to) + ' 학생이에요'; return r; }
+    if(actTrackOf(to) !== s.t) { r.err = 'KG6와 G5 TFS 사이는 학생 카드에서 옮겨 주세요'; return r; }
+    if(live.some(function(x){ return x.cls === to && x.name === s.name; })) { r.err = actShort(to) + '에 같은 이름이 이미 있어요'; return r; }
+    r.from = s.cls; r.cls = to; r.what = actShort(s.cls) + ' → ' + actShort(to) + ' 반 이동'; r.sub = '점수·출석·숙제도 같이 옮겨요';
+    if(a.later) r.note = '나중 일로 적혀 있어요 — 켜면 지금 바로 옮겨요';
+    return r;
+  }
+  if(a.k === 'add') {
+    const c = pk.c || a.cls; r.who = r.name = a.name; r.what = '새 학생 등록';
+    if(!c) return askCls(CL);
+    r.cls = c; const same = live.filter(function(x){ return x.n === a.name; }), own = same.find(function(x){ return x.cls === c; }), etc = same.filter(function(x){ return x.cls !== c && x.on; });
+    if(!win(actTrackOf(c))) return r;
+    if(own && own.on) { r.err = '이미 ' + actShort(c) + ' 명단에 있어요'; return r; }
+    if(own) { r.k = 'in'; r.s = own; r.what = '복귀 — 명단에 다시 보임'; r.sub = '전에 숨긴 학생이에요'; return r; }
+    r.reg = a.reg || todayYmd(); r.what = '새 학생 — ' + actShort(c) + ' 등록'; r.sub = '등록일 ' + actMd(r.reg);
+    if(etc.length) { r.on = false; r.note = '같은 이름이 ' + etc.map(function(x){ return actShort(x.cls); }).join(' · ') + '에 있어요. 반을 옮기는 거면 「이동」이라고 적어 주세요'; }
+    return r;
+  }
+  if(a.k === 'log') {
+    r.typ = pk.t || a.typ; r.d = a.d && a.d <= todayYmd() ? a.d : todayYmd(); r.text = a.text; r.what = '학생 기록 — ' + r.typ + (r.d !== todayYmd() ? ' · ' + actMd(r.d) : ''); r.sub = '“' + cwShort(a.text.replace(/\s+/g, ' '), 90) + '”';
+    r.opts = {f: 't', o: LOG_TYPES.map(function(x){ return [x, x]; }), v: r.typ}; win(s.t); return r;
+  }
+  if(a.k === 'bo') {
+    const L = CL.filter(function(x){ return x.t === s.t && x.c !== s.cls; }), c1 = pk.c || a.C.filter(function(x){ return x !== s.cls && actTrackOf(x) === s.t; }).pop();
+    r.what = '보강'; const w = win(s.t); if(!w) return r; if(!s.on) { r.err = '숨긴 학생이에요'; return r; } if(!c1) return askCls(L);
+    // 적은 날짜 중 보강 갈 반 수업 날 = 보강 날, 내 반 수업 날 = 빠진 날 (요일만 적었으면 같은 주로)
+    const D = a.D.map(function(o){ return typeof o === 'string' ? [o] : o.off !== undefined ? [w.actWeekLesson(c1, addDays(todayYmd(), o.off))] : o.d || o.pre ? [actDay(o, true)] : [actDay(o, true), actDay(o, false)]; });
+    const find = function(cls, no, ok){ for(let i = 0; i < D.length; i++) { const d = D[i].find(function(x){ return x && x !== no && w.actIsLesson(cls, x) && (!ok || ok(x)); }); if(d) return d; } return ''; };
+    let d1 = find(c1), d0 = (d1 && find(s.cls, d1, function(x){ return planMonOf(x) === planMonOf(d1); })) || find(s.cls, d1);
+    if(!d1) d1 = d0 ? w.actWeekLesson(c1, d0) : w.actLesson(c1, todayYmd(), 1);
+    if(!d0 && d1) d0 = w.actWeekLesson(s.cls, d1);
+    if(!d1 || !d0) { r.err = '날짜를 정하지 못했어요 — 「1/7 대신 1/9 46SA 보강」처럼 적어 주세요'; return r; }
+    r.d = d0; r.v = {status: 'bogang', targetCls: c1, targetDate: d1}; r.k = 'att'; r.tag = '보강(' + actMd(d1) + ' ' + actShort(c1) + ')'; r.what = '보강 — ' + actMd(d1) + ' ' + actShort(c1); r.sub = actMd(d0) + ' ' + actShort(s.cls) + ' 수업 대신';
+    const n = w.actAttNow(s.id, d0); if(n.v && n.v !== 'bogang') r.note = '지금은 ' + (ACT_ATTN[n.v] || n.v) + '으로 되어 있어요';
+    return r;
+  }
+  // 출석 · 숙제 (한 명 또는 반 전체/나머지)
+  const cls = s ? s.cls : pk.c || a.cls || bx.cls || '', at = a.k === 'att';
+  if(!s) {
+    const td = parseYmd(todayYmd()).getDay(), L = CL.slice().sort(function(x, y){ return (y.dow === td) - (x.dow === td); });
+    r.who = a.grp === 'rest' ? '나머지' : '전원'; r.what = at ? ACT_ATTN[a.v] : a.done ? '숙제 다 해 옴' : '숙제 안 해 옴';
+    if(!cls) return askCls(L);
+    r.cls = cls;
+  }
+  const w = win(s ? s.t : actTrackOf(cls)); if(!w) return r;
+  const said = pk.d || (a.D && a.D.off !== undefined ? w.actWeekLesson(cls, addDays(todayYmd(), a.D.off)) : actDay(a.D, a.fut)), dd = w.actPickDay(cls, said || bx.day[cls] || '', a.fut); r.d = dd.d;
+  if(!r.d) { r.err = '수업 날을 찾지 못했어요 — 날짜를 적어 주세요'; return r; }
+  if(!said || pk.d || !dd.ok) {
+    const o = dd.o.slice(), f = said ? 'd' : 'D'; if(o.indexOf(r.d) < 0) o.push(r.d); o.sort();
+    if(o.length > 1 && !(f === 'D' && bx.dayRow[cls])) { r.opts = {f: f, o: o.map(function(x){ return [x, actMd(x)]; }), v: r.d}; if(f === 'D') bx.dayRow[cls] = 1; }
+  }
+  if(!dd.ok) { r.on = false; r.note = actMd(r.d) + '은 ' + actShort(cls) + ' 수업 날이 아니에요'; }
+  let list = null;
+  if(!s) {
+    const no = {}; (a.ex || []).forEach(function(o){ o.c.forEach(function(x){ no[x.id] = 1; }); });
+    bx.acts.forEach(function(b){ if(b !== a && b.c && (b.k === a.k || (at && b.k === 'bo') || (!at && b.k === 'att' && b.v === 'absent'))) b.c.forEach(function(x){ no[x.id] = 1; }); });
+    list = live.filter(function(x){ return x.cls === cls && x.on && !no[x.id]; });
+  } else if(!s.on) { r.err = '숨긴 학생이에요'; return r; }
+  if(at) {
+    r.v = a.v; r.tag = ACT_ATTN[a.v]; r.what = r.tag + ' · ' + actMd(r.d);
+    if(s) {
+      const n = w.actAttNow(s.id, r.d); if(n.v === a.v) { r.err = '이미 ' + ACT_ATTN[a.v] + '이에요 (' + actMd(r.d) + ')'; return r; }
+      if(n.v) r.note = '지금은 ' + (ACT_ATTN[n.v] || n.v) + (n.v === 'bogang' && n.to ? '(' + actShort(n.to) + ')' : '') + '으로 되어 있어요';
+    } else {
+      const set = list.filter(function(x){ return !w.actAttNow(x.id, r.d).v; }); r.list = a.v === 'present' ? set : list.filter(function(x){ return w.actAttNow(x.id, r.d).v !== a.v; });
+      if(a.v === 'present' && set.length < list.length) r.note = '이미 넣은 ' + (list.length - set.length) + '명은 그대로 둬요';
+    }
+  } else {
+    const t = r.t, want = [], bad = (a.items || []).some(function(it){ const k = it.by[t]; if(!k) return true; k.forEach(function(x){ if(want.indexOf(x) < 0) want.push(x); }); return false; });
+    r.want = want; r.done = a.done; r.only = a.only; if(bad) { r.what = '숙제'; r.err = wgLabel(t) + ' 숙제에 없는 이름이에요'; return r; }
+    const one = s || list[0]; if(!one) { r.err = '넣을 학생이 없어요'; return r; }
+    const x = w.actHwNow(one, r.d, want); if(x.err) { r.what = '숙제'; r.err = x.err; return r; }
+    r.what = want.length ? x.names.join(' · ') + (a.done ? ' 해 옴' : ' 안 해 옴') : a.done ? '숙제 다 해 옴' : '숙제 안 해 옴'; r.tag = r.what; r.what += ' · ' + actMd(r.d) + ' 수업';
+    if(s) {
+      if(x.has && !a.only && x.done === (a.done ? x.n : 0)) { r.err = '이미 그렇게 되어 있어요 (' + actMd(r.d) + ')'; return r; }
+      if((!x.has || a.only) && !x.all) r.note = a.done ? '나머지 숙제는 미완성으로 들어가요' : '나머지 숙제는 해 온 것으로 들어가요';
+    } else {
+      const here = list.filter(function(y){ const v = w.actAttNow(y.id, r.d).v; return v !== 'absent' && v !== 'bogang'; }), blank = here.filter(function(y){ return !w.actHwNow(y, r.d, []).has; });
+      r.list = a.done && !want.length ? blank : here; const skip = list.length - r.list.length; if(skip) r.note = '결석·보강이거나 이미 넣은 ' + skip + '명은 그대로 둬요';
+    }
+  }
+  if(!s) { r.who = (a.grp === 'rest' ? '나머지 ' : '전원 ') + r.list.length + '명'; if(!r.list.length) { r.err = '바꿀 학생이 없어요'; r.note = ''; } else r.sub = r.list.slice(0, 4).map(function(x){ return x.n; }).join(', ') + (r.list.length > 4 ? ' 외 ' + (r.list.length - 4) + '명' : ''); }
+  return r;
+}
+function actRows(id) {
+  const bx = actBox[id]; if(!bx) return [];
+  // 「나머지 출석」처럼 반을 안 적은 줄은 같이 적은 학생들의 반으로
+  const cs = []; bx.acts.forEach(function(a){ if(a.c && (a.k === 'att' || a.k === 'hw' || a.k === 'bo')) { const s = a.c.filter(function(x){ return x.on; }); if(s.length === 1 && cs.indexOf(s[0].cls) < 0) cs.push(s[0].cls); } });
+  bx.cls = cs.length === 1 ? cs[0] : ''; bx.dayRow = {};
+  return bx.acts.map(function(a){ const r = actSolve(a, bx); if(bx.off[a.key] !== undefined) r.on = !bx.off[a.key]; if(r.err || r.ask) r.on = false; return r; });
+}
+function actReady(id) { return actRows(id).filter(function(r){ return r.on; }); }
+function actLine(r) {
+  const w = {out: '휴원', in: '복귀', add: r.cls ? actShort(r.cls) + ' 등록' : '새 학생 등록', move: r.from ? actShort(r.from) + '→' + actShort(r.cls) + ' 이동' : '반 이동', log: '학생 기록(' + r.typ + ')'}[r.k] || (r.tag || r.what) + (r.d ? ' ' + actMd(r.d) : '');
+  return r.who + (r.k === 'add' || r.k === 'move' || !r.cls ? ' ' : '(' + actShort(r.cls) + ') ') + w;
+}
+function actHtml(id) {
+  const bx = actBox[id]; if(!bx) return '';
+  if(bx.st !== 'edit') return actDoneHtml(id);
+  const rows = actRows(id); if(!rows.length) return '';
+  return '<div class="ac-h">앱에서 바로 바꿀 것<span>확인을 눌러야 바뀌어요</span></div>' + rows.map(function(r, i){
+    const dis = !!(r.err || r.ask), P = r.ask || r.opts;
+    return '<div class="ac-it' + (r.on ? ' on' : '') + (r.err ? ' bad' : '') + '"><button type="button" class="ac-row" aria-pressed="' + r.on + '"' + (dis ? ' disabled' : '') + ' onclick="actTog(\'' + escHtml(id) + '\',' + i + ')">'
+      + '<span class="bx">' + (r.on ? '✓' : '') + '</span><span class="tx"><b>' + escHtml(r.who) + (r.cls && r.k !== 'move' && r.k !== 'add' ? '<i>' + escHtml(actShort(r.cls)) + '</i>' : '') + '</b><span>' + escHtml(r.what) + '</span>'
+      + (r.sub && !r.err ? '<small>' + escHtml(r.sub) + '</small>' : '') + (r.err || r.note || (r.ask && r.ask.t) ? '<em>' + escHtml(r.err || r.note || r.ask.t) + '</em>' : '') + '</span></button>'
+      + (P && !r.err ? '<div class="ac-pk" role="group" aria-label="' + escHtml(r.ask ? r.ask.t : {s: '학생', c: '반', d: '날짜', D: '수업 날', t: '기록 종류'}[P.f]) + '">' + P.o.map(function(o){
+          return '<button type="button" class="stage' + (P.v === o[0] ? ' on' : '') + '" aria-pressed="' + (P.v === o[0]) + '" onclick="actPk(\'' + escHtml(id) + '\',' + i + ',\'' + P.f + '\',\'' + escHtml(o[0]) + '\')">' + escHtml(o[1]) + '</button>';
+        }).join('') + '</div>' : '') + '</div>';
+  }).join('');
+}
+function actDoneHtml(id) {
+  const bx = actBox[id], ing = bx.done.some(function(x){ return x.left > 0; }), bad = bx.done.filter(function(x){ return x.bad.length; }), wait = bx.done.some(function(x){ return x.wait; });
+  const head = bx.undone ? '되돌렸어요' : bad.length === bx.done.length && !ing ? '바꾸지 못했어요' : '바꿨어요';
+  return (bx.sent ? '<div class="ac-sent">📥 전달함에도 넣었어요 → ' + escHtml(bx.sent) + '</div>' : '') + '<div class="ac-h">' + head + '<span role="status" class="' + (bad.length ? 'er' : ing ? '' : 'ok') + '">' + (ing ? '저장 중…' : bad.length ? bad.length + '건은 저장되지 않아 원래대로 뒀어요' : wait ? '연결되면 저장돼요' : '모두 저장됨') + '</span></div>'
+    + bx.done.map(function(x){
+        const f = x.bad.length;
+        return '<div class="ac-it ' + (f ? 'bad' : bx.undone ? '' : 'on') + '"><div class="ac-row"><span class="bx">' + (f ? '!' : bx.undone ? '' : '✓') + '</span><span class="tx"><b>' + escHtml(x.r.who) + (x.r.cls && x.r.k !== 'move' && x.r.k !== 'add' ? '<i>' + escHtml(actShort(x.r.cls)) + '</i>' : '') + '</b><span>' + escHtml(x.r.what) + '</span>'
+          + (x.r.sub ? '<small>' + escHtml(bx.undone && x.r.k === 'add' ? '숨긴 학생으로 넘겼어요 (학생 목록 맨 아래)' : x.r.sub) + '</small>' : '') + (f ? '<em>' + escHtml((x.ops.length > 1 ? x.bad.slice(0, 3).map(function(b){ return b.name; }).join(', ') + (f > 3 ? ' 외 ' + (f - 3) + '명' : '') + ' — ' : '') + (x.bad[0].why || '오류')) + '</em>' : '') + '</span></div></div>';
+      }).join('');
+}
+function actTog(id, i) { const bx = actBox[id], r = actRows(id)[i]; if(!r || r.err || r.ask) return; bx.off[r.key] = r.on; actDraw(id); }
+function actPk(id, i, f, v) {
+  const bx = actBox[id], a = bx.acts[i]; if(!a) return;
+  if(f === 'D') bx.day[actRows(id)[i].cls] = v; else (bx.pk[a.key] = bx.pk[a.key] || {})[f] = v;
+  if(f !== 't' && f !== 'D') delete bx.off[a.key];
+  actDraw(id);
+}
+function actDraw(id) {
+  document.querySelectorAll('[data-act-box]').forEach(function(el){
+    if(el.getAttribute('data-act-box') !== id) return;
+    const n = Array.prototype.indexOf.call(el.querySelectorAll('button'), document.activeElement);
+    el.innerHTML = id === 'cp' ? actHtml(id) : actAiHtml(id);
+    if(n >= 0) { const b = el.querySelectorAll('button')[n]; if(b) b.focus({preventScroll: true}); }
+  });
+  if(id === 'cp') cpActSync();
+}
+// 확인을 누름 → 화면은 바로 바꾸고 저장은 차례대로. 서버가 받지 않은 것은 원래대로
+function actApply(id) {
+  const bx = actBox[id], rows = bx && bx.st === 'edit' ? actReady(id) : []; if(!rows.length) return Promise.resolve(0);
+  bx.st = 'done'; bx.undone = false;
+  bx.done = rows.map(function(r){ const w = actWin(r.t), ops = w ? w.actOps(r) : []; return {r: r, t: r.t, ops: ops, left: ops.length, bad: w ? [] : [{name: r.who, why: '데이터를 받는 중이라 못 바꿨어요'}], wait: false}; });
+  return actSend(id, true);
+}
+function actSend(id, fwd) {
+  const bx = actBox[id], jobs = [], T = {};
+  bx.done.forEach(function(x){
+    const ops = fwd ? x.ops : x.ops.filter(function(o){ return !o.bad; }).reverse(); x.left = ops.length; x.wait = false;
+    ops.forEach(function(op){
+      const w = actWin(x.t); (T[x.t] = T[x.t] || []).push(op);
+      jobs.push((w ? w.actRun(op, fwd) : Promise.resolve({ok: false, error: '데이터를 받는 중'})).then(function(r){ return r || {ok: true}; }, function(e){ return {ok: false, error: (e && e.message) || '오류'}; }).then(function(res){
+        x.left--; if(res.queued) x.wait = true;
+        if(res.ok === false) { op.bad = true; x.bad.push({name: op.name || (op.rec || {})['이름'], why: res.error || '오류'}); const v = actWin(x.t); if(v) { v.actLocal(op, !fwd, fwd); v.actRedraw([op]); } }
+        if(!bx.done.some(function(y){ return y.left > 0; }) || res.ok === false) actDraw(id);
+      }));
+    });
+  });
+  Object.keys(T).forEach(function(t){ const w = actWin(t); if(w) w.actRedraw(T[t]); });
+  actDraw(id); wgQueue();
+  return Promise.all(jobs).then(function(){ return bx.done.filter(function(x){ return !x.bad.length; }).length; });
+}
+function actUndo(id) {
+  const bx = actBox[id]; if(!bx || bx.st !== 'done' || bx.undone || bx.done.some(function(x){ return x.left > 0; })) return;
+  bx.undone = true; bx.done = bx.done.filter(function(x){ return x.ops.some(function(o){ return !o.bad; }); }); bx.done.forEach(function(x){ x.bad = []; });
+  actSend(id, false).then(function(){ showToast('방금 바꾼 것을 되돌렸어요', 's'); });
+  if(bx.log) saveRecord('inbox', {id: bx.log, '메모': '되돌림 — ' + bx.logT}), inboxItems.forEach(function(r){ if(r.id === bx.log) r['메모'] = '되돌림 — ' + bx.logT; });
+}
+
+/* ── 전달 창 ── */
+let cpBoth = null;   // 비서에게도 전달할지 (null = 남은 말이 있으면 켬)
+let cpLeft = '', cpRest = '', cpActT = 0;
+function cpActRead(text) {
+  const p = WG ? {acts: [], left: '', rest: ''} : actParse(text); cpLeft = p.left; cpRest = p.rest;
+  actBoxSet('cp', p.acts, true);
+  // 다른 반 명단을 아직 못 받았으면 받은 뒤 한 번 더
+  clearTimeout(cpActT); if(text.trim() && !WG && (!actWin('KG6') || !actWin('G5TFS'))) cpActT = setTimeout(function(){ if(document.getElementById('modal-compose').classList.contains('open') && actBox.cp.st === 'edit') cpClassify(); }, 1200);
+}
+function cpActAlso() {
+  if(cpBoth !== null) return cpBoth;
+  if(cpFiles.length || (cpSched && cpSchedOn)) return true;
+  if(/만들|작성|써\s*줘|써\s*주|보내|정리|알려|준비|뽑아|찾아|검토|확인해|안내|자료/.test(cpRest)) return true;   // 시킨 일이 섞여 있음
+  if(actBox.cp.acts.some(function(a){ return a.soft; })) return /휴원|퇴원|그만|등록|이동|옮/.test(cpRest);   // 통화한 내용은 학생 기록에 통째로 남음
+  return cpLeft.split(' ').filter(Boolean).length >= 3 || /휴원|퇴원|그만|등록|이동|옮|결석|지각|출석|복귀|보강|숙제/.test(cpRest);
+}
+// 카드가 바뀌면 단추 글자와 아래 「메인 비서 분류」 칸을 맞춤
+function cpActSync() {
+  const bx = actBox.cp, done = !!bx && bx.st === 'done', has = !!bx && bx.st === 'edit' && bx.acts.length > 0, n = has ? actReady('cp').length : 0, also = !has || cpActAlso() || !n;
+  const g = function(x){ return document.getElementById(x); }, b = g('cp-send'), u = g('cp-undo'), ing = done && bx.done.some(function(x){ return x.left > 0; });
+  g('cp-in').hidden = done; g('cp-cls').hidden = done || !also;
+  g('cp-also').hidden = !(has && n) || done;
+  if(has && n) g('cp-also').innerHTML = '<button type="button" class="cp-sch ac-also' + (also ? ' on' : '') + '" aria-pressed="' + also + '" onclick="cpBoth=' + !also + ';cpActSync()"><span class="bx">' + (also ? '✓' : '') + '</span><span class="tx"><b>비서에게도 전달하기</b><span>' + (cpRest && !actBox.cp.acts.some(function(a){ return a.soft; }) ? '앱에서 못 바꾸는 말: “' + escHtml(cwShort(cpRest, 60)) + '”' : also ? '이 글이 전달함에도 들어가요' : '앱만 바꾸고 끝내요') + '</span></span></button>';
+  if(b.disabled && !done && b.textContent === '보내는 중...') return;
+  b.hidden = done; b.textContent = n ? '확인 — ' + n + '건 바꾸' + (also ? '고 전달하기' : '기') : '전달하기';
+  u.hidden = !(done && !bx.undone && bx.done.some(function(x){ return x.ops.some(function(o){ return !o.bad; }); })); u.disabled = ing;
+  g('cp-close').className = 'btn ' + (done ? 'btn-primary' : 'btn-ghost');
+  g('cp-title').textContent = done ? '메인 비서' : '📥 메인 비서에게 전달';
+}
+// 확인 — 앱만 바꾸기 (전달함에는 명단이 바뀐 것만 「완료」로 남김)
+function cpActGo(text) {
+  const rows = actReady('cp'), roster = rows.filter(function(r){ return ['out', 'in', 'add', 'move'].indexOf(r.k) >= 0; });
+  const p = actApply('cp');
+  if(!roster.length) return p;
+  return p.then(function(n){
+    const bx = actBox.cp, ok = bx.done.filter(function(x){ return !x.bad.length && ['out', 'in', 'add', 'move'].indexOf(x.r.k) >= 0; }).map(function(x){ return x.r; }); if(!ok.length || bx.undone) return n;
+    const ts = ok.map(function(r){ return r.t; }).filter(function(t, i, a){ return a.indexOf(t) === i; }), memo = '명단 바꿈 — ' + ok.map(actLine).join(', ');
+    const rec = {id: newId('I'), '반구분': '', '시각': nowStamp(), '내용': text, '첨부': '', '담당': ts.length > 1 ? '미분류' : ts[0] === 'KG6' ? 'KG6 반' : 'G5 TFS 반', '마감': '', '상태': '완료', '메모': memo};
+    bx.log = rec.id; bx.logT = memo; inboxItems.push(rec); saveRecord('inbox', rec); if(curTab === 'work') renderInboxList();
+    return n;
+  });
+}
+
+/* ── 비서가 올린 「앱 변경」 파일 → 같은 카드 ── */
+function isActFile(x) { return /^앱\s*변경/.test(aiCleanTitle(x.t)); }
+function actAiFile(r) { const a = aiResults(r).filter(isActFile); return a.length ? a[a.length - 1] : null; }
+function actFromAi(text) {
+  let j; const m = String(text || '').match(/[\[{][\s\S]*[\]}]/); try { j = JSON.parse(m ? m[0] : ''); } catch(e) { return null; }
+  const L = Array.isArray(j) ? j : j.acts || j['변경'] || [], ROS = actRoster(), CL = actClasses(), out = [];
+  const cls = function(v){ const n = normalizeStr(v), x = v && (CL.find(function(c){ return normalizeStr(c.c) === n || normalizeStr(actShort(c.c)) === n; }) || actClsTokens(String(v), CL).map(function(o){ return {c: o.c}; })[0]); return x ? x.c : ''; };
+  const day = function(v){ return /^\d{4}-\d{2}-\d{2}$/.test(String(v || '')) ? {d: v} : null; };
+  L.forEach(function(q){
+    const w = String(q['일'] || q.do || '').trim(), name = cpBare(q['이름'] || q.name || ''), c = cls(q['반'] || q.cls), d = day(q['날짜'] || q.date), v = String(q['값'] || q.v || '').trim();
+    let cand = ROS.filter(function(s){ return s.n === name || s.n.replace(/\([^)]*\)/g, '').trim() === name; }); if(!cand.length && name.length === 2) cand = ROS.filter(function(s){ return s.n.length === 3 && s.n.slice(1) === name; });
+    const a = {txt: name, hint: c, later: false}, grp = /^(전원|전체|모두)$/.test(name) ? 'all' : /^나머지$/.test(name) ? 'rest' : '';
+    if(/휴원|퇴원|숨/.test(w)) a.k = 'out'; else if(/복귀/.test(w)) a.k = 'in'; else if(/이동/.test(w)) { a.k = 'move'; a.to = cls(q['옮길반'] || q.to); } else if(/등록|추가/.test(w)) { Object.assign(a, {k: 'add', name: name, cls: c, reg: d ? d.d : todayYmd()}); }
+    else if(/출석|결석|지각|보강/.test(w + v)) { const s = /보강/.test(w + v) ? 'bo' : /결석/.test(v || w) ? 'absent' : /지각/.test(v || w) ? 'late' : 'present'; if(s === 'bo') Object.assign(a, {k: 'bo', C: [cls(q['보강반'] || q.to)].filter(Boolean), D: [d && d.d, (day(q['보강날짜'] || q.toDate) || {}).d].filter(Boolean)}); else Object.assign(a, {k: 'att', v: s, D: d, fut: false}); }
+    else if(/숙제/.test(w)) Object.assign(a, {k: 'hw', done: !/안|못|미/.test(v), D: d, fut: false, items: (Array.isArray(q['숙제']) ? q['숙제'] : q.items || []).map(function(n){ const t = String(n), it = actItemAt(t, 0); if(it) return it; const by = {}; if(ACT_HW.G5TFS.some(function(z){ return z[0] === t; })) by.G5TFS = [t]; return {by: by}; })});
+    else if(/기록|메모|상담/.test(w)) Object.assign(a, {k: 'log', text: String(q['내용'] || q.text || '').trim(), typ: LOG_TYPES.indexOf(q['종류'] || q.kind) >= 0 ? q['종류'] || q.kind : '메모'});
+    else return;
+    if(a.k === 'log' && !a.text) return;
+    if(a.k !== 'add') { if(grp && (a.k === 'att' || a.k === 'hw')) { a.grp = grp; a.cls = c; a.ex = []; } else { a.c = cand; if(!cand.length) a.err = '명단에 없는 이름이에요'; } }
+    out.push(a);
+  });
+  actTidy(out); return out;
+}
+function actAiHtml(id) {
+  const iid = id.slice(3), r = inboxItems.find(function(x){ return x.id === iid; }), bx = actBox[id]; if(!bx || !r) return '';
+  if(bx.st === 'edit' && r['상태'] === '완료') return '<div class="ac-h">앱 바꾸기<span>확인 완료된 일이에요</span></div>';
+  const n = bx.st === 'edit' ? actReady(id).length : 0, ing = bx.done.some(function(x){ return x.left > 0; });
+  return (bx.acts.length ? actHtml(id) : '<div class="ac-h">앱에서 바꿀 것이 없어요</div>')
+    + '<div class="ac-ft">' + (bx.st === 'edit' ? '<button type="button" class="btn btn-primary" ' + (n ? '' : 'disabled ') + 'onclick="actAiGo(\'' + escHtml(iid) + '\')">' + (n ? '확인 — ' + n + '건 바꾸기' : '바꿀 것을 골라 주세요') + '</button>'
+      : bx.undone ? '' : '<button type="button" class="btn btn-ghost" ' + (ing ? 'disabled ' : '') + 'onclick="actUndo(\'' + escHtml(id) + '\')">되돌리기</button>') + '</div>';
+}
+function actAiGo(iid) { actApply('ai|' + iid).then(function(n){ if(!n) return; setInboxField(iid, '상태', '완료'); showToast(n + '건 바꿨어요 ✓', 's'); }); }
+// 카드 자리([data-act-fid])에 파일을 받아 그림
+function actFill(root) {
+  (root || document).querySelectorAll('[data-act-fid]').forEach(function(el){
+    const fid = el.getAttribute('data-act-fid'), id = el.getAttribute('data-act-box');
+    const put = function(d){
+      if(!actBox[id] || actBox[id].fid !== fid) { const a = actFromAi(d.kind === 'text' ? d.text : aiPlainText(d)); if(!a) { el.innerHTML = '<div class="ac-h">비서가 올린 내용을 읽지 못했어요<span>💬 대화에서 다시 말해 주세요</span></div>'; return; } actBoxSet(id, a).fid = fid; }
+      el.innerHTML = actAiHtml(id);
+    };
+    if(aiFileCache[fid]) { put(aiFileCache[fid]); return; }
+    aiFetchFile(fid).then(put).catch(function(){ el.innerHTML = '<div class="ac-h">바꿀 내용을 못 불러왔어요</div>'; });
+  });
+}
+function actAiSlot(r, x) { return '<div class="ac" data-act-box="ai|' + escHtml(r.id) + '" data-act-fid="' + escHtml(driveIdOf(x.u)) + '"><div class="ac-h">바꿀 내용을 불러오는 중…</div></div>'; }
+// 앱을 바꿔 달라는 말인데 여기서 읽지 못한 것 → 업무 비서가 읽고 「앱 변경」으로 올림
+function cpActAsk(t) {
+  return !actBox.cp.acts.length && /휴원|퇴원|그만|복귀|등록|반\s*(?:이동|변경|옮|바)|옮겨|결석|지각|출석|숙제|명단/.test(t) && /해\s*줘|해\s*주세요|바꿔|옮겨|빼\s*줘|넣어|처리|고쳐|입력|부탁/.test(t) && cpFindStudents(t).length > 0;
 }
 
 /* ── 📝 월내문 (KG6) ── */
@@ -9112,11 +9940,11 @@ function cwItemHtml(x) {
       + '<div class="cw-acts"><button class="btn btn-ghost btn-sm" onclick="' + cwReportOpen(x.id) + '">열기</button><button class="btn btn-primary btn-sm" onclick="setReportStage(\'' + x.id + '\',\'확인\');aiRerender()">✓ 확인 완료</button></div></div>';
   }
   // 전달함 → 확인 대기 (AI 비서 결과물 또는 선생님이 '확인 대기'로 둔 일)
-  const r = x.r, ai = isAiTask(r), res = aiResults(r), view = cwAppView(r), note = String(r['AI'] || '');
+  const r = x.r, ai = isAiTask(r), res = aiResults(r), af = actAiFile(r), view = af ? null : cwAppView(r), note = String(r['AI'] || '');
   const ask = /^❓/.test(note);
   let h = '<div class="cw-card" data-iid="' + escHtml(x.id) + '">' + head(ai ? '🤖 AI 결과물 · ' + escHtml(r['담당']) + ' 비서' : '📥 전달함', r['메모'] || summarizeTask(r['내용']) || '(내용 없음)');
   h += '<div class="cw-lbl">맡긴 일</div><div class="cw-box">' + escHtml(cwShort(r['내용'], 400)) + '</div>';
-  const qs = res.filter(isChatFile), outs = res.filter(function(z){ return !isChatFile(z) && !isFolderRes(z); });
+  const qs = res.filter(isChatFile), outs = res.filter(function(z){ return !isChatFile(z) && !isFolderRes(z) && !isActFile(z); });
   const lastQ = qs.length ? qs[qs.length - 1] : null, lastQi = lastQ ? res.indexOf(lastQ) : -1;
   const answered = chatTeacherMsgs(r).some(function(m){ return m.at > lastQi; });
   if(lastQ && !answered) {
@@ -9125,6 +9953,7 @@ function cwItemHtml(x) {
   } else if(ask) {
     h += '<div class="cw-ask"><b>❓ 비서가 물어본 것</b><div class="cw-q">' + escHtml(note.replace(/^❓\s*(질문)?\s*[:·—-]?\s*/, '')) + '</div></div>';
   } else if(ai && note) h += '<div class="cw-note">' + escHtml(note.replace('✅ 초안', '🤖 초안 도착')) + '</div>';
+  if(af) h += actAiSlot(r, af);
   if(view) h += '<div class="cw-lbl">결과 보는 곳</div><div class="cw-open"><button class="cw-file" onclick="' + view.go + '">' + escHtml(view.label) + '</button></div>';
   else if(outs.length) {
     const last = outs[outs.length - 1], li = res.indexOf(last), lf = driveIdOf(last.u);
@@ -9134,11 +9963,12 @@ function cwItemHtml(x) {
           return '<button class="cw-file' + (k ? ' old' : '') + '" onclick="openAiView(\'' + r.id + '\',' + res.indexOf(z) + ')">👀 ' + escHtml(aiCleanTitle(z.t)) + ' 보기</button>';
         }).join('') + '</div>';
   }
-  const needAns = (lastQ && !answered) || ask;
+  const needAns = !af && ((lastQ && !answered) || ask);
   h += '<div class="cw-what" style="margin-top:2px">' + (needAns ? '버튼으로 고르거나 <b>💬 대화</b>에서 답을 적어 보내면 비서가 이어서 만들어요.'
+      : af ? '맞으면 <b>확인</b>을 눌러 바꾸고, 다르면 <b>💬 대화</b>에서 말해 주세요. 바꾸지 않고 끝내려면 ✓ 확인 완료를 눌러요.'
       : ai ? '결과물을 보고 괜찮으면 <b>✓ 확인 완료</b>, 고칠 게 있으면 <b>💬 대화</b>에서 말해 주세요 (비서가 바로 고쳐서 다시 올려요).'
       : '내용을 보고 처리했으면 ✓ 확인 완료를 눌러요.') + '</div>';
-  const done = '<button class="btn ' + (needAns ? 'btn-ghost' : 'btn-primary') + ' btn-sm" onclick="setInboxField(\'' + r.id + '\',\'상태\',\'완료\');renderConfirmBox()">✓ 확인 완료</button>';
+  const done = '<button class="btn ' + (needAns || af ? 'btn-ghost' : 'btn-primary') + ' btn-sm" onclick="setInboxField(\'' + r.id + '\',\'상태\',\'완료\');renderConfirmBox()">✓ 확인 완료</button>';
   const fb = ai ? '<button class="btn ' + (needAns ? 'btn-primary' : 'btn-ghost') + ' btn-sm" onclick="openChat(\'' + r.id + '\')">💬 대화' + (needAns ? '로 답하기' : '') + '</button>' : '';
   h += '<div class="cw-acts">' + (needAns ? fb + done : done + fb) + '</div>';
   if(ai && aiFbOpen === r.id) h += '<div class="ai-fb"><textarea class="fi" id="aifb-' + r.id + '" rows="3" placeholder="' + (ask ? '비서 질문에 대한 답을 적어 주세요' : '무엇을 고칠지 적어 주세요 (예: 3번 슬라이드 그림 크게, 퀴즈 5문제로)') + '"></textarea>'
@@ -9154,7 +9984,7 @@ function renderConfirmBox() {
   document.getElementById('cw-count').textContent = M.n ? M.n + '건' : '';
   if(!workPut(box, M.html + (M.wait || (M.n ? '' : '<div class="wk-empty" style="padding:12px 16px">확인할 것이 없습니다 ✓</div>')))) return;
   cwFillPreviews();
-  chatAiFill(box);
+  chatAiFill(box); actFill(box);
   if(chatv) chatRender(false);
 }
 
