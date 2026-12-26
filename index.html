@@ -1788,6 +1788,20 @@ html.wg-wall .wg-panel{padding:14px;border:1px solid var(--border);border-radius
 #tab-work.mx .rp-one{display:none}
 #tab-work.mx span.rp-two{display:inline-flex;align-items:center;gap:5px}
 #tab-work.mx select.rp-two{display:inline-block}
+.mt-nav{display:flex;align-items:center;gap:2px}.mt-nav b{min-width:38px;text-align:center;font-size:14px}
+.mt-help{margin:2px 0 8px;font-size:12.5px;line-height:1.65;color:var(--text2)}.mt-help b{color:var(--text)}
+.mt-row{display:grid;grid-template-columns:52px minmax(0,1fr) auto;align-items:center;gap:4px 10px;min-height:58px;padding:9px 0;border-top:1px solid var(--border)}
+.mt-l b{display:block;font-size:13.5px}.mt-l span{font-size:11.5px;color:var(--text2);white-space:nowrap}
+.mt-t{display:flex;flex-wrap:wrap;align-items:center;gap:4px 7px;font-size:13.5px;font-weight:700;line-height:1.4}
+.mt-s{margin-top:3px;font-size:12px;line-height:1.5;color:var(--text2);overflow-wrap:anywhere}
+.mt-k{padding:1px 7px;border-radius:6px;background:var(--surface2);color:var(--text2);font-size:11.5px;font-weight:700;white-space:nowrap}
+.mt-k.k-word,.mt-k.k-ten{background:rgba(167,139,250,.16);color:#c4b5fd}.mt-k.k-ex{background:rgba(251,191,36,.14);color:var(--yellow)}
+.mt-r{display:flex;flex-direction:column;align-items:flex-end;justify-content:center}.mt-r .btn-link{min-height:34px;padding:0 4px;font-size:12px}
+.mt-st{font-size:12.5px;font-weight:700;color:var(--text2);white-space:nowrap}.mt-st.ok{color:var(--green)}.mt-st.wait{color:#c4b5fd}.mt-st.run{color:#8cc0ff}
+.mt-how{margin-top:12px;border-top:1px solid var(--border)}.mt-how summary{min-height:44px;display:flex;align-items:center;font-size:13px;font-weight:700;color:var(--text2);cursor:pointer}
+.mt-how summary::-webkit-details-marker{display:none}.mt-how summary::after{content:'▾';margin-left:auto;font-size:15px}.mt-how[open] summary::after{content:'▴'}
+.mt-h{padding:7px 0;font-size:12.5px;line-height:1.65;color:var(--text2)}.mt-h b{color:var(--text)}.mt-h .stage{min-height:40px}
+.td-go{display:flex;align-items:center;gap:2px}.td-go>button:first-child{flex:1;min-width:0}.td-go .dc-link,.td-go .btn-link{flex-shrink:0;padding:0 4px;white-space:nowrap}
 .rp-two .l{margin-right:1px;color:var(--text2);font-size:12.5px;font-weight:700;white-space:nowrap}
 .rp-two .btn.k{border-color:rgba(79,156,249,.5);color:#8cc0ff}
 .rp-two .btn.g{border-color:rgba(167,139,250,.5);color:#c4b5fd}
@@ -1940,6 +1954,7 @@ html.wg-wall .wg-panel{padding:14px;border:1px solid var(--border);border-radius
        </div><div class="work-col">
         <div id="sched-card" class="wk-o1"></div>
         <div id="mnm-card" class="wk-o2"></div>
+        <div id="mat-card" class="wk-o2"></div>
           <div class="card wk-o4">
             <div class="card-header">
               <div class="card-title">📊 보고서·발송 현황</div>
@@ -2500,7 +2515,7 @@ html.wg-wall .wg-panel{padding:14px;border:1px solid var(--border);border-radius
 <div class="toast" id="toast"></div>
 
 <script>
-const APP_VERSION = '1.35.1';
+const APP_VERSION = '1.36.0';
 // v1.30~ 바탕화면 위젯 화면 — 주소에 ?widget=1 (맨 아래 「바탕화면 위젯」)
 const WG = /[?&]widget=1(&|$)/.test(location.search);
 const WG_ISSUB = WG && /[?&]sub=(KG6|G5TFS)(&|$)/.test(location.search);   // 앱·위젯이 다른 반을 받아 두는 보이지 않는 작은 창
@@ -6385,7 +6400,7 @@ async function loadWorkTables() {
   gradeJobs = res[4] || []; gradeSortJobs(); renderGradeStrip(); gradePollKick();
   appSettings = {}; res[3].forEach(function(r){ appSettings[r.id] = r['값']; });
   if(!_boot) wgReplay(from);
-  rebuildSched(); renderSchedCard(); renderMnmCard(); renderNoticeCard();
+  rebuildSched(); renderSchedCard(); renderMnmCard(); renderMatCard(); renderNoticeCard();
   if(typeof renderScheduleCards === 'function' && document.getElementById('scheduleRow')) renderScheduleCards();
   judgeRules = null;
   if(document.getElementById('tab-work').classList.contains('active')) renderWork();
@@ -6599,8 +6614,8 @@ function weeklyAutoCardHtml() {
   const st = appSettings['agent|kg6Start'] || '';
   return '<div class="card"><div class="card-header"><div class="card-title">🔁 매주 자동 업무 (KG6)</div></div><div class="card-body">'
     + '<div style="font-size:13px;line-height:1.8;color:var(--text2)">'
-    + '• 목요일 18시 — 다음 주 <b>Reading Core 워크시트</b>, <b>주간 수업자료(화면용)</b><br>'
     + '• 월요일 7시 — 오늘 <b>KG6 회의 안건지</b> (업무 비서)<br>'
+    + '• 수업자료 — 매주가 아니라 <b>매달 마지막 주에 다음 달 한 달치</b>를 미리 만들어요 (업무 현황 「KG6 수업자료」)<br>'
     + '• 단어시험지·재시험지 — 완성본을 쓰므로 자동으로 만들지 않아요 (고칠 일이 있으면 워크북 담당에게 맡기기)</div>'
     + '<div class="cs-lbl" style="margin-top:12px">2027 1주차 시작일 (이날부터 자동 시작)</div>'
     + '<div class="rts-row" style="margin-top:4px"><input type="date" class="fi fi-sm" id="kg6-start" value="' + escHtml(st) + '">'
@@ -6608,6 +6623,198 @@ function weeklyAutoCardHtml() {
     + (st ? '' : '<div class="ai-st wait">아직 시작일이 없어서 매주 자동 업무는 쉬는 중이에요</div>')
     + '</div></div>';
 }
+/* ── v1.36 KG6 수업자료 한 달치 — 매달 마지막 주에 다음 달 것을 미리 ──
+   - 주마다 작업 하나(수업자료 + 답지 PDF). 그 주에 들어가는 것 = 학생용 「KG6 숙제 점검표」(Pathfinder 1.0~6.0) 그 주 칸과 같게, 2027 수업 플랜에서 계산
+   - 단어 활동: 1회차 정규 주 = 그림으로 보는 어근 · 1회차 복습 주 = WORD TRAP / 2회차(그림 게임) 정규 주 = ROOT TRAP · 복습 주 = 그림 10장
+   - 저장: 작업 = 전달함 'Iwm' + 월요일(yyyymmdd) · 직접 만든 주 = 앱설정 mat|월요일 · 2회차 시작 주 = 앱설정 agent|kg6Pic (38 또는 28)
+   - G5 TFS는 따로 정함 — 여기 규칙을 쓰지 않음. 어느 반 화면이든 같은 내용이 나오게 currentClass를 쓰지 않음 */
+const MAT_EN = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+const MAT_ACT = {
+  card: {name: '그림으로 보는 어근', how: '어근마다 이모지 그림 한 장. 어근 뜻과 단어 뜻을 말하고 빈 줄을 채워요 (15분)'},
+  word: {name: 'WORD TRAP', how: '① 어근 속사포 3분 — 두 주 어근을 섞어 뜻만 빠르게 ② 12문제 — 세 칸 중 두 칸은 같은 단어, 한 칸은 함정. 단어와 함정 번호를 맞히고 왜 함정인지 한마디 (암기 단어 8 + 어근 단어 4)'},
+  root: {name: 'ROOT TRAP', how: '어근마다 단어 하나를 무작위로 골라 3분할 그림 한 장. 세 칸 중 두 칸은 그 단어, 한 칸은 함정 — 단어와 함정을 맞혀요 (올해 방식)'},
+  ten: {name: '그림 10장', how: '한 장에 암기 단어 2개 + 어근 단어 1개를 한 장면으로, 서로 다른 그림 10장. 그림마다 단어 셋을 찾아요 (올해 방식)'}
+};
+const MAT_READY = {'2026-12-28': 1};   // 1주차 자료는 선생님이 확정한 파일이 이미 있음
+let matYm = '';
+// 수업이 있는 주만 (n = WK 번호 · k = 그 달 몇 번째 주 — 파일 이름 Jan_WK2의 2)
+function matWeeks() {
+  const P = planData(); if(!P) return [];
+  if(P._mat) return P._mat;
+  const cnt = {}, out = [];
+  P.weeks.forEach(function(w){
+    const m = String((w.K || {}).t || '').match(/^WK(\d+)$/); if(!m) return;
+    cnt[w.ym] = (cnt[w.ym] || 0) + 1;
+    out.push({n: +m[1], mon: w.mon, ym: w.ym, k: cnt[w.ym], x: w.K, r: planRowMap(w.K)});
+  });
+  return (P._mat = out);
+}
+// 달마다: from~to = 만드는 때 (앞 달 마지막 수업 주 월~일 · 1월 것은 12월 마지막 주)
+function matMonths() {
+  const out = [];
+  matWeeks().forEach(function(w, i, all){
+    let g = out[out.length - 1];
+    if(!g || g.ym !== w.ym) {
+      const p = all[i - 1];
+      out.push(g = {ym: w.ym, m: +w.ym.slice(5), from: p ? p.mon : '2026-12-21', to: p ? addDays(p.mon, 6) : '2027-01-03', weeks: []});
+    }
+    g.weeks.push(w);
+  });
+  return out;
+}
+function matMonth(ym) { return matMonths().filter(function(g){ return g.ym === ym; })[0] || null; }
+// 지금 챙길 달 = 만드는 때가 시작된 달 가운데 가장 뒤
+function matNowYm() {
+  const t = todayYmd(), ms = matMonths(), on = ms.filter(function(g){ return g.from <= t; });
+  return on.length ? on[on.length - 1].ym : ms.length ? ms[0].ym : '';
+}
+function matPicFrom() { return +appSettings['agent|kg6Pic'] === 28 ? 28 : 38; }
+function matVoc(w) {
+  const m = String(w.r['단어'] || '').match(/^(MASTERY\s+)?W(\d+)(?:·(\d+))?(\s*복습)?/);
+  return m ? {two: !!m[1], a: +m[2], b: +(m[3] || m[2]), rev: !!m[4]} : null;
+}
+// 단어책 뒤 Root Chart — 주마다 3쪽 (W13부터는 2권 쪽 번호, W18만 4쪽, W19부터 차트 처음으로 다시)
+function matRootP(n) {
+  if(n <= 12) return [152 + 3 * n, 154 + 3 * n];
+  if(n === 18) return [216, 219];
+  const p = n < 18 ? 201 + 3 * (n - 13) : 165 + 3 * (n - 19);
+  return [p, p + 2];
+}
+function matAct(w) {
+  const v = matVoc(w); if(!v) return null;
+  const k = w.n >= matPicFrom() ? (v.rev ? 'ten' : 'root') : (v.rev ? 'word' : 'card');
+  return {k: k, name: MAT_ACT[k].name, v: v, wk: 'Week ' + (v.rev ? v.a + '·' + v.b : v.a), pg: 'Root Chart ' + matRootP(v.a)[0] + '~' + matRootP(v.b)[1] + '쪽'};
+}
+function matActLine(w) { const a = matAct(w); return a ? '단어 활동 ' + a.name + ' · ' + a.pg : ''; }
+// 그 주 새 문법 레슨 (Teachback · 시험 · 클리닉 주는 없음)
+function matLesson(w) { const g = w ? String(w.r['문법'] || '') : ''; return !g || /Teachback|진도 없음|클리닉/.test(g) ? '' : g.replace(/\*\s*$/, ''); }
+function matPrev(w) { return matWeeks()[w.n - 2] || null; }
+function matVol(w) { return w.n <= 9 ? '1.0' : (2 + Math.floor((w.n - 10) / 8)) + '.0'; }
+function matNaesin(w) { const t = String(w.r['내신기출'] || ''), m = t.match(/^#\d+/); return m ? m[0] : '없음'; }
+// 점검표에서 그 주가 X인 줄 (첫 장 숙제 칸에 넣지 않을 것)
+function matX(w) {
+  const v = matVoc(w), p = matPrev(w), out = [];
+  if(w.n === 1) return ['Review', 'Root 분석', '문법 Do', '불규칙동사', '개념 정리', '문법 오답노트', 'TMP', '문단 영작', '내신기출 오답노트', '내신기출 Do'];
+  out.push(v && v.rev ? 'Root 분석' : 'Review');
+  if(p && !matLesson(p)) out.push('문법 Do', '개념 정리');
+  if(!matLesson(w)) out.push('문법 Read');
+  if(w.n === 2) out.push('문법 오답노트');
+  if(matNaesin(w) === '없음') out.push('내신기출 Do');
+  return out;
+}
+function matGram(w) {
+  const cur = matLesson(w), pv = matLesson(matPrev(w)), tb = String(w.r['문법'] || '').match(/^Teachback\s*[①②]/), out = [];
+  if(pv) out.push(pv + ' 기본문제');
+  if(tb) out.push(tb[0] + ' (새 진도 없음)');
+  if(cur) out.push(cur + ' 개념·Practice');
+  return out.join(' + ') || '새 진도 없음';
+}
+function matKind(w) { return w.x.ex ? w.x.ex : w.x.mn ? '월내문' : ''; }
+function matTitle(w) {
+  const v = matVoc(w), rev = v && v.rev;
+  if(w.n === 1) return 'Orientation Week';
+  if(w.x.ex) return '실력점검고사';
+  if(w.x.mn) return rev ? '월내문 · Review Week' : '월내문 Week';
+  if(rev) return 'WK ' + v.a + '-' + v.b + ' Review Week';
+  if(/^Teachback/.test(w.r['문법'] || '')) return 'Teachback Week';
+  return MAT_EN[+w.ym.slice(5) - 1] + ' Week ' + w.k;
+}
+function matFile(w) { return MAT_EN[+w.ym.slice(5) - 1].slice(0, 3) + '_WK' + w.k + '_수업자료'; }
+function matText(w) {
+  const a = matAct(w), v = a.v, pic = a.k === 'root' || a.k === 'ten', rc = String(w.r['독해'] || '').replace(/\*/g, '');
+  return '[통합 PDF] KG6 WK' + w.n + ' 수업자료 + 답지 (' + mdLabel(w.mon) + '~' + mdLabel(addDays(w.mon, 5)) + ') — ' + (+w.ym.slice(5)) + '월 한 달치\n'
+    + '「KG6 주간 수업자료 제작 기준」(최우선)대로 ' + matFile(w) + '.pdf, ' + matFile(w) + '_답지.pdf\n'
+    + '숙제 점검표 Pathfinder ' + matVol(w) + ' WK' + w.n + ' 칸 기준:\n'
+    + '- 첫 장: ' + matTitle(w) + ' (숙제 아님: ' + matX(w).join(', ') + (w.x.ex && /선택/.test(rc) ? ' / Reading Core는 선택' : '') + ')\n'
+    + '- 단어: ' + a.name + ' — ' + (pic ? '2회차' : '1회차') + (v.rev ? ' 복습 주' : '') + ' (단어책 ' + a.wk + ', ' + a.pg + ')\n'
+    + '- 단어시험: ' + (v.two ? 'MASTERY ' : '') + (v.rev ? 'Review ' + v.a + '·' + v.b : a.wk) + ' K-Track\n'
+    + '- 내신기출: ' + matNaesin(w) + '\n'
+    + '- 문법: ' + matGram(w) + '\n'
+    + '- Reading Core: ' + rc + '\n'
+    + (pic ? '그림은 선생님이 만들어요 — 단어 고르기, 그림 주문서, 정답표를 먼저 올리고 그림을 받으면 완성본.\n' : '')
+    + '이 주 파일이 이미 있으면 다시 만들지 말고 알려 주기.';
+}
+function matState(w) {
+  const k = w.mon.replace(/-/g, ''), f = function(id){ return inboxItems.filter(function(r){ return r.id === id; })[0]; };
+  const t = f('Iwm' + k) || f('Iw' + k + 'cls') || null;   // Iw…cls = 예전 매주 자동 업무가 만든 것
+  if(MAT_READY[w.mon]) return {st: '완료', t: t, own: false};
+  if(appSettings['mat|' + w.mon] === '1') return {st: '완료', t: t, own: true};
+  return {st: t ? (t['상태'] || '접수') : '', t: t, own: false};
+}
+// 아직 안 맡긴 주 (이미 지나간 주는 빼고)
+function matLeft(g) { const t = todayYmd(); return g ? g.weeks.filter(function(w){ return addDays(w.mon, 6) >= t && !matState(w).st; }) : []; }
+function matDone(ym) { const g = matMonth(ym); return !!g && g.weeks.every(function(w){ return matState(w).st === '완료'; }); }
+function matWkText(ws) { return ws.length > 1 && ws[ws.length - 1].n - ws[0].n === ws.length - 1 ? 'WK' + ws[0].n + '~' + ws[ws.length - 1].n : ws.map(function(w){ return 'WK' + w.n; }).join('·'); }
+// 브리핑(확인할 것) — 만드는 때인데 아직 안 맡긴 주가 있으면
+function matBriefLine() {
+  const g = matMonth(matNowYm()), left = matLeft(g); if(!left.length) return '';
+  return (todayYmd() > g.to ? '⏰ ' : '') + g.m + '월 KG6 수업자료 — ' + matWkText(left) + ' 아직 안 맡겼어요';
+}
+function matRowHtml(w) {
+  const S = matState(w), a = matAct(w), kind = matKind(w), past = addDays(w.mon, 6) < todayYmd();
+  const lab = {'접수': '맡겼어요', '진행 중': '만드는 중', '수정 요청': '고치는 중', '확인 대기': '확인 대기', '완료': '완성 ✓'}[S.st] || S.st;
+  const see = S.t && aiResults(S.t).length ? '<button type="button" class="btn-link" onclick="openAiView(\'' + S.t.id + '\')">보기</button>' : '';
+  const r = !S.st ? (past ? '<span class="mt-st">지난 주</span>' : '<button type="button" class="btn btn-ghost btn-sm" onclick="matSend([\'' + w.mon + '\'])">맡기기</button><button type="button" class="btn-link" onclick="matOwn(\'' + w.mon + '\',1)">직접 만듦</button>')
+    : '<span class="mt-st ' + (S.st === '완료' ? 'ok' : S.st === '확인 대기' ? 'wait' : 'run') + '">' + escHtml(lab) + '</span>' + see + (S.own ? '<button type="button" class="btn-link" onclick="matOwn(\'' + w.mon + '\',0)">되돌리기</button>' : '');
+  return '<div class="mt-row"><div class="mt-l"><b>WK' + w.n + '</b><span>' + mdLabel(w.mon) + ' 주</span></div>'
+    + '<div class="mt-m"><div class="mt-t">' + escHtml(a.name) + '<span class="mt-k k-' + a.k + '">' + (a.v.two ? 'MASTERY ' : '') + 'W' + (a.v.rev ? a.v.a + '·' + a.v.b + ' 복습' : a.v.a) + '</span>' + (kind ? '<span class="mt-k k-ex">★ ' + escHtml(kind) + '</span>' : '') + (w.x.skip ? '<span class="mt-k">월~수 반 쉼</span>' : '') + '</div>'
+    + '<div class="mt-s">문법 ' + escHtml(matLesson(w) || String(w.r['문법'] || '').split(' — ')[0]) + ' · 내신기출 ' + matNaesin(w) + ' · RC ' + escHtml((String(w.r['독해'] || '').match(/^#\d+/) || [''])[0]) + '</div></div>'
+    + '<div class="mt-r">' + r + '</div></div>';
+}
+function matCardHtml() {
+  const head = '<div class="card"><div class="card-header"><div class="card-title">📚 KG6 수업자료</div>';
+  if(!planData()) { planLoad(function(){ renderMatCard(); if(orgActive()) renderOrg(); }); return head + '</div><div class="card-body"><div class="wk-empty">수업 플랜 불러오는 중…</div></div></div>'; }
+  const ms = matMonths(); if(!ms.some(function(g){ return g.ym === matYm; })) matYm = matNowYm();
+  const i = ms.map(function(g){ return g.ym; }).indexOf(matYm), g = ms[i], left = matLeft(g), done = g.weeks.filter(function(w){ return matState(w).st === '완료'; }).length, pf = matPicFrom();
+  const nav = function(d, ok){ return '<button type="button" class="pv-arrow" aria-label="' + (d < 0 ? '이전 달' : '다음 달') + '"' + (ok ? '' : ' disabled') + ' onclick="matNav(' + d + ')">' + (d < 0 ? PV_SVG.l : PV_SVG.r) + '</button>'; };
+  return head + '<div class="mt-nav">' + nav(-1, i > 0) + '<b>' + g.m + '월</b>' + nav(1, i < ms.length - 1) + '</div></div>'
+    + '<div class="card-body" style="padding:8px 16px 14px">'
+    + '<div class="mt-help">' + (done === g.weeks.length ? '한 달치 완성 ✓' : '만드는 때 — <b>' + (g.m === 1 ? 12 : g.m - 1) + '월 마지막 주</b> (' + mdLabel(g.m === 1 ? '2026-12-28' : g.from) + '~' + mdLabel(g.to) + ') · 완성 ' + done + '/' + g.weeks.length) + '<br>숙제 점검표대로 주마다 수업자료 + 답지 PDF. 끝난 주부터 확인 대기함에 올라와요.</div>'
+    + g.weeks.map(matRowHtml).join('')
+    + (left.length > 1 ? '<button type="button" class="btn btn-primary" style="width:100%;margin-top:12px;padding:12px" onclick="matSendAll()">🤖 ' + matWkText(left) + ' 한꺼번에 맡기기</button>' : '')
+    + '<details class="mt-how"><summary>단어 활동 진행 방법 · 2회차 시작 주</summary>'
+    + ['card', 'word', 'root', 'ten'].map(function(k, j){ return '<div class="mt-h"><b>' + ['1회차 정규 주', '1회차 복습 주', '2회차 정규 주', '2회차 복습 주'][j] + ' — ' + MAT_ACT[k].name + '</b><br>' + MAT_ACT[k].how + '</div>'; }).join('')
+    + '<div class="mt-h"><b>2회차(그림 게임)는 언제부터?</b><div class="wk-stages" style="margin-top:6px">'
+    + [[38, '9/27 주 · 단어 MASTERY 시작'], [28, '7/12 주 · 어근 표 두 바퀴째']].map(function(o){ return '<button type="button" class="stage' + (pf === o[0] ? ' on' : '') + '" aria-pressed="' + (pf === o[0]) + '" onclick="matPicSet(' + o[0] + ')">' + o[1] + '</button>'; }).join('') + '</div></div>'
+    + '</details></div></div>';
+}
+function renderMatCard() { const el = document.getElementById('mat-card'); if(el && !WG) workPut(el, matCardHtml()); }
+function matRedraw() { renderMatCard(); if(orgActive()) renderOrg(); if(!WG) wgQueue(); renderBriefCard(); }
+function matNav(d) { const ms = matMonths().map(function(g){ return g.ym; }), i = ms.indexOf(matYm) + d; if(ms[i]) { matYm = ms[i]; renderMatCard(); if(orgActive()) renderOrg(); } }
+// 다른 화면에서 열기 (할 일 · 그날 카드)
+function matOpen(ym) {
+  if(matMonth(ym)) matYm = ym;
+  goTab('work'); renderMatCard();
+  setTimeout(function(){ const e = document.getElementById('mat-card'); if(!e) return; e.scrollIntoView({behavior: 'smooth', block: 'start'}); e.classList.add('nav-flash'); setTimeout(function(){ e.classList.remove('nav-flash'); }, 2600); }, 150);
+}
+function matPicSet(n) { if(matPicFrom() === n) return; saveAgentSetting('agent|kg6Pic', String(n), n === 28 ? '7/12 주부터 그림 게임으로 바꿨어요' : '9/27 주(MASTERY)부터 그림 게임으로 바꿨어요'); matRedraw(); }
+async function matOwn(mon, on) {
+  const id = 'mat|' + mon; appSettings[id] = on ? '1' : ''; matRedraw();
+  const res = await saveRecord('appSettings', {id: id, '반구분': '', '값': appSettings[id], '수정': nowStamp()});
+  if(res && res.ok) showToast(on ? '완성으로 표시했어요' : '되돌렸어요', 's');
+}
+function matSendAll() {
+  const g = matMonth(matYm), left = matLeft(g); if(!left.length) return;
+  if(!confirm(g.m + '월 KG6 수업자료 ' + left.length + '주(' + matWkText(left) + ')를 비서에게 맡길까요?\n주마다 따로 시작해서, 끝난 주부터 확인 대기함에 올라와요.')) return;
+  return matSend(left.map(function(w){ return w.mon; }));
+}
+async function matSend(mons) {
+  const ws = matWeeks().filter(function(w){ return mons.indexOf(w.mon) >= 0 && !matState(w).st; }); if(!ws.length) return;
+  const recs = ws.map(function(w){
+    const g = matMonth(w.ym), t = todayYmd();
+    return {id: 'Iwm' + w.mon.replace(/-/g, ''), '반구분': '', '시각': nowStamp(), '내용': matText(w), '첨부': '', '담당': 'KG6 R&D',
+      '마감': g.to >= t && g.to < w.mon ? g.to : addDays(w.mon, -1), '상태': '접수', '메모': '[통합 PDF] KG6 WK' + w.n + ' 수업자료 + 답지 (' + mdLabel(w.mon) + ' 주)'};
+  });
+  recs.forEach(function(r){ inboxItems.push(r); });
+  renderInboxList(); matRedraw();
+  let ok = 0;
+  for(const r of recs) { const res = await saveRecord('inbox', r); if(res && res.ok) ok++; }
+  if(ok === recs.length) showToast('KG6 수업자료 ' + matWkText(ws) + ' 맡겼어요 — 끝난 주부터 확인 대기함에 올라와요', 's');
+}
+// 할 일 「□ 2월 수업자료 한 달치 …」 → 그 달 ('' = 다른 할 일)
+function matTodoYm(t) { const m = String(t || '').match(/(\d+)월 KG6 수업자료 한 달치/); return m ? '2027-' + ('0' + m[1]).slice(-2) : ''; }
+// wg = 할 일 줄을 그리는 창이 바탕화면 위젯이면 앱을 새로 엶 (그날 카드는 작은 창에서 그려도 앱에서 누르므로 늘 matOpen)
+function matTodoBtn(t, cls, wg) { const ym = matTodoYm(t); return ym ? '<button type="button" class="' + cls + '" onclick="' + (wg ? "wgOpenTrackTab('KG6','work')" : "matOpen('" + ym + "')") + '">열기 ›</button>' : ''; }
 let aiFbOpen = '';
 function isAiTask(r) { return AI_OWNERS.includes(r['담당'] || ''); }
 // 결과 칸: 줄마다 "📄 제목 | 링크"
@@ -6955,6 +7162,7 @@ function renderWorkIn(mix) {
   document.getElementById('tab-work').classList.toggle('mx', mix);
   renderReportTypes();
   if(mix) { renderSchedCard(); renderMnmCard(); }
+  renderMatCard();
   renderReportList();
   renderInboxList();
   renderConfirmBox();
@@ -10313,7 +10521,7 @@ function planDayCard(ds, mode, note, skipC) {
   else if(hol) h += '<div class="dc-flag hol">' + escHtml(hol.n) + (run.length ? ' — 수업일 공휴일 (쉬면 일정에 휴원을 넣어 주세요' + (hol.sk ? ' · 그 반은 이 주 진도를 건너뛰고 다음 주에 합류' : '') + ')' : ' — 공휴일') + '</div>';
   if(offs.length) h += '<div class="dc-flag off">쉬는 반 — ' + offs.map(function(c){ return escHtml(c.cls); }).join(', ') + '</div>';
   // 가르칠 것: 작은 제목 · 큰 제목 · (G5 SPK 체크) · 한두 줄
-  let kick = '', kc = '', title = '', focus = '', subs = [], mn = false, lesson = '';
+  let kick = '', kc = '', title = '', focus = '', subs = [], mn = false, lesson = '', mat = '';
   if(x.vac) {
     kick = x.n || '휴가 주'; title = x.skip ? '월~수 반은 ' + x.skip + ' 건너뜀' : '수업 없음'; subs = [x.s];
     if(x.skip && x.r) subs.push('건너뛰는 것 — ' + planLine({r: x.r}, 'K'));
@@ -10326,6 +10534,8 @@ function planDayCard(ds, mode, note, skipC) {
     subs = [[x.ex ? ['문법', g] : null, ['단어', planRow(x, '단어')], ['독해', planRow(x, '독해')]].filter(function(p){ return p && p[1]; }).map(function(p){ return p[0] + ' ' + p[1]; }).concat(x.s ? [x.s] : []).join(' · ')];
     if(planRow(x, '시험')) subs.push('시험 ' + planRow(x, '시험'));
     if(planRow(x, '내신기출')) subs.push('내신기출 ' + planRow(x, '내신기출'));
+    const mw = matWeeks().filter(function(z){ return z.mon === w.mon; })[0];
+    if(mw) { subs.splice(1, 0, matActLine(mw)); mat = mw.ym; }
     if(x.rng) subs.push(x.rng);
   } else if(x.kind === 'SPK') {
     kick = 'SPK #' + x.k; kc = 'b'; title = x.t.split(' · ')[1] || x.t; focus = planRow(x, '체크');
@@ -10370,9 +10580,10 @@ function planDayCard(ds, mode, note, skipC) {
   const keepIt = function(it){ return !mix || !((!it.week && /^◆/.test(it.t)) || (skipC && it.c && !PLAN_ACT.test(it.t))); };
   if(items.some(keepIt)) h += '<div class="dc-todos">' + items.map(function(it, i){
     if(!keepIt(it)) return '';
-    const act = it.week && PLAN_ACT.test(it.t), on = act && done.indexOf(it.t) >= 0;
+    const act = it.week && PLAN_ACT.test(it.t), on = act && planTodoOn(it.t, done);
     const body = it.t.replace(/^(📅|[□◆▶·※▒⏰])\s*/, '');
-    if(act) return '<button type="button" class="dc-todo' + (on ? ' on' : '') + '" aria-pressed="' + on + '" onclick="planToggle(\'' + w.mon + '\',' + i + ',\'' + ds + '\')"><span class="bx">' + (on ? '✓' : '') + '</span><span class="tx">' + escHtml(body) + '</span></button>';
+    const go = act ? matTodoBtn(it.t, 'dc-link') : '';
+    if(act) return (go ? '<div class="td-go">' : '') + '<button type="button" class="dc-todo' + (on ? ' on' : '') + '" aria-pressed="' + on + '" onclick="planToggle(\'' + w.mon + '\',' + i + ',\'' + ds + '\')"><span class="bx">' + (on ? '✓' : '') + '</span><span class="tx">' + escHtml(body) + '</span></button>' + (go ? go + '</div>' : '');
     const mk = planTodoMark(it.t);
     return '<div class="dc-todo info"><span class="mk ' + mk[1] + '" aria-hidden="true">' + mk[0] + '</span><span class="tx">' + escHtml(body) + '</span></div>';
   }).join('') + '</div>';
@@ -10382,10 +10593,13 @@ function planDayCard(ds, mode, note, skipC) {
   else if(st.memo) h += '<div class="dc-memo"><div class="tx">' + escHtml(st.memo).replace(/\n/g, '<br>') + '</div><button type="button" class="dc-link" onclick="planMemoOpen(\'' + w.mon + '\')">고치기</button></div>';
   const foot = (mix ? '' : '<button type="button" class="dc-link" onclick="openSchedEdit(\'\',{d:\'' + ds + '\'})">＋ 일정</button>')
     + (st.memo || planMemoEdit === w.mon ? '' : '<button type="button" class="dc-link" onclick="planMemoOpen(\'' + w.mon + '\')">＋ 이 주 메모</button>')
-    + (lesson ? '<button type="button" class="dc-link" onclick="' + lesson + '">레슨 자세히 ›</button>' : '');
+    + (lesson ? '<button type="button" class="dc-link" onclick="' + lesson + '">레슨 자세히 ›</button>' : '')
+    + (mat ? '<button type="button" class="dc-link" onclick="matOpen(\'' + mat + '\')">수업자료 ›</button>' : '');
   if(foot) h += '<div class="dc-foot">' + foot + '</div>';
   return h + '</div>';
 }
+// 체크했거나, 한 달치 수업자료가 모두 완성이면 된 일
+function planTodoOn(t, done) { return done.indexOf(t) >= 0 || (!!matTodoYm(t) && matDone(matTodoYm(t))); }
 function planToggle(mon, i, ds) {
   const t = (planTodoItems(ds)[i] || {}).t; if(!t) return;
   planPut('plant|' + currentClass + '|' + mon + '|' + t, {on: planState(mon).done.indexOf(t) < 0});
@@ -10504,7 +10718,9 @@ function buildBriefing(own, ex) {
   const rndItems = rndT.slice();
   const wbp = currentClass === 'KG6' ? workbookPlan() : null;
   if(wbp && notSeen((wbp.late ? '⏰ ' : '') + wbp.line)) rndItems.unshift((wbp.late ? '⏰ ' : '') + wbp.line);
-  sec.push({k:'R&D', n:rndT.length, items:rndItems, go:"goTab('work')"});
+  const mbl = currentClass === 'KG6' ? matBriefLine() : '';   // 다음 달 수업자료를 만들 때인데 아직 안 맡긴 주
+  if(mbl && notSeen(mbl)) rndItems.unshift(mbl);
+  sec.push({k:'R&D', n:rndT.length + (mbl ? 1 : 0), items:rndItems, go:"goTab('work')"});
   // 5) 회의 (월 KG6 주도 · 목 G5 TFS 참여)
   const meet = own ? '' : {0:'내일(월) KG6 회의 — 안건지 준비', 1:'오늘 KG6 회의 (주도)', 3:'내일(목) G5 TFS 회의 — 자료 상태·오류 공유 준비', 4:'오늘 G5 TFS 회의'}[dow];
   sec.push({k:'회의', n:meet ? 1 : 0, items: meet ? [meet] : [], go:"goTab('work')"});
@@ -10655,8 +10871,8 @@ const ORG_BASE = [
     duties:['세 담당 중 어디인지 애매한 KG6 자료','재시험 대상·안내 문구는 앱이 자동으로 (업무 현황 📨)']},
   {id:'kg6wb', d:3, icon:'📗', name:'워크북 담당', owner:'KG6 R&D', sub:'wb', tag:'[워크북]', make:true, role:'워크북(권별) · Reading Core 워크시트',
     duties:['권별 제작: 한 권 = 7~8주 분량, 마감에서 거꾸로 일정 (지문 → 문항 → 검수 → 원장님 검토 → 인쇄)','Reading Core 1.0부터 순서대로','단어시험지·재시험지는 완성본 사용 — 고칠 일이 있을 때만 맡기기']},
-  {id:'kg6pdf', d:3, icon:'📄', name:'추가자료·통합 PDF 담당', owner:'KG6 R&D', sub:'pdf', tag:'[통합 PDF]', make:true, role:'서술형 · 개념요약노트 · 오답노트 → 주간 통합 PDF',
-    duties:['서술형 영작·문법 개념요약노트·오답노트 (종류별 포맷 고정, 내용만 채움)','추가자료 확정 → 그 주 자료 전체 확정 → 통합 PDF 조립','수업 이틀 전까지 미확정이면 브리핑 맨 위']},
+  {id:'kg6pdf', d:3, icon:'📄', name:'추가자료·통합 PDF 담당', owner:'KG6 R&D', sub:'pdf', tag:'[통합 PDF]', make:true, role:'다음 달 수업자료 한 달치 · 서술형 · 개념요약노트 · 오답노트',
+    duties:['매달 마지막 주: 다음 달 수업자료 + 답지를 주마다 한 묶음씩 (숙제 점검표대로)','단어 활동: 1회차 그림으로 보는 어근 · 복습 주 WORD TRAP / 2회차 ROOT TRAP · 복습 주 그림 10장','서술형 영작·문법 개념요약노트·오답노트 (종류별 포맷 고정, 내용만 채움)']},
   {id:'kg6mn', d:3, icon:'📝', name:'월내문 담당', owner:'KG6 R&D', sub:'mn', tag:'[월내문]', make:true, role:'시험지 검수 · 복습 자료 · 성적분석리포트 · 클리닉 자료',
     duties:['시험 전: 시험지 검수(오타·정답·범위), 복습 자료','시험 후: 성적분석리포트 + 월간 보고서, 클리닉 대상 (기본 60점 이하)','클리닉 자료 제작, 전날 밤 안내, 불참자 숙제 안내']},
   {id:'g5rnd', d:2, icon:'🔭', name:'G5 TFS R&D', owner:'G5 TFS R&D', make:true, role:'과학 리뷰 HTML(새 챕터 때) · Science Test · 티치백·토플 · Review+',
@@ -10807,6 +11023,7 @@ function orgDetailHtml(n, J) {
   }
   if(n.id === 'grade') h += gradeOrgHtml();
   if(n.id === 'kg6rnd' || n.id === 'kg6wb') h += workbookCardHtml();
+  if(n.id === 'kg6rnd' || n.id === 'kg6pdf') h += matCardHtml();
   if(n.id === 'kg6rnd' || n.id === 'work') h += weeklyAutoCardHtml();
   if(n.id === 'work') {
     const today = todayYmd(), open = reportItems.filter(function(r){ return r['단계'] !== '발송 완료'; })
@@ -12871,7 +13088,7 @@ function wgTodoFor(ds) {
     if(!it.week && !fb) return;
     if(fb && !planWeekOf(addDays(ds, -1))) return;
     const act = !!(it.week && PLAN_ACT.test(it.t));
-    out.push({t: it.t.replace(/^(📅|[□◆▶·※▒⏰])\s*/, ''), mark: planTodoMark(it.t), act: act, on: act && done.indexOf(it.t) >= 0, mon: w ? w.mon : '', i: i});
+    out.push({t: it.t.replace(/^(📅|[□◆▶·※▒⏰])\s*/, ''), mark: planTodoMark(it.t), act: act, on: act && planTodoOn(it.t, done), mon: w ? w.mon : '', i: i});
   });
   return out;
 }
@@ -12929,7 +13146,8 @@ function wgDayExport(ds) {
   if(x.vac) { out.title = x.n || '휴가 주'; out.line = x.s || ''; }
   else if(tk === 'K') {
     out.title = x.ex || planRow(x, '문법') || x.t;
-    out.line = (x.r || []).filter(function(p){ return p[0] !== '문법' || x.ex; }).map(function(p){ return p[0] + ' ' + p[1]; }).concat(x.s ? [x.s] : []).join(' · ');
+    const mw = matWeeks().filter(function(z){ return z.mon === w.mon; })[0];
+    out.line = (x.r || []).filter(function(p){ return p[0] !== '문법' || x.ex; }).map(function(p){ return p[0] + ' ' + p[1]; }).concat(mw ? [matActLine(mw)] : [], x.s ? [x.s] : []).join(' · ');
     out.mn = x.mn ? '월내문' : '';
   } else { out.title = x.t; out.line = planLine(x, tk); }
   out.cls = cl.map(function(c){ const rt = (c.off || vac || c.makeup) ? null : planRtInfo(c, ds); return {cls: c.cls, time: c.makeup ? '보강' : (c.time || '—'), off: !!c.off || vac, rt: rt}; });
@@ -13091,7 +13309,8 @@ function wgCalHtml(G, today, opt) {
 }
 function wgTb(t) { return '<i class="wg-tb ' + wgTk(t) + '" title="' + escHtml(wgLabel(t)) + '" aria-label="' + escHtml(wgLabel(t)) + '"></i>'; }
 function wgTodoRow(e, it, ds) {
-  if(it.act) return '<button type="button" class="wg-td' + (it.on ? ' on' : '') + '" aria-pressed="' + it.on + '" onclick="wgToggleTodo(\'' + e.track + '\',\'' + it.mon + '\',' + it.i + ',\'' + ds + '\')"><span class="bx" aria-hidden="true">' + (it.on ? '✓' : '') + '</span><span class="tx">' + escHtml(it.t) + '</span>' + wgTb(e.track) + '</button>';
+  const go = it.act ? matTodoBtn(it.t, 'btn-link', WG) : '';
+  if(it.act) return (go ? '<div class="td-go">' : '') + '<button type="button" class="wg-td' + (it.on ? ' on' : '') + '" aria-pressed="' + it.on + '" onclick="wgToggleTodo(\'' + e.track + '\',\'' + it.mon + '\',' + it.i + ',\'' + ds + '\')"><span class="bx" aria-hidden="true">' + (it.on ? '✓' : '') + '</span><span class="tx">' + escHtml(it.t) + '</span>' + wgTb(e.track) + '</button>' + (go ? go + '</div>' : '');
   return '<div class="wg-td info"><span class="mk ' + it.mark[1] + '" aria-hidden="true">' + it.mark[0] + '</span><span class="tx">' + escHtml(it.t) + '</span>' + wgTb(e.track) + '</div>';
 }
 // (앱) 할 일 맨 위 「오늘 수업」 — 반마다 오늘 진도 한 줄 + 그 반 수업 (누르면 그 반 출석·숙제)
@@ -13216,6 +13435,7 @@ function mixAct(el) {
   let m;
   if((m = code.match(/^planToggle\('([^']*)',\s*(\d+),\s*'([^']*)'\)$/))) { wgToggleTodo(t, m[1], +m[2], m[3]); return; }
   if((m = code.match(/^planDetail\('(\w+)',\s*(\d+)\)$/))) { planDetail(m[1], +m[2]); return; }
+  if((m = code.match(/^matOpen\('([\d-]+)'\)$/))) { matOpen(m[1]); return; }
   if((m = code.match(/^planGo\('([^']*)',\s*'([^']*)'\)$/))) { const cls = m[1], ds = m[2]; dashGo(t, function(){ openClassDay(cls, ds); }); return; }
   if((m = code.match(/^planMemoOpen\('([^']*)'\)$/))) { const mon = m[1]; dashGo(t, function(){ planMemoOpen(mon); }); return; }
   if((m = code.match(/^planMemoSave\('([^']*)'\)$/))) { if(t === currentClass && wgReadyNow()) planMemoSave(m[1]); return; }
