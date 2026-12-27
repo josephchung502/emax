@@ -1209,6 +1209,9 @@ button.ac-row{cursor:pointer}button.ac-row:disabled{cursor:default}
 .ac-ft .btn:disabled{opacity:.5;cursor:default}
 .ac-ft .btn-ghost{border-color:var(--border2)}
 .ac-sent{margin-bottom:12px;font-size:14px;font-weight:600}
+.say{display:flex;align-items:center;gap:10px;margin-bottom:10px;padding:10px 8px 10px 12px;border-radius:12px;background:rgba(79,156,249,.16);color:var(--text)}.say[hidden]{display:none}.say svg{flex-shrink:0;color:#8cc0ff}
+.say-t{flex:1;min-width:0;font-size:14px;line-height:1.45;word-break:keep-all}.say-t b{display:block;font-weight:700}.say-t span{display:block;margin-top:2px;font-size:12px;color:var(--text2)}.say-t span:empty{display:none}.say .btn{flex-shrink:0;min-height:44px;padding:0 12px;white-space:nowrap}
+.say.hey{animation:sayhey .5s ease-out}@keyframes sayhey{0%,100%{background:rgba(79,156,249,.16)}40%{background:rgba(79,156,249,.45)}}@media(prefers-reduced-motion:reduce){.say.hey{animation:none}}
 #modal-compose .modal-footer{position:sticky;bottom:-26px;z-index:2;margin:14px 0 -12px;padding:10px 0 14px;background:var(--surface)}
 @media(max-width:640px){#modal-compose .modal-footer{bottom:calc(-16px - env(safe-area-inset-bottom));padding-bottom:calc(8px + env(safe-area-inset-bottom))}#modal-compose .modal-footer .btn{min-height:44px}#modal-compose .modal-footer .btn-primary{flex:1 1 auto}}
 .cp-sch.ac-also{margin-top:10px}
@@ -1910,7 +1913,7 @@ html.wg-wall .wg-panel{padding:14px;border:1px solid var(--border);border-radius
         <div class="sync-dot" id="syncDot" title="동기화 상태"></div>
         <span class="sync-label" id="syncLabel">미연결</span>
         <button type="button" class="ob-chip" id="outbox-chip" style="display:none" onclick="flushOutbox(true)" title="연결이 끊겨 못 보낸 저장 — 눌러서 다시 보내기">📦 저장 대기</button>
-        <button type="button" class="tb-ic tb-compose" onclick="openCompose()" aria-label="비서에게 전달" title="메인 비서에게 전달 (Ctrl+K)"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3zM5 11a7 7 0 0 0 14 0M12 18v3"/></svg><span class="tb-txt">전달</span></button>
+        <button type="button" class="tb-ic tb-compose" onclick="openCompose('','',1)" aria-label="비서에게 전달" title="메인 비서에게 전달 (Ctrl+K)"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3zM5 11a7 7 0 0 0 14 0M12 18v3"/></svg><span class="tb-txt">전달</span></button>
         <button type="button" class="tb-ic tb-add2" id="tbAdd" onclick="openAddStudent()" aria-label="학생 추가" title="학생 추가" style="display:none"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span class="tb-txt">학생 추가</span></button>
         <button type="button" class="tb-trk" id="tbTrk" onclick="toggleTrack()" aria-label="반 바꾸기">KG6</button>
       </div>
@@ -2255,7 +2258,8 @@ html.wg-wall .wg-panel{padding:14px;border:1px solid var(--border);border-radius
   <div class="modal">
     <div class="modal-title" id="cp-title">📥 메인 비서에게 전달</div>
     <div id="cp-in">
-    <textarea class="fi" id="cp-text" rows="5" aria-label="메인 비서에게 할 말" placeholder="무엇이든 적거나 말하세요&#10;예: 김하늘 휴원, 박바다 32M 등록&#10;예: 다음 주 토요일 월내문 클리닉, 범위 문법 3영역" oninput="cpClassify()"></textarea>
+    <div class="say" id="cp-say" role="status" hidden><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3zM5 11a7 7 0 0 0 14 0M12 18v3"/></svg><div class="say-t"><b id="cp-say-t"></b><span id="cp-say-s"></span></div><button type="button" class="btn btn-ghost" id="cp-say-x" onclick="sayDone()">키보드 닫기</button></div>
+    <textarea class="fi" id="cp-text" rows="5" aria-label="메인 비서에게 할 말" placeholder="무엇이든 적거나 말하세요&#10;예: 김하늘 휴원, 박바다 32M 등록&#10;예: 다음 주 토요일 월내문 클리닉, 범위 문법 3영역" oninput="cpClassify();sayGot=true;sayText()" onblur="sayBlur()"></textarea>
     <div class="rts-row" style="margin-top:8px">
       <button class="btn btn-ghost" id="cp-mic" onclick="toggleDictation()">🎤 말하기</button>
       <label class="btn btn-ghost" style="cursor:pointer">📎 사진·파일<input type="file" id="cp-file" multiple accept="image/*,application/pdf,.doc,.docx,.hwp,.hwpx,.xls,.xlsx,.ppt,.pptx" style="display:none" onchange="cpAddFiles(this.files);this.value=''"></label>
@@ -2538,7 +2542,7 @@ html.wg-wall .wg-panel{padding:14px;border:1px solid var(--border);border-radius
 <div class="toast" id="toast"></div>
 
 <script>
-const APP_VERSION = '1.37.0';
+const APP_VERSION = '1.37.1';
 // v1.30~ 바탕화면 위젯 화면 — 주소에 ?widget=1 (맨 아래 「바탕화면 위젯」)
 const WG = /[?&]widget=1(&|$)/.test(location.search);
 const WG_ISSUB = WG && /[?&]sub=(KG6|G5TFS)(&|$)/.test(location.search);   // 앱·위젯이 다른 반을 받아 두는 보이지 않는 작은 창
@@ -7984,8 +7988,9 @@ function summarizeTask(text) {
 }
 /* ── 전달창 ── */
 let cpOwner = '미분류', cpOwnerTouched = false, cpTaskTouched = false, cpDueTouched = false, cpFiles = [];
-// owner·prefix: 조직도에서 '이 비서에게 맡기기'로 열 때 담당·말머리 미리 채움
-function openCompose(owner, prefix) {
+// owner·prefix: 조직도에서 '이 비서에게 맡기기'로 열 때 담당·말머리 미리 채움 / say = 마이크 단추로 엶 (아이폰은 바로 키보드 받아쓰기)
+function openCompose(owner, prefix, say) {
+  dictStop(true);
   cpOwner = owner || '미분류'; cpOwnerTouched = !!owner; cpTaskTouched = cpDueTouched = false; cpFiles = [];
   cpSched = null; cpSchedOn = false; cpSchedTouched = false; cpBoth = null; cpLeft = cpRest = ''; actBoxSet('cp', []); renderCpSched();
   ['cp-text','cp-task','cp-due'].forEach(function(id){ document.getElementById(id).value = ''; });
@@ -7994,6 +7999,7 @@ function openCompose(owner, prefix) {
   document.getElementById('cp-send').disabled = false; document.getElementById('cp-send').textContent = '전달하기';
   renderCpOwner(); renderCpFiles(); renderCpDueQuick(); actDraw('cp');
   document.getElementById('modal-compose').classList.add('open');
+  if(say && onIOS()) { sayKb(); return; }
   setTimeout(function(){ document.getElementById('cp-text').focus(); }, 50);
 }
 function renderCpOwner() {
@@ -8018,25 +8024,66 @@ function cpClassify() {
   if(!cpDueTouched) { document.getElementById('cp-due').value = parseDueKo(text); renderCpDueQuick(); }
   actDraw('cp');
 }
-// 음성: 브라우저 받아쓰기 (안 되면 키보드 🎤 받아쓰기 안내)
-let dictRec = null, dictOn = false;
+/* ── 말하기 ──
+   아이폰·아이패드 = 키보드의 받아쓰기. 브라우저 음성 인식은 있는 것처럼 보여도 「듣는 중」만 뜨고 글자가 안 들어올 때가 많음
+   (iOS 27 버그 — WebKit 326069 · 321436. 키보드 받아쓰기는 됨). 키보드의 마이크는 앱이 대신 눌러 줄 수 없어 자리를 알려 줌
+   그 밖(PC 크롬 등) = 브라우저 음성 인식 */
+let dictRec = null, dictOn = false, dictTmr = null, sayTmr = null, sayFull = 0, sayGot = false;
+function onIOS() { return /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1); }
+function sayKbUp() { const vv = window.visualViewport; return !vv || Math.max(sayFull, document.documentElement.clientHeight) - vv.height > 120; }
+// 누른 그 순간에 바로 불러야 아이폰이 키보드를 띄워 줌 (나중에 부르면 안 뜸)
+function sayKb() {
+  const ta = document.getElementById('cp-text'), bar = document.getElementById('cp-say'), n = ta.value.length;
+  if(document.activeElement !== ta) sayFull = window.visualViewport ? window.visualViewport.height : 0;   // 키보드가 뜨기 전 높이
+  sayGot = false; ta.focus(); try { ta.setSelectionRange(n, n); } catch(e) {}
+  document.getElementById('cp-mic-msg').textContent = '';
+  bar.hidden = false; bar.classList.remove('hey'); void bar.offsetWidth; bar.classList.add('hey');
+  sayText(true); clearTimeout(sayTmr); sayTmr = setTimeout(sayText, 1000);
+}
+function sayText(wait) {
+  const bar = document.getElementById('cp-say'); if(!bar || bar.hidden) return;
+  const at = /iPhone|iPod/.test(navigator.userAgent) && Math.max(screen.width, screen.height) >= 812 ? '키보드 오른쪽 아래 마이크를' : '키보드의 마이크를', has = !!document.getElementById('cp-text').value.trim(), up = wait === true || sayGot || sayKbUp();
+  document.getElementById('cp-say-t').textContent = up ? at + ' 누르고 말하세요' : '아래 칸을 한 번 눌러 키보드를 띄우세요';
+  document.getElementById('cp-say-s').textContent = !up ? '그다음 ' + at + ' 누르고 말하면 돼요' : has ? '다 말했으면 키보드를 닫고 확인하세요' : '마이크가 없으면: 설정 → 일반 → 키보드 → 받아쓰기 활성화';
+  document.getElementById('cp-say-x').hidden = !up;
+}
+function sayBlur() { setTimeout(function(){ if(document.activeElement !== document.getElementById('cp-text')) sayHide(); }, 250); }
+function sayHide() { clearTimeout(sayTmr); document.getElementById('cp-say').hidden = true; }
+function sayDone() {
+  document.getElementById('cp-text').blur(); sayHide();
+  setTimeout(function(){ const a = document.getElementById('cp-act'); if(actBox.cp.acts.length && a.scrollIntoView) a.scrollIntoView({block: 'nearest'}); }, 350);
+}
+if(window.visualViewport) window.visualViewport.addEventListener('resize', function(){ sayText(); });
+function dictIdle() { clearTimeout(dictTmr); dictOn = false; const b = document.getElementById('cp-mic'), m = document.getElementById('cp-mic-msg'); b.textContent = '🎤 말하기'; b.className = 'btn btn-ghost'; if(/^(듣는 중|아직 글자가)/.test(m.textContent)) m.textContent = ''; }
+// drop = 창을 닫거나 새로 열 때 — 늦게 오는 말도 버림
+function dictStop(drop) {
+  const rec = dictRec; clearTimeout(dictTmr); if(!rec || (!dictOn && !drop)) return;
+  if(dictOn) { try { rec.stop(); } catch(e) {} }
+  if(drop) { dictRec = null; if(dictOn) dictIdle(); return; }
+  setTimeout(function(){ if(dictOn && dictRec === rec) dictIdle(); }, 1500);   // 끝났다는 알림이 안 오는 때도 있음
+}
+const DICT_ERR = {'not-allowed': '마이크를 쓸 수 없어요 — 주소창 옆에서 마이크를 허용해 주세요', 'service-not-allowed': '마이크를 쓸 수 없어요 — 주소창 옆에서 마이크를 허용해 주세요', 'audio-capture': '마이크를 찾지 못했어요 — 연결을 확인해 주세요', 'network': '인터넷이 끊겨서 받아쓰지 못했어요', 'no-speech': '말소리가 안 들렸어요 — 다시 눌러 말해 주세요', 'aborted': ''};
 function toggleDictation() {
+  if(onIOS()) { sayKb(); return; }
   const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-  const msg = document.getElementById('cp-mic-msg'), btn = document.getElementById('cp-mic'), ta = document.getElementById('cp-text');
-  if(!SR) { msg.textContent = '여기선 음성 입력이 안 돼요 — 키보드의 🎤(받아쓰기)를 눌러 말해주세요'; ta.focus(); return; }
-  if(dictOn) { try { dictRec.stop(); } catch(e) {} return; }
-  dictRec = new SR(); dictRec.lang = 'ko-KR'; dictRec.interimResults = true; dictRec.continuous = true;
+  const msg = document.getElementById('cp-mic-msg'), btn = document.getElementById('cp-mic'), ta = document.getElementById('cp-text'), win = /Windows/.test(navigator.userAgent);
+  if(!SR) { ta.focus(); msg.textContent = win ? '이 브라우저는 음성 입력이 안 돼요 — Win + H를 누르고 말해 주세요' : '이 브라우저는 음성 입력이 안 돼요 — 키보드의 마이크를 누르고 말해 주세요'; return; }
+  if(dictOn) { dictStop(); return; }
+  const rec = dictRec = new SR(); rec.lang = 'ko-KR'; rec.interimResults = true; rec.continuous = true;
   const base = ta.value ? ta.value.replace(/\s*$/, ' ') : '';
-  let fin = '';
-  dictRec.onresult = function(e){
+  let fin = '', got = false;
+  rec.onresult = function(e){
+    if(dictRec !== rec) return;
+    if(!got) { got = true; clearTimeout(dictTmr); msg.textContent = '듣는 중... 말이 끝나면 멈추기를 누르세요'; }
     let interim = '';
     for(let i = e.resultIndex; i < e.results.length; i++) { if(e.results[i].isFinal) fin += e.results[i][0].transcript; else interim += e.results[i][0].transcript; }
     ta.value = base + fin + interim; cpClassify();
   };
-  dictRec.onerror = function(e){ msg.textContent = e.error === 'not-allowed' ? '마이크 권한을 허용해주세요' : '음성 인식이 멈췄어요 (' + e.error + ')'; };
-  dictRec.onend = function(){ dictOn = false; btn.textContent = '🎤 말하기'; btn.className = 'btn btn-ghost'; if(msg.textContent.indexOf('듣는 중') === 0) msg.textContent = ''; };
-  try { dictRec.start(); } catch(e) { msg.textContent = '음성 입력을 시작하지 못했어요'; return; }
+  rec.onerror = function(e){ if(dictRec === rec) msg.textContent = DICT_ERR[e.error] !== undefined ? DICT_ERR[e.error] : '음성 인식이 멈췄어요 (' + e.error + ')'; };
+  rec.onend = function(){ if(dictRec === rec) dictIdle(); };
+  try { rec.start(); } catch(e) { dictRec = null; msg.textContent = '음성 입력을 시작하지 못했어요'; return; }
   dictOn = true; btn.textContent = '⏹ 멈추기'; btn.className = 'btn btn-red'; msg.textContent = '듣는 중... 말이 끝나면 멈추기를 누르세요';
+  clearTimeout(dictTmr); dictTmr = setTimeout(function(){ if(dictOn && dictRec === rec && !got) msg.textContent = '아직 글자가 안 들어와요 — 마이크를 확인해 주세요' + (win ? '. Win + H로 말해도 돼요' : ''); }, 8000);
 }
 // 첨부 파일
 function cpAddFiles(list) { Array.from(list||[]).forEach(function(f){ cpFiles.push({file:f, status:''}); }); renderCpFiles(); }
@@ -8075,7 +8122,7 @@ async function sendCompose() {
   const text = document.getElementById('cp-text').value.trim();
   if(!text && !cpFiles.length) { showToast('전달할 내용을 적거나 파일을 넣어주세요','e'); return; }
   if(actBox.cp.st !== 'edit') return;
-  if(dictOn) { try { dictRec.stop(); } catch(e) {} }
+  dictStop();
   const act = actReady('cp');
   if(act.length && !cpActAlso()) { cpActGo(text); return; }   // 앱만 바꾸고 끝
   const btn = document.getElementById('cp-send');
@@ -8760,9 +8807,9 @@ const ACT_KW = [
   ['ex', /빼고|제외하고|제외|말고/y]
 ];
 // 동작 말 뒤에 이어질 수 있는 말끝 — 이것 말고 다른 말이 오면(「휴원 안내문」 「결석 많아서」) 앱 바꾸기로 보지 않음
-const ACT_END = ['예정', '이라고', '라고', '처리', '반영', '체크', '표시', '입력', '저장', '확정', '완료', '신청', '생', '으로', '로', '해주세요', '해주십시오', '해줘요', '해줘', '해줄래', '해두', '해둬', '해놔', '해라', '해요', '하기로', '하기', '하고', '하자', '하심', '하셨', '하신대요', '하신대', '하였', '한대요', '한대', '한다고', '한다', '할게요', '할게', '합니다', '해', '하', '했', '함', '됩니다', '되었', '된대', '됨', '됐', '돼', '시켜', '바꿔', '바꾸', '고쳐', '고치', '수정', '변경', '부탁해요', '부탁해', '부탁드려요', '부탁드립니다', '부탁드려', '부탁', '드립니다', '줘요', '줘', '주세요', '주십시오', '줄래', '둬', '놔', '어요', '아요', '습니다', '입니다', '이에요', '예요', '이야', '이래요', '이래', '이고', '네요', '대요', '지요', '는데요', '는데', '은데', '다고', '고요', '간대', '간다고', '간다', '갔', '감', '음', '임', '네', '대', '다', '고', '어', '아', '요', '지', '가', '님', '온', '옴', '왔']
+const ACT_END = ['예정', '이라고', '라고', '처리', '반영', '체크', '표시', '입력', '저장', '확정', '완료', '신청', '생', '으로', '로', '해주세요', '해주십시오', '해줘요', '해줘', '해줄래', '해두', '해둬', '해놔', '해라', '해요', '하기로', '하기', '하고', '하자', '하심', '하셨', '하신대요', '하신대', '하였', '한대요', '한대', '한다고', '한다', '할게요', '할게', '합니다', '해', '하', '했', '함', '됩니다', '되었', '된대', '됨', '됐', '돼', '시켜', '바꿔', '바꾸', '고쳐', '고치', '수정', '변경', '부탁해요', '부탁해', '부탁드려요', '부탁드립니다', '부탁드려', '부탁', '드립니다', '줘요', '줘', '주세요', '주십시오', '줄래', '둬', '놔', '어요', '아요', '습니다', '입니다', '이에요', '예요', '이요', '할 거예요', '할거예요', '할 거에요', '할거에요', '할 거야', '할거야', '할 거임', '할거임', '이야', '이래요', '이래', '이고', '네요', '대요', '지요', '는데요', '는데', '은데', '다고', '고요', '간대', '간다고', '간다', '갔', '감', '음', '임', '네', '대', '다', '고', '어', '아', '요', '지', '가', '님', '온', '옴', '왔']
   .sort(function(a, b){ return b.length - a.length; });
-const ACT_LATER = { test: function(x){ return /까지만|까지\s*(?:만\s*)?(?:다니|하고|나오|나온|듣)|예정|고민|생각\s*중|수도\s*있|할지|같아|같음|\d{1,2}\s*월\s*(?:말|초|중순)|다음\s*(?:달|주)|월말|이번\s*달/.test(x) || (/부터/.test(x) && !/(?:오늘|지금|이제)\s*부터/.test(x)); } };
+const ACT_LATER = { test: function(x){ return /까지만|까지\s*(?:만\s*)?(?:다니|하고|나오|나온|듣)|예정|할\s?거|고민|생각\s*중|수도\s*있|할지|같아|같음|\d{1,2}\s*월\s*(?:말|초|중순)|다음\s*(?:달|주)|월말|이번\s*달/.test(x) || (/부터/.test(x) && !/(?:오늘|지금|이제)\s*부터/.test(x)); } };
 const ACT_FUT = /예정|한대|하신대|못\s*온|안\s*온|할\s*거|할거|내일|모레|다음|부터|미리/;
 const ACT_HW = {
   G5TFS: [['VOC HW', /VOC(?:\s*HW)?|단어/iy], ['Sci HW', /Sci(?:ence)?(?:\s*HW)?|과학|사이언스/iy], ['GR 오답노트', /(?:(?:GR|문법)\s*)?오답\s*(?:노트|정리)?/iy], ['Adv Reading HW', /Adv(?:anced)?(?:\s*(?:Reading|RC))?(?:\s*HW)?|Reading|리딩|독해/iy],
@@ -8778,9 +8825,16 @@ function actClsTokens(t, CL) {
   const add = function(i, e, x, bare){ if(x && !out.some(function(o){ return i < o.e && e > o.i; })) out.push({k: 'cls', i: i, e: e, c: x.c, t: x.t, bare: !!bare}); };
   const run = function(re, f){ let m; while((m = re.exec(t))) { if(!/\d$/.test(t.slice(0, m.index))) f(m, t.slice(0, m.index)); } };
   // 43TH · G5-43TH · 43 th · 43티에이치
-  run(/(?:G\s*[56]\s*-?\s*)?(\d{2})\s*-?\s*(티에이치|티유|에스에이|엠|에프|TH|TU|SA|[MTWFS])(?![A-Za-z])/gi, function(m){
-    const d = (ACT_CLSK[m[2]] || m[2]).toUpperCase();
+  run(/(?:G\s*[56]\s*-?\s*)?(\d{2})\s*-?\s*(티\s?에이치|티\s?유|에스\s?에이|엠|에프|TH|TU|SA|[MTWFS])(?![A-Za-z])/gi, function(m){
+    const d = (ACT_CLSK[m[2].replace(/\s/g, '')] || m[2]).toUpperCase();
     add(m.index, m.index + m[0].length, hit(m[1], function(x){ return x.day === d; }) || hit(m[1], function(x){ return d.length === 1 && x.day.charAt(0) === d; }));
+  });
+  // 받아쓰기가 숫자로 안 적어 준 반: 삼십이엠 · 사일 엠 · 이이티유 (있는 반일 때만)
+  const SAY = '일이삼사오육칠팔구';
+  run(/([일이삼사오육칠팔구])\s?(십)?\s?([일이삼사오육칠팔구])\s*(티\s?에이치|티\s?유|에스\s?에이|엠|에프|TH|TU|SA|[MF])(?![A-Za-z])/gi, function(m, bf){
+    if(/[가-힣A-Za-z]$/.test(bf)) return;
+    const d = (ACT_CLSK[m[4].replace(/\s/g, '')] || m[4]).toUpperCase();
+    add(m.index, m.index + m[0].length, hit('' + (SAY.indexOf(m[1]) + 1) + (SAY.indexOf(m[3]) + 1), function(x){ return x.day === d; }));
   });
   // 43목 · 43 목요일반 (12/31 금요일 같은 날짜는 아님)
   run(/(\d{2})\s*([월화수목금토])(?:요일)?(?![가-힣])|(\d{2})\s*([월화수목금토])(?:요일)?(?=\s*반|에|은|는|이|의|로|으로|도)/g, function(m, bf){
@@ -8877,6 +8931,9 @@ function actParse(text) {
   const kwAt = function(p){
     let best = seg.grp && /[왔옴]/.test(t[p]) ? {k: 'present', i: p, e: p + 1} : null;   // 나머지는 왔어
     ACT_KW.forEach(function(q){ q[1].lastIndex = p; const m = q[1].exec(t); if(m && (!best || m[0].length > best.e - best.i)) best = {k: q[0], i: p, e: p + m[0].length}; });
+    // 「김하늘 반 41M으로 바꿔 줘」 (딴말이 끼면 아님 — 「시험지 41M으로 바꿔 줘」)
+    const lc = seg.tok[seg.tok.length - 1], ch = !best && lc && lc.k === 'cls' && /^\s*(?:으로|로)\s*$/.test(t.slice(lc.e, p)) && !actLeft(words(seg.p, p)) && t.slice(p).match(/^(?:바꿔|바꿈|바꾸|바뀜|바뀌|바뀐|바꼈|변경)/);
+    if(ch) best = {k: 'move', i: p, e: p + ch[0].length};
     return best;
   };
   // 동작 말 뒤가 말끝 · 쉼표 · 줄 끝 · 다음 학생/반인지
@@ -12209,6 +12266,7 @@ function closeModal(id) {
   el.classList.remove('open');
   if(was && ['modal-retest-send','modal-hwfb','modal-mnm','modal-report','modal-weekly'].includes(id)) { try { renderDashSend(); } catch(e) {} }
   if(id === 'modal-chat') chatClosed();
+  if(id === 'modal-compose' && was) { dictStop(true); sayHide(); }
 }
 function openSettings() {
   document.getElementById('gas-url-input').value = gasUrl;
