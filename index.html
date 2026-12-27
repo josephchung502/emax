@@ -2515,7 +2515,7 @@ html.wg-wall .wg-panel{padding:14px;border:1px solid var(--border);border-radius
 <div class="toast" id="toast"></div>
 
 <script>
-const APP_VERSION = '1.36.1';
+const APP_VERSION = '1.36.2';
 // v1.30~ 바탕화면 위젯 화면 — 주소에 ?widget=1 (맨 아래 「바탕화면 위젯」)
 const WG = /[?&]widget=1(&|$)/.test(location.search);
 const WG_ISSUB = WG && /[?&]sub=(KG6|G5TFS)(&|$)/.test(location.search);   // 앱·위젯이 다른 반을 받아 두는 보이지 않는 작은 창
@@ -6567,10 +6567,10 @@ const REPORT_TYPES = {
   G5TFS:  ['G5 TFS 월간 리포트'],
 };
 const REPORT_STAGES = ['작성 전','작성','확인','발송 완료'];
-const INBOX_OWNERS = ['미분류','업무','R&D 총괄','KG6 R&D','G5 TFS R&D','KG6 반','G5 TFS 반','개인'];
+const INBOX_OWNERS = ['미분류','업무','R&D 총괄','KG6 R&D','KG6 반','G5 TFS 반','개인'];   // G5 TFS 수업자료는 이미 만든 것만 씀 — 만드는 비서(G5 TFS R&D)는 12/27에 없앰
 const INBOX_STATES = ['접수','진행 중','확인 대기','완료'];
 /* ── AI 비서: 이 담당들의 일은 맡기면 Claude가 바로 시작해 초안을 만들어 올림 (키가 없으면 2시간마다 근무) ── */
-const AI_OWNERS = ['업무','R&D 총괄','KG6 R&D','G5 TFS R&D'];
+const AI_OWNERS = ['업무','R&D 총괄','KG6 R&D'];
 // 바로 시작(서버가 AI를 깨우는 키가 연결되면 'agent|instant' = 1) / 아니면 2시간마다 근무
 function aiInstant() { return appSettings['agent|instant'] === '1'; }
 function aiShiftText() { return aiInstant() ? '맡기면 바로 시작 — 보통 몇 분 안에 초안' : '2시간마다(8~22시) 작업함 확인'; }
@@ -7789,12 +7789,11 @@ async function postJson(payload) {
 /* ── 자동 분류: 담당 · 할 일 · 마감 ── */
 const OWNER_RULES = [
   ['KG6 R&D',    ['월내문','클리닉','워크북','리딩코어','Reading Core','통합 PDF','통합PDF','추가자료','서술형','개념노트','오답노트','단어시험지','재시험지','RC ']],
-  ['G5 TFS R&D', ['과학','Science','science','티치백','Teachback','토플','TOEFL','Review+','리뷰플러스','HTML','일러스트','Novel','노블']],
   ['업무',       ['회의','원장','보고서','성적 업로드','성적표','분반','상담 요청','학부모 상담','공지','행정','안건','숙제장','휴원','휴강','보강','학사일정','연간 일정','쉬는 날','일정 등록']],
   ['개인',       ['개인','병원','은행','약속','운동','헬스','가족','여행','휴가','자기계발','독서','치과']],
   ['R&D 총괄',   ['문법책','특강','QR','채점','교재']],
   ['KG6 반',     ['KG6','G6-','6학년']],
-  ['G5 TFS 반',  ['G5','5학년','TFS']],
+  ['G5 TFS 반',  ['G5','5학년','TFS','과학','Science','science','티치백','Teachback','토플','TOEFL','Review+','리뷰플러스','Novel','노블']],
 ];
 function classifyOwner(text) {
   const score = {};
@@ -10875,8 +10874,6 @@ const ORG_BASE = [
     duties:['매달 마지막 주: 다음 달 수업자료 + 답지를 주마다 한 묶음씩 (숙제 점검표대로)','단어 활동: 1회차 그림으로 보는 어근 · 복습 주 WORD TRAP / 2회차 ROOT TRAP · 복습 주 그림 10장','서술형 영작·문법 개념요약노트·오답노트 (종류별 포맷 고정, 내용만 채움)']},
   {id:'kg6mn', d:3, icon:'📝', name:'월내문 담당', owner:'KG6 R&D', sub:'mn', tag:'[월내문]', make:true, role:'시험지 검수 · 복습 자료 · 성적분석리포트 · 클리닉 자료',
     duties:['시험 전: 시험지 검수(오타·정답·범위), 복습 자료','시험 후: 성적분석리포트 + 월간 보고서, 클리닉 대상 (기본 60점 이하)','클리닉 자료 제작, 전날 밤 안내, 불참자 숙제 안내']},
-  {id:'g5rnd', d:2, icon:'🔭', name:'G5 TFS R&D', owner:'G5 TFS R&D', make:true, role:'과학 리뷰 HTML(새 챕터 때) · Science Test · 티치백·토플 · Review+',
-    duties:['과학 리뷰 HTML — 새 과학 챕터에 들어갈 때만, 선생님이 보낸 자료로 (영어로만)','월 1회 Science Test 검수 + 시험 주 리뷰 퀴즈','티치백·토플 격주 회차, Review+ 복습 워크시트']},
   {id:'cls', d:1, icon:'🏫', name:'반 관리', role:'트랙 비서 → 반 비서 → 학생 카드 (판정은 앱이 자동으로)',
     duties:['트랙 비서: 그 트랙의 판정 규칙 보관','반 비서: 반마다 1개, 매주 학생 카드 점검','상담은 학부모 요청 시에만 — 반 비서는 월간 보고서·상담 준비 자료 담당']},
   {id:'trk|KG6', d:2, icon:'🎓', name:'KG6 트랙 비서', owner:'KG6 반', track:'KG6', role:'KG6 판정 규칙 보관 · 반 비서 점검',
