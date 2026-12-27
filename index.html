@@ -2515,7 +2515,7 @@ html.wg-wall .wg-panel{padding:14px;border:1px solid var(--border);border-radius
 <div class="toast" id="toast"></div>
 
 <script>
-const APP_VERSION = '1.36.0';
+const APP_VERSION = '1.36.1';
 // v1.30~ 바탕화면 위젯 화면 — 주소에 ?widget=1 (맨 아래 「바탕화면 위젯」)
 const WG = /[?&]widget=1(&|$)/.test(location.search);
 const WG_ISSUB = WG && /[?&]sub=(KG6|G5TFS)(&|$)/.test(location.search);   // 앱·위젯이 다른 반을 받아 두는 보이지 않는 작은 창
@@ -6631,7 +6631,7 @@ function weeklyAutoCardHtml() {
 const MAT_EN = ['January','February','March','April','May','June','July','August','September','October','November','December'];
 const MAT_ACT = {
   card: {name: '그림으로 보는 어근', how: '어근마다 이모지 그림 한 장. 어근 뜻과 단어 뜻을 말하고 빈 줄을 채워요 (15분)'},
-  word: {name: 'WORD TRAP', how: '① 어근 속사포 3분 — 두 주 어근을 섞어 뜻만 빠르게 ② 12문제 — 세 칸 중 두 칸은 같은 단어, 한 칸은 함정. 단어와 함정 번호를 맞히고 왜 함정인지 한마디 (암기 단어 8 + 어근 단어 4)'},
+  word: {name: 'WORD TRAP', how: '① 12문제 — 세 칸 중 두 칸은 같은 단어, 한 칸은 함정. 단어와 함정 번호를 맞히고 왜 함정인지 한마디 (암기 단어 8 + 어근 단어 4) ② 마지막에 어근 속사포 3분 — 두 주 어근을 섞어 뜻만 빠르게'},
   root: {name: 'ROOT TRAP', how: '어근마다 단어 하나를 무작위로 골라 3분할 그림 한 장. 세 칸 중 두 칸은 그 단어, 한 칸은 함정 — 단어와 함정을 맞혀요 (올해 방식)'},
   ten: {name: '그림 10장', how: '한 장에 암기 단어 2개 + 어근 단어 1개를 한 장면으로, 서로 다른 그림 10장. 그림마다 단어 셋을 찾아요 (올해 방식)'}
 };
