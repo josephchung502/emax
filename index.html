@@ -1798,6 +1798,16 @@ html.wg-wall .wg-panel{padding:14px;border:1px solid var(--border);border-radius
 .mt-k.k-word,.mt-k.k-ten{background:rgba(167,139,250,.16);color:#c4b5fd}.mt-k.k-ex{background:rgba(251,191,36,.14);color:var(--yellow)}
 .mt-r{display:flex;flex-direction:column;align-items:flex-end;justify-content:center}.mt-r .btn-link{min-height:34px;padding:0 4px;font-size:12px}
 .mt-st{font-size:12.5px;font-weight:700;color:var(--text2);white-space:nowrap}.mt-st.ok{color:var(--green)}.mt-st.wait{color:#c4b5fd}.mt-st.run{color:#8cc0ff}
+.mt-x{display:flex;flex-wrap:wrap;align-items:center;gap:0 4px;margin-top:2px;font-size:12px;line-height:1.5;color:var(--text2)}.mt-x b{color:var(--green);font-weight:700}.mt-x .btn-link{min-height:40px;padding:0 8px 0 0;font-size:13px}
+.mex-r{padding:12px 0;border-top:1px solid var(--border)}.mex-r .h{display:flex;align-items:center;gap:8px;min-height:40px}.mex-r .h b{flex:1;min-width:0;font-size:14px}.mex-r .h b span{margin-left:6px;font-size:12px;font-weight:500;color:var(--text2)}
+.mex-r .d{font-size:12.5px;line-height:1.55;color:var(--text2)}.mex-r .btn{display:inline-flex;align-items:center;min-height:40px;cursor:pointer;flex-shrink:0}.mex-r .btn:focus-within{outline:2px solid #8cc0ff;outline-offset:2px}
+.mex-r input{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden}
+.mex-f{display:flex;align-items:center;gap:8px;min-height:40px;margin-top:6px;padding:0 4px 0 12px;border-radius:10px;background:var(--surface2);font-size:13px}.mex-f .n{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.mex-f .s{flex-shrink:0;padding-right:8px;color:var(--text2)}.mex-f .s.ok{color:var(--green);font-weight:700}
+.mex-f a{color:#8cc0ff;font-weight:700;text-decoration:none}.mex-f button{width:40px;height:40px;flex-shrink:0;border:none;border-radius:10px;background:transparent;color:var(--text2);font-family:inherit;font-size:14px;cursor:pointer}
+.mex-memo{margin-top:12px;padding-top:12px;border-top:1px solid var(--border)}.mex-memo label{display:block;margin-bottom:6px;font-size:13px;font-weight:700}
+.mex-msg{margin-top:12px;font-size:13px;line-height:1.6;color:var(--text2)}.mex-msg:empty{display:none}.mex-msg.e{color:#fca5a5}
+#modal-matx .modal{width:520px}#modal-matx .modal-title{margin-bottom:4px}
+@media(max-width:640px){#modal-matx .modal{width:100vw}#modal-matx .modal-footer .btn{min-height:44px}#modal-matx .modal-footer .btn-primary{flex:1 1 auto}}
 .mt-how{margin-top:12px;border-top:1px solid var(--border)}.mt-how summary{min-height:44px;display:flex;align-items:center;font-size:13px;font-weight:700;color:var(--text2);cursor:pointer}
 .mt-how summary::-webkit-details-marker{display:none}.mt-how summary::after{content:'▾';margin-left:auto;font-size:15px}.mt-how[open] summary::after{content:'▴'}
 .mt-h{padding:7px 0;font-size:12.5px;line-height:1.65;color:var(--text2)}.mt-h b{color:var(--text)}.mt-h .stage{min-height:40px}
@@ -2448,6 +2458,19 @@ html.wg-wall .wg-panel{padding:14px;border:1px solid var(--border);border-radius
   </div>
 </div>
 
+<!-- KG6 수업자료 — 시험 주에 월내문(실력점검고사) 넣기 -->
+<div class="modal-overlay" id="modal-matx" onclick="if(event.target===this)closeModal('modal-matx')">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="mex-title">
+    <div class="modal-title" id="mex-title">월내문 넣기</div>
+    <div class="mt-help" id="mex-sub"></div>
+    <div id="mex-files"></div>
+    <div class="mex-memo"><label for="mex-memo">비서에게 할 말 (안 적어도 돼요)</label>
+    <textarea class="fi" id="mex-memo" rows="2" placeholder="예: 16번은 빼고 넣어 주세요"></textarea></div>
+    <div class="mex-msg" id="mex-msg" role="status"></div>
+    <div class="modal-footer"><button type="button" class="btn btn-ghost" onclick="closeModal('modal-matx')">닫기</button><button type="button" class="btn btn-primary" id="mex-go" onclick="mexSend()">올리고 넣기</button></div>
+  </div>
+</div>
+
 <!-- CLASS SETTINGS (반 설정) -->
 <div class="modal-overlay" id="modal-class-settings">
   <div class="modal wide">
@@ -2515,7 +2538,7 @@ html.wg-wall .wg-panel{padding:14px;border:1px solid var(--border);border-radius
 <div class="toast" id="toast"></div>
 
 <script>
-const APP_VERSION = '1.36.2';
+const APP_VERSION = '1.37.0';
 // v1.30~ 바탕화면 위젯 화면 — 주소에 ?widget=1 (맨 아래 「바탕화면 위젯」)
 const WG = /[?&]widget=1(&|$)/.test(location.search);
 const WG_ISSUB = WG && /[?&]sub=(KG6|G5TFS)(&|$)/.test(location.search);   // 앱·위젯이 다른 반을 받아 두는 보이지 않는 작은 창
@@ -6626,15 +6649,17 @@ function weeklyAutoCardHtml() {
 /* ── v1.36 KG6 수업자료 한 달치 — 매달 마지막 주에 다음 달 것을 미리 ──
    - 주마다 작업 하나(수업자료 + 답지 PDF). 그 주에 들어가는 것 = 학생용 「KG6 숙제 점검표」(Pathfinder 1.0~6.0) 그 주 칸과 같게, 2027 수업 플랜에서 계산
    - 단어 활동: 1회차 정규 주 = 그림으로 보는 어근 · 1회차 복습 주 = WORD TRAP / 2회차(그림 게임) 정규 주 = ROOT TRAP · 복습 주 = 그림 10장
+   - 단어책 Week 13(2권 · 5/10 주)부터는 1회차도 힌트 없이 (MAT_NOHINT) — 어근·단어·첫 글자를 보여 주지 않음
    - 저장: 작업 = 전달함 'Iwm' + 월요일(yyyymmdd) · 직접 만든 주 = 앱설정 mat|월요일 · 2회차 시작 주 = 앱설정 agent|kg6Pic (38 또는 28)
    - G5 TFS는 따로 정함 — 여기 규칙을 쓰지 않음. 어느 반 화면이든 같은 내용이 나오게 currentClass를 쓰지 않음 */
 const MAT_EN = ['January','February','March','April','May','June','July','August','September','October','November','December'];
 const MAT_ACT = {
-  card: {name: '그림으로 보는 어근', how: '어근마다 이모지 그림 한 장. 어근 뜻과 단어 뜻을 말하고 빈 줄을 채워요 (15분)'},
-  word: {name: 'WORD TRAP', how: '① 12문제 — 세 칸 중 두 칸은 같은 단어, 한 칸은 함정. 단어와 함정 번호를 맞히고 왜 함정인지 한마디 (암기 단어 8 + 어근 단어 4) ② 마지막에 어근 속사포 3분 — 두 주 어근을 섞어 뜻만 빠르게'},
+  card: {name: '그림으로 보는 어근', how: '어근마다 이모지 그림 한 장. 어근 뜻과 단어 뜻을 말하고 빈 줄을 채워요 (15분). 단어책 Week 13부터는 어근과 단어를 숨기고 그림만 보여 줘요'},
+  word: {name: 'WORD TRAP', how: '① 12문제 — 세 칸 중 두 칸은 같은 단어, 한 칸은 함정. 단어와 함정 번호를 맞히고 왜 함정인지 한마디 (암기 단어 8 + 어근 단어 4) ② 마지막에 어근 속사포 3분 — 두 주 어근을 섞어 뜻만 빠르게. 단어책 Week 13·14 복습부터는 첫 글자 힌트도 없어요'},
   root: {name: 'ROOT TRAP', how: '어근마다 단어 하나를 무작위로 골라 3분할 그림 한 장. 세 칸 중 두 칸은 그 단어, 한 칸은 함정 — 단어와 함정을 맞혀요 (올해 방식)'},
   ten: {name: '그림 10장', how: '한 장에 암기 단어 2개 + 어근 단어 1개를 한 장면으로, 서로 다른 그림 10장. 그림마다 단어 셋을 찾아요 (올해 방식)'}
 };
+const MAT_NOHINT = 13;   // 단어책 주
 const MAT_READY = {'2026-12-28': 1};   // 1주차 자료는 선생님이 확정한 파일이 이미 있음
 let matYm = '';
 // 수업이 있는 주만 (n = WK 번호 · k = 그 달 몇 번째 주 — 파일 이름 Jan_WK2의 2)
@@ -6683,9 +6708,9 @@ function matRootP(n) {
 function matAct(w) {
   const v = matVoc(w); if(!v) return null;
   const k = w.n >= matPicFrom() ? (v.rev ? 'ten' : 'root') : (v.rev ? 'word' : 'card');
-  return {k: k, name: MAT_ACT[k].name, v: v, wk: 'Week ' + (v.rev ? v.a + '·' + v.b : v.a), pg: 'Root Chart ' + matRootP(v.a)[0] + '~' + matRootP(v.b)[1] + '쪽'};
+  return {k: k, name: MAT_ACT[k].name, bare: (k === 'card' || k === 'word') && v.a >= MAT_NOHINT, v: v, wk: 'Week ' + (v.rev ? v.a + '·' + v.b : v.a), pg: 'Root Chart ' + matRootP(v.a)[0] + '~' + matRootP(v.b)[1] + '쪽'};
 }
-function matActLine(w) { const a = matAct(w); return a ? '단어 활동 ' + a.name + ' · ' + a.pg : ''; }
+function matActLine(w) { const a = matAct(w); return a ? '단어 활동 ' + a.name + (a.bare ? ' (힌트 없이)' : '') + ' · ' + a.pg : ''; }
 // 그 주 새 문법 레슨 (Teachback · 시험 · 클리닉 주는 없음)
 function matLesson(w) { const g = w ? String(w.r['문법'] || '') : ''; return !g || /Teachback|진도 없음|클리닉/.test(g) ? '' : g.replace(/\*\s*$/, ''); }
 function matPrev(w) { return matWeeks()[w.n - 2] || null; }
@@ -6720,17 +6745,20 @@ function matTitle(w) {
   return MAT_EN[+w.ym.slice(5) - 1] + ' Week ' + w.k;
 }
 function matFile(w) { return MAT_EN[+w.ym.slice(5) - 1].slice(0, 3) + '_WK' + w.k + '_수업자료'; }
-function matText(w) {
+function matText(w, ex) {   // ex = 월내문을 같이 올렸을 때 {kinds, memo}
   const a = matAct(w), v = a.v, pic = a.k === 'root' || a.k === 'ten', rc = String(w.r['독해'] || '').replace(/\*/g, '');
   return '[통합 PDF] KG6 WK' + w.n + ' 수업자료 + 답지 (' + mdLabel(w.mon) + '~' + mdLabel(addDays(w.mon, 5)) + ') — ' + (+w.ym.slice(5)) + '월 한 달치\n'
     + '「KG6 주간 수업자료 제작 기준」(최우선)대로 ' + matFile(w) + '.pdf, ' + matFile(w) + '_답지.pdf\n'
     + '숙제 점검표 Pathfinder ' + matVol(w) + ' WK' + w.n + ' 칸 기준:\n'
     + '- 첫 장: ' + matTitle(w) + ' (숙제 아님: ' + matX(w).join(', ') + (w.x.ex && /선택/.test(rc) ? ' / Reading Core는 선택' : '') + ')\n'
-    + '- 단어: ' + a.name + ' — ' + (pic ? '2회차' : '1회차') + (v.rev ? ' 복습 주' : '') + ' (단어책 ' + a.wk + ', ' + a.pg + ')\n'
+    + '- 단어: ' + a.name + (a.bare ? ' (힌트 없이)' : '') + ' — ' + (pic ? '2회차' : '1회차') + (v.rev ? ' 복습 주' : '') + ' (단어책 ' + a.wk + ', ' + a.pg + ')\n'
     + '- 단어시험: ' + (v.two ? 'MASTERY ' : '') + (v.rev ? 'Review ' + v.a + '·' + v.b : a.wk) + ' K-Track\n'
     + '- 내신기출: ' + matNaesin(w) + '\n'
+    + (!matKind(w) ? '' : '- ' + matKind(w) + ': ' + (ex ? '첨부한 시험지를 내신기출 자리에 원본 그대로, 답지에는 정답과 해설 (제작 기준의 「월내문」)' + (ex.kinds.indexOf('복습자료') >= 0 ? ', 복습 자료는 시험지 바로 앞' : '')
+      : '시험지는 나중에 올려요. 지금은 빼고 만들고, 묻지 않기') + '\n')
     + '- 문법: ' + matGram(w) + '\n'
     + '- Reading Core: ' + rc + '\n'
+    + (ex && ex.memo ? '- 선생님 말: ' + ex.memo + '\n' : '')
     + (pic ? '그림은 선생님이 만들어요 — 단어 고르기, 그림 주문서, 정답표를 먼저 올리고 그림을 받으면 완성본.\n' : '')
     + '이 주 파일이 이미 있으면 다시 만들지 말고 알려 주기.';
 }
@@ -6743,7 +6771,7 @@ function matState(w) {
 }
 // 아직 안 맡긴 주 (이미 지나간 주는 빼고)
 function matLeft(g) { const t = todayYmd(); return g ? g.weeks.filter(function(w){ return addDays(w.mon, 6) >= t && !matState(w).st; }) : []; }
-function matDone(ym) { const g = matMonth(ym); return !!g && g.weeks.every(function(w){ return matState(w).st === '완료'; }); }
+function matDone(ym) { const g = matMonth(ym); return !!g && g.weeks.every(function(w){ const S = matState(w); return S.st === '완료' || (todayYmd() > g.to && mexLate(S.t)); }); }
 function matWkText(ws) { return ws.length > 1 && ws[ws.length - 1].n - ws[0].n === ws.length - 1 ? 'WK' + ws[0].n + '~' + ws[ws.length - 1].n : ws.map(function(w){ return 'WK' + w.n; }).join('·'); }
 // 브리핑(확인할 것) — 만드는 때인데 아직 안 맡긴 주가 있으면
 function matBriefLine() {
@@ -6757,8 +6785,8 @@ function matRowHtml(w) {
   const r = !S.st ? (past ? '<span class="mt-st">지난 주</span>' : '<button type="button" class="btn btn-ghost btn-sm" onclick="matSend([\'' + w.mon + '\'])">맡기기</button><button type="button" class="btn-link" onclick="matOwn(\'' + w.mon + '\',1)">직접 만듦</button>')
     : '<span class="mt-st ' + (S.st === '완료' ? 'ok' : S.st === '확인 대기' ? 'wait' : 'run') + '">' + escHtml(lab) + '</span>' + see + (S.own ? '<button type="button" class="btn-link" onclick="matOwn(\'' + w.mon + '\',0)">되돌리기</button>' : '');
   return '<div class="mt-row"><div class="mt-l"><b>WK' + w.n + '</b><span>' + mdLabel(w.mon) + ' 주</span></div>'
-    + '<div class="mt-m"><div class="mt-t">' + escHtml(a.name) + '<span class="mt-k k-' + a.k + '">' + (a.v.two ? 'MASTERY ' : '') + 'W' + (a.v.rev ? a.v.a + '·' + a.v.b + ' 복습' : a.v.a) + '</span>' + (kind ? '<span class="mt-k k-ex">★ ' + escHtml(kind) + '</span>' : '') + (w.x.skip ? '<span class="mt-k">월~수 반 쉼</span>' : '') + '</div>'
-    + '<div class="mt-s">문법 ' + escHtml(matLesson(w) || String(w.r['문법'] || '').split(' — ')[0]) + ' · 내신기출 ' + matNaesin(w) + ' · RC ' + escHtml((String(w.r['독해'] || '').match(/^#\d+/) || [''])[0]) + '</div></div>'
+    + '<div class="mt-m"><div class="mt-t">' + escHtml(a.name) + '<span class="mt-k k-' + a.k + '">' + (a.v.two ? 'MASTERY ' : '') + 'W' + (a.v.rev ? a.v.a + '·' + a.v.b + ' 복습' : a.v.a) + '</span>' + (a.bare ? '<span class="mt-k">힌트 없이</span>' : '') + (kind ? '<span class="mt-k k-ex">★ ' + escHtml(kind) + '</span>' : '') + (w.x.skip ? '<span class="mt-k">월~수 반 쉼</span>' : '') + '</div>'
+    + '<div class="mt-s">문법 ' + escHtml(matLesson(w) || String(w.r['문법'] || '').split(' — ')[0]) + ' · 내신기출 ' + matNaesin(w) + ' · RC ' + escHtml((String(w.r['독해'] || '').match(/^#\d+/) || [''])[0]) + '</div>' + mexRowHtml(w) + '</div>'
     + '<div class="mt-r">' + r + '</div></div>';
 }
 function matCardHtml() {
@@ -6769,7 +6797,7 @@ function matCardHtml() {
   const nav = function(d, ok){ return '<button type="button" class="pv-arrow" aria-label="' + (d < 0 ? '이전 달' : '다음 달') + '"' + (ok ? '' : ' disabled') + ' onclick="matNav(' + d + ')">' + (d < 0 ? PV_SVG.l : PV_SVG.r) + '</button>'; };
   return head + '<div class="mt-nav">' + nav(-1, i > 0) + '<b>' + g.m + '월</b>' + nav(1, i < ms.length - 1) + '</div></div>'
     + '<div class="card-body" style="padding:8px 16px 14px">'
-    + '<div class="mt-help">' + (done === g.weeks.length ? '한 달치 완성 ✓' : '만드는 때 — <b>' + (g.m === 1 ? 12 : g.m - 1) + '월 마지막 주</b> (' + mdLabel(g.m === 1 ? '2026-12-28' : g.from) + '~' + mdLabel(g.to) + ') · 완성 ' + done + '/' + g.weeks.length) + '<br>숙제 점검표대로 주마다 수업자료 + 답지 PDF. 끝난 주부터 확인 대기함에 올라와요.</div>'
+    + '<div class="mt-help">' + (done === g.weeks.length ? '한 달치 완성 ✓' : '만드는 때 — <b>' + (g.m === 1 ? 12 : g.m - 1) + '월 마지막 주</b> (' + mdLabel(g.m === 1 ? '2026-12-28' : g.from) + '~' + mdLabel(g.to) + ') · 완성 ' + done + '/' + g.weeks.length) + '<br>숙제 점검표대로 주마다 수업자료 + 답지 PDF. 끝난 주부터 확인 대기함에 올라와요.' + (g.weeks.some(function(w){ return matKind(w) && addDays(w.mon, 6) >= todayYmd(); }) ? '<br>★ 시험 주는 시험지 PDF를 올리면 수업자료와 답지에 들어가요.' : '') + '</div>'
     + g.weeks.map(matRowHtml).join('')
     + (left.length > 1 ? '<button type="button" class="btn btn-primary" style="width:100%;margin-top:12px;padding:12px" onclick="matSendAll()">🤖 ' + matWkText(left) + ' 한꺼번에 맡기기</button>' : '')
     + '<details class="mt-how"><summary>단어 활동 진행 방법 · 2회차 시작 주</summary>'
@@ -6783,8 +6811,9 @@ function matRedraw() { renderMatCard(); if(orgActive()) renderOrg(); if(!WG) wgQ
 function matNav(d) { const ms = matMonths().map(function(g){ return g.ym; }), i = ms.indexOf(matYm) + d; if(ms[i]) { matYm = ms[i]; renderMatCard(); if(orgActive()) renderOrg(); } }
 // 다른 화면에서 열기 (할 일 · 그날 카드)
 function matOpen(ym) {
+  const w = String(ym).length > 7 ? matWeeks().filter(function(z){ return z.mon === ym; })[0] : null; if(w) ym = w.ym;
   if(matMonth(ym)) matYm = ym;
-  goTab('work'); renderMatCard();
+  closeModal('modal-plan-day'); goTab('work'); renderMatCard(); if(w) mexOpen(w.mon);
   setTimeout(function(){ const e = document.getElementById('mat-card'); if(!e) return; e.scrollIntoView({behavior: 'smooth', block: 'start'}); e.classList.add('nav-flash'); setTimeout(function(){ e.classList.remove('nav-flash'); }, 2600); }, 150);
 }
 function matPicSet(n) { if(matPicFrom() === n) return; saveAgentSetting('agent|kg6Pic', String(n), n === 28 ? '7/12 주부터 그림 게임으로 바꿨어요' : '9/27 주(MASTERY)부터 그림 게임으로 바꿨어요'); matRedraw(); }
@@ -6794,27 +6823,142 @@ async function matOwn(mon, on) {
   if(res && res.ok) showToast(on ? '완성으로 표시했어요' : '되돌렸어요', 's');
 }
 function matSendAll() {
-  const g = matMonth(matYm), left = matLeft(g); if(!left.length) return;
-  if(!confirm(g.m + '월 KG6 수업자료 ' + left.length + '주(' + matWkText(left) + ')를 비서에게 맡길까요?\n주마다 따로 시작해서, 끝난 주부터 확인 대기함에 올라와요.')) return;
+  const g = matMonth(matYm), left = matLeft(g), ex = left.filter(function(w){ return matKind(w); }); if(!left.length) return;
+  if(!confirm(g.m + '월 KG6 수업자료 ' + left.length + '주(' + matWkText(left) + ')를 비서에게 맡길까요?\n주마다 따로 시작해서, 끝난 주부터 확인 대기함에 올라와요.' + (ex.length ? '\n\n★ ' + ex.map(function(w){ return 'WK' + w.n + ' ' + matKind(w); }).join(', ') + ' — 시험지 없이 먼저 만들어요. 시험지가 나오면 그 주에서 올려 넣으면 돼요.' : ''))) return;
   return matSend(left.map(function(w){ return w.mon; }));
 }
-async function matSend(mons) {
+async function matSend(mons, ex) {   // ex = {att, kinds, memo} 월내문을 같이 (한 주만)
   const ws = matWeeks().filter(function(w){ return mons.indexOf(w.mon) >= 0 && !matState(w).st; }); if(!ws.length) return;
   const recs = ws.map(function(w){
     const g = matMonth(w.ym), t = todayYmd();
-    return {id: 'Iwm' + w.mon.replace(/-/g, ''), '반구분': '', '시각': nowStamp(), '내용': matText(w), '첨부': '', '담당': 'KG6 R&D',
+    return {id: 'Iwm' + w.mon.replace(/-/g, ''), '반구분': '', '시각': nowStamp(), '내용': matText(w, ex), '첨부': ex ? ex.att : '', '담당': 'KG6 R&D',
       '마감': g.to >= t && g.to < w.mon ? g.to : addDays(w.mon, -1), '상태': '접수', '메모': '[통합 PDF] KG6 WK' + w.n + ' 수업자료 + 답지 (' + mdLabel(w.mon) + ' 주)'};
   });
   recs.forEach(function(r){ inboxItems.push(r); });
   renderInboxList(); matRedraw();
   let ok = 0;
   for(const r of recs) { const res = await saveRecord('inbox', r); if(res && res.ok) ok++; }
-  if(ok === recs.length) showToast('KG6 수업자료 ' + matWkText(ws) + ' 맡겼어요 — 끝난 주부터 확인 대기함에 올라와요', 's');
+  if(ok === recs.length) showToast('KG6 수업자료 ' + matWkText(ws) + (ex ? ' ' + matKind(ws[0]) + '까지 넣어서' : '') + ' 맡겼어요 — 끝난 주부터 확인 대기함에 올라와요', 's');
+}
+/* ── v1.37 월내문 넣기 — 시험 주(월내문 · 실력점검고사)의 수업자료와 답지에 시험지를 넣음 ──
+   - 아직 안 맡긴 주 = 올리면서 그 주를 맡김 / 이미 만든 주 = 같은 작업의 대화로 「넣어 주세요」 (나머지 쪽은 그대로)
+   - 전달함 '첨부' = 링크#시험지 · 링크#답지 · 링크#복습자료 (새로 올린 종류만 바뀜). 넣는 자리와 방법은 「KG6 주간 수업자료 제작 기준」의 「월내문」 */
+const MEX = [['시험지', '문제 쪽만 수업자료에 들어가요. 뒤쪽에 정답·해설이 있어도 괜찮아요.'], ['답지', '정답·해설이 시험지 파일에 없을 때만 올려요.'], ['복습자료', '있으면 시험지 바로 앞에 들어가요. 여러 개도 돼요.']];
+const MEX_MAX = 10 * 1024 * 1024;   // 비서가 드라이브에서 내려받을 수 있는 크기
+let mex = null;   // {mon, f: [{k, file, url, st}], busy}
+function mexLabel(k) { return k === '복습자료' ? '복습 자료' : k; }
+function attName(u, i) { const m = String(u).match(/#(시험지|답지|복습자료)$/); return m ? mexLabel(m[1]) : '첨부 ' + (i + 1); }
+function mexFiles(r) { return String((r && r['첨부']) || '').split(/\s+/).filter(Boolean).map(function(u){ const m = u.match(/#(시험지|답지|복습자료)$/); return {k: m ? m[1] : '', url: u}; }); }
+function mexHas(r) { return mexFiles(r).some(function(x){ return !!x.k; }); }
+function mexLate(r) { return mexHas(r) && matBusy(r['상태'] || '접수') && aiResults(r).length > 0; }   // 다 만든 자료에 월내문만 넣는 중
+function matBusy(st) { return ['접수', '진행 중', '수정 요청'].indexOf(st) >= 0; }
+function mexMade(r) { return !!r && aiResults(r).some(function(x){ return !isChatFile(x); }); }   // 결과물이 있음 (비서가 묻기만 한 것은 아님)
+function mexObj(kind) { return kind + (/문$/.test(kind) ? '을' : '를'); }
+function mexRowHtml(w) {
+  const kind = matKind(w); if(!kind) return '';
+  const S = matState(w), has = mexHas(S.t), past = addDays(w.mon, 6) < todayYmd();
+  if(S.own || (past && !has)) return '';
+  const b = function(t){ return '<button type="button" class="btn-link" onclick="mexOpen(\'' + w.mon + '\')">' + t + '</button>'; };
+  if(matBusy(S.st)) return '<div class="mt-x">' + escHtml(has ? kind + ' 넣는 중' : '다 만들면 ' + mexObj(kind) + ' 넣을 수 있어요') + '</div>';
+  return '<div class="mt-x">' + (has ? '<b>' + escHtml(kind) + ' 올림 ✓</b>' + (past ? '' : b('바꾸기')) : b(escHtml(kind) + ' 넣기 ›')) + '</div>';
+}
+// 지금 넣을 수 없는 까닭 ('' = 넣을 수 있음)
+function mexWhy(w) {
+  const S = matState(w);
+  if(S.own) return '「직접 만듦」으로 표시한 주예요. 비서에게 맡기려면 이 주의 「되돌리기」를 먼저 눌러 주세요.';
+  if(matBusy(S.st)) return '비서가 지금 이 주 자료를 만들고 있어요. 다 되면(확인 대기) 넣을 수 있어요.';
+  return addDays(w.mon, 6) < todayYmd() ? '이미 지난 주예요.' : '';
+}
+function mexWeek() { return mex ? matWeeks().filter(function(w){ return w.mon === mex.mon; })[0] || null : null; }
+function mexOpen(mon) {
+  if(mex && mex.busy && mex.mon !== mon) { showToast('앞에 올리는 파일이 끝나면 열 수 있어요', 'w'); return; }
+  if(!mex || mex.mon !== mon) { mex = {mon: mon, f: [], busy: false}; document.getElementById('mex-memo').value = ''; mexMsg(''); }   // 같은 주를 다시 열면 골라 둔 파일 그대로
+  const w = mexWeek(); if(!w || !matKind(w)) { mex = null; return; }
+  mexDraw(); document.getElementById('modal-matx').classList.add('open');
+}
+function mexMsg(t, bad) { const e = document.getElementById('mex-msg'); e.textContent = t || ''; e.className = 'mex-msg' + (bad ? ' e' : ''); }
+function mexDraw() {
+  const w = mexWeek(); if(!w) return;
+  const S = matState(w), kind = matKind(w), why = mex.busy ? '' : mexWhy(w), old = mexFiles(S.t).filter(function(x){ return x.k; });
+  document.getElementById('mex-title').textContent = 'WK' + w.n + ' ' + kind + (old.length ? ' 바꾸기' : ' 넣기');
+  document.getElementById('mex-sub').textContent = why || (mexMade(S.t) ? '이미 만든 수업자료와 답지에 ' + mexObj(kind) + ' 넣어요. 다른 쪽은 그대로예요.' : mdLabel(w.mon) + ' 주 수업자료와 답지를 ' + kind + '까지 넣어서 만들어요.')
+    + ' 자리는 단어시험지 다음, 문법 앞이에요.';
+  document.getElementById('mex-files').innerHTML = why ? '' : MEX.map(function(m){
+    const k = m[0], mine = mex.f.map(function(x, i){ return {x: x, i: i}; }).filter(function(o){ return o.x.k === k; }), was = old.filter(function(x){ return x.k === k; }), many = k === '복습자료';
+    return '<div class="mex-r"><div class="h"><b>' + mexLabel(k) + (k === '시험지' ? '' : '<span>선택</span>') + '</b>'
+      + (mex.busy || (mine.length && !many) ? '' : '<label class="btn btn-ghost">' + (was.length || mine.length ? (many && mine.length ? '더 고르기' : '새 PDF 고르기') : 'PDF 고르기') + '<input type="file" accept="application/pdf,.pdf"' + (many ? ' multiple' : '') + ' aria-label="' + mexLabel(k) + ' PDF 고르기" onchange="mexAdd(\'' + k + '\',this.files);this.value=\'\'"></label>') + '</div>'
+      + '<div class="d">' + m[1] + '</div>'
+      + (mine.length ? '' : was.map(function(x, i){ return '<div class="mex-f"><span class="n">지금 들어 있는 ' + mexLabel(k) + (was.length > 1 ? ' ' + (i + 1) : '') + '</span><span class="s"><a href="' + escHtml(x.url) + '" target="_blank" rel="noopener">보기</a></span></div>'; }).join(''))
+      + mine.map(function(o){ return '<div class="mex-f"><span class="n">' + escHtml(o.x.name) + '</span>' + (mex.busy || o.x.url ? '<span class="s' + (o.x.url ? ' ok' : '') + '">' + (o.x.url ? '올림 ✓' : escHtml(o.x.st || '기다리는 중')) + '</span>' : '')
+        + (mex.busy ? '' : '<button type="button" aria-label="' + escHtml(o.x.name) + ' 빼기" onclick="mexDrop(' + o.i + ')">✕</button>') + '</div>'; }).join('')
+      + '</div>';
+  }).join('');
+  document.querySelector('#modal-matx .mex-memo').hidden = !!why;
+  document.getElementById('mex-memo').disabled = mex.busy;
+  const go = document.getElementById('mex-go'); go.hidden = !!why; go.disabled = mex.busy; go.textContent = mex.busy ? '올리는 중…' : S.st ? '올리고 넣기' : '올리고 맡기기';
+}
+function mexAdd(k, list) {
+  if(!mex || mex.busy) return;
+  const bad = [];
+  Array.from(list || []).forEach(function(f){
+    const name = String(f.name || '').normalize('NFC'), pdf = /\.pdf$/i.test(name) || f.type === 'application/pdf';
+    if(!pdf) { bad.push(/\.(hwp|hwpx)$/i.test(name) ? '한글 파일은 그대로 넣을 수 없어요. 한글에서 「PDF로 저장」한 파일을 골라 주세요.' : 'PDF만 넣을 수 있어요. PDF로 저장한 파일을 골라 주세요.'); return; }
+    if(f.size > MEX_MAX) { bad.push('10MB가 넘는 파일은 비서가 열지 못해요. 용량을 줄여서 골라 주세요 (' + (f.size / 1048576).toFixed(1) + 'MB).'); return; }
+    if(!f.size) { bad.push('빈 파일이에요. 다시 골라 주세요.'); return; }
+    if(k !== '복습자료') mex.f = mex.f.filter(function(x){ return x.k !== k; });
+    mex.f.push({k: k, file: f, name: name, url: '', st: ''});
+  });
+  mexMsg(bad[0] || '', bad.length); mexDraw();
+}
+function mexDrop(i) { if(!mex || mex.busy) return; mex.f.splice(i, 1); mexMsg(''); mexDraw(); }
+async function mexSend() {
+  const my = mex, w = mexWeek(); if(!my || my.busy || !w || mexWhy(w)) return;
+  const kind = matKind(w), had = mexFiles(matState(w).t);
+  if(!my.f.length || !(had.concat(my.f)).some(function(x){ return x.k === '시험지'; })) { mexMsg(my.f.length || !had.length ? '시험지 PDF를 골라 주세요.' : '새로 넣을 PDF를 골라 주세요.', true); return; }
+  my.busy = true; mexMsg(''); mexDraw();
+  try {
+    for(const x of my.f) {
+      if(x.url) continue;
+      x.st = '올리는 중'; mexDraw();
+      const r = await uploadOne(x.file, 'KG6 WK' + w.n + ' ' + kind + ' ' + mexLabel(x.k) + ' - ' + x.name);
+      if(!r || !r.ok || !r.url) throw new Error((r && r.error) || '업로드 실패');
+      x.url = r.url; mexDraw();
+    }
+  } catch(e) {
+    const m = String((e && e.message) || '');
+    my.busy = false; my.f.forEach(function(x){ x.st = ''; }); mexDraw();
+    mexMsg(/fetch|load failed|network/i.test(m) ? '인터넷이 끊겨서 다 올리지 못했어요. 연결되면 다시 눌러 주세요.' : /DriveApp|permission|권한/i.test(m) ? '구글 드라이브 권한 승인이 아직 안 됐어요.' : m === 'unauthorized' ? '로그인이 풀렸어요. 다시 로그인한 뒤 눌러 주세요.' : '올리지 못했어요 (' + m + '). 다시 눌러 주세요.', true);
+    if(!document.getElementById('modal-matx').classList.contains('open')) showToast(kind + ' 파일을 다 올리지 못했어요 — 다시 열어서 눌러 주세요', 'e');
+    return;
+  }
+  my.busy = false;
+  // 올리는 사이에 그 주 상태가 바뀌었을 수 있어 다시 봄 (올린 파일은 그대로 두고 까닭을 알려 줌)
+  const S = matState(w), why = mexWhy(w), now = mexFiles(S.t), kinds = my.f.map(function(x){ return x.k; }), memo = document.getElementById('mex-memo').value.trim().replace(/\s*\n\s*/g, ' / ');
+  if(why) { mexDraw(); showToast(why, 'w'); return; }
+  const keep = now.filter(function(x){ return !x.k || kinds.indexOf(x.k) < 0; }).map(function(x){ return x.url; });
+  const att = MEX.reduce(function(a, m){ return a.concat(my.f.filter(function(x){ return x.k === m[0]; }).map(function(x){ return x.url.split('#')[0] + '#' + x.k; })); }, []).concat(keep).join(' ');
+  if(mex === my) mex = null;
+  closeModal('modal-matx');
+  if(!S.st) { await matSend([w.mon], {att: att, kinds: kinds, memo: memo}); return; }
+  const again = now.some(function(x){ return kinds.indexOf(x.k) >= 0; }), names = MEX.map(function(m){ return m[0]; }).filter(function(k){ return kinds.indexOf(k) >= 0; }).map(mexLabel).join(', '), eve = addDays(w.mon, -1);
+  const res = await chatSend(S.t.id, kind + ' 파일을 ' + (again ? '바꿔 ' : '') + '올렸어요 (' + names + '). ' + (!mexMade(S.t) ? '수업자료와 답지를 만들 때 제작 기준의 「월내문」대로 같이 넣어 주세요.'
+    : '이미 만든 수업자료와 답지에 제작 기준의 「월내문」대로 넣어 주세요. ' + (again ? '먼저 넣은 것은 빼고 새것으로 바꿔 주세요. ' : '') + '다른 쪽은 그대로 두고, 두 파일 모두 새 버전으로 올려 주세요.') + (memo ? '\n' + memo : ''), {'첨부': att, '마감': eve >= todayYmd() ? eve : todayYmd()});
+  matRedraw();
+  if(res && res.ok) showToast('비서에게 보냈어요 — WK' + w.n + ' ' + mexObj(kind) + ' 넣은 새 파일이 확인 대기함에 올라와요', 's');
 }
 // 할 일 「□ 2월 수업자료 한 달치 …」 → 그 달 ('' = 다른 할 일)
 function matTodoYm(t) { const m = String(t || '').match(/(\d+)월 KG6 수업자료 한 달치/); return m ? '2027-' + ('0' + m[1]).slice(-2) : ''; }
 // wg = 할 일 줄을 그리는 창이 바탕화면 위젯이면 앱을 새로 엶 (그날 카드는 작은 창에서 그려도 앱에서 누르므로 늘 matOpen)
-function matTodoBtn(t, cls, wg) { const ym = matTodoYm(t); return ym ? '<button type="button" class="' + cls + '" onclick="' + (wg ? "wgOpenTrackTab('KG6','work')" : "matOpen('" + ym + "')") + '">열기 ›</button>' : ''; }
+function matTodoBtn(t, cls, wg, mon) {
+  const ym = matTodoYm(t), ex = ym ? '' : matTodoExam(t, mon); if(!ym && !ex) return '';
+  return '<button type="button" class="' + cls + '" onclick="' + (wg ? "wgOpenTrackTab('KG6','work')" : "matOpen('" + (ym || ex) + "')") + '">' + (ym ? '열기' : '올리기') + ' ›</button>';
+}
+// 할 일 「□ 월내문(실력점검고사) 시험지 준비 …」 → 그다음 시험 주의 월요일 ('' = 다른 할 일)
+function matTodoExam(t, mon) {
+  if(!mon || !/(월내문|실력점검고사) 시험지 준비/.test(String(t || ''))) return '';
+  const w = matWeeks().filter(function(z){ return z.mon > mon && matKind(z); })[0];
+  return w ? w.mon : '';
+}
 let aiFbOpen = '';
 function isAiTask(r) { return AI_OWNERS.includes(r['담당'] || ''); }
 // 결과 칸: 줄마다 "📄 제목 | 링크"
@@ -7026,7 +7170,7 @@ function chatThreadHtml(r) {
   const me = function(text, t){ return '<div class="ch-row me"><div class="ch-bub me">' + escHtml(text).replace(/\n/g, '<br>') + '</div>' + (t ? '<div class="ch-time">' + escHtml(t) + '</div>' : '') + '</div>'; };
   const att = String(r['첨부'] || '').split(/\s+/).filter(Boolean);
   let h = '<div class="ch-row me"><div class="ch-bub me"><div class="ch-lbl">맡긴 일</div>' + escHtml(r['내용'] || '').replace(/\n/g, '<br>')
-    + att.map(function(u, i){ return '<a class="ch-att" href="' + escHtml(u) + '" target="_blank" rel="noopener">📎 첨부 ' + (i + 1) + '</a>'; }).join('') + '</div><div class="ch-time">' + escHtml(String(r['시각'] || '').slice(5, 16).replace('-', '/')) + '</div></div>';
+    + att.map(function(u, i){ return '<a class="ch-att" href="' + escHtml(u) + '" target="_blank" rel="noopener">📎 ' + attName(u, i) + '</a>'; }).join('') + '</div><div class="ch-time">' + escHtml(String(r['시각'] || '').slice(5, 16).replace('-', '/')) + '</div></div>';
   const emit = function(k){ tms.filter(function(m){ return m.at === k; }).forEach(function(m){ h += me(m.text, m.t); }); };
   tms.filter(function(m){ return m.at < 0; }).forEach(function(m){ h += me(m.text, m.t); });
   emit(0);
@@ -7081,18 +7225,19 @@ function chatRender(force) {
   chatAiFill(list); chatPrevFill(list); actFill(list);
   setTimeout(chatScrollEnd, 30);
 }
-async function chatSend(iid, text) {
+async function chatSend(iid, text, more) {   // more = 같이 저장할 칸 (첨부 · 마감)
   text = String(text || '').trim(); if(!text) return;
   const r = inboxItems.find(function(x){ return x.id === iid; }); if(!r) return;
   const k = aiResults(r).length;
   let fb = String(r['피드백'] || '').trim();
   if(fb && !fb.split('\n').some(function(l){ return CHAT_RE.test(l); })) fb = '[선생님 --/-- --:-- · 결과 ' + k + '개 뒤] ' + fb.replace(/\n/g, ' ⏎ ');
   r['피드백'] = (fb ? fb + '\n' : '') + '[선생님 ' + chatStamp() + ' · 결과 ' + k + '개 뒤] ' + text.replace(/\n/g, ' ⏎ ');
-  r['상태'] = '수정 요청';
+  r['상태'] = '수정 요청'; Object.assign(r, more || {});
   const ta = document.getElementById('ch-ta'); if(ta && chatv && chatv.iid === iid) { ta.value = ''; ta.style.height = ''; }
   aiRerender(); renderBriefCard(); chatRender(true);
-  await saveRecord('inbox', {id: iid, '상태': '수정 요청', '피드백': r['피드백']});
+  const res = await saveRecord('inbox', Object.assign({id: iid, '상태': '수정 요청', '피드백': r['피드백']}, more || {}));
   chatPoll();
+  return res;
 }
 function chatSendFromInput() { if(chatv) chatSend(chatv.iid, document.getElementById('ch-ta').value); }
 function chatKey(e) {
@@ -7250,7 +7395,7 @@ function renderInboxList() {
       + (r['마감'] ? '<span class="wk-due">마감 ' + escHtml(String(r['마감']).slice(5).replace('-','/')) + '</span>' : '')
       + '</div><div class="ib-text">' + escHtml(r['내용']) + '</div>'
       + (r['메모'] ? '<div class="log-next">할 일: ' + escHtml(r['메모']) + '</div>' : '')
-      + String(r['첨부']||'').split(/\s+/).filter(Boolean).map(function(u, i){ return '<a class="ib-att" href="' + escHtml(u) + '" target="_blank" rel="noopener">📎 첨부 ' + (i+1) + '</a>'; }).join('')
+      + String(r['첨부']||'').split(/\s+/).filter(Boolean).map(function(u, i){ return '<a class="ib-att" href="' + escHtml(u) + '" target="_blank" rel="noopener">📎 ' + attName(u, i) + '</a>'; }).join('')
       + (isAiTask(r) && r['상태'] === '확인 대기' ? '<div class="ai-st">✅ 결과 도착 — 위 <b>확인 대기함</b>에서 열어 보고 확인해 주세요</div>' + aiResultLinks(r) : aiStatusHtml(r))
       + '<div class="wk-stages">'
       + (isAiTask(r)
@@ -7918,8 +8063,8 @@ function shrinkImage(dataUrl) {
     img.src = dataUrl;
   });
 }
-async function uploadOne(file) {
-  let dataUrl = await readAsDataUrl(file), name = file.name, mime = file.type || 'application/octet-stream';
+async function uploadOne(file, as) {   // as = 드라이브에 둘 이름 (없으면 파일 이름)
+  let dataUrl = await readAsDataUrl(file), name = as || file.name, mime = file.type || (/\.pdf$/i.test(file.name) ? 'application/pdf' : 'application/octet-stream');
   if(mime.indexOf('image/') === 0) {
     const small = await shrinkImage(dataUrl);
     if(small) { dataUrl = small; mime = 'image/jpeg'; name = name.replace(/\.[^.]+$/, '') + '.jpg'; }
@@ -10581,7 +10726,7 @@ function planDayCard(ds, mode, note, skipC) {
     if(!keepIt(it)) return '';
     const act = it.week && PLAN_ACT.test(it.t), on = act && planTodoOn(it.t, done);
     const body = it.t.replace(/^(📅|[□◆▶·※▒⏰])\s*/, '');
-    const go = act ? matTodoBtn(it.t, 'dc-link') : '';
+    const go = act ? matTodoBtn(it.t, 'dc-link', false, w.mon) : '';
     if(act) return (go ? '<div class="td-go">' : '') + '<button type="button" class="dc-todo' + (on ? ' on' : '') + '" aria-pressed="' + on + '" onclick="planToggle(\'' + w.mon + '\',' + i + ',\'' + ds + '\')"><span class="bx">' + (on ? '✓' : '') + '</span><span class="tx">' + escHtml(body) + '</span></button>' + (go ? go + '</div>' : '');
     const mk = planTodoMark(it.t);
     return '<div class="dc-todo info"><span class="mk ' + mk[1] + '" aria-hidden="true">' + mk[0] + '</span><span class="tx">' + escHtml(body) + '</span></div>';
@@ -10986,7 +11131,7 @@ function orgTaskHtml(r, n) {
   let h = '<div class="wk-item' + (late ? ' late' : '') + '"><div class="wk-head"><span class="wk-title">' + escHtml(title || '(내용 없음)') + '</span>'
     + (r['마감'] ? '<span class="wk-due">' + (late ? '⏰ ' : '') + '마감 ' + mdLabel(r['마감'], true) + '</span>' : '') + '</div>'
     + (r['내용'] && r['내용'] !== title ? '<div class="ib-text">' + escHtml(r['내용']) + '</div>' : '')
-    + att.map(function(u, i){ return '<a class="ib-att" href="' + escHtml(u) + '" target="_blank" rel="noopener">📎 첨부 ' + (i+1) + '</a>'; }).join('');
+    + att.map(function(u, i){ return '<a class="ib-att" href="' + escHtml(u) + '" target="_blank" rel="noopener">📎 ' + attName(u, i) + '</a>'; }).join('');
   if(n.id === 'none') {
     h += '<div class="cs-lbl" style="margin-top:8px">담당 고르기</div><div class="wk-stages" style="margin-top:4px">'
       + INBOX_OWNERS.filter(function(o){ return o !== '미분류'; }).map(function(o){ return '<button class="stage" onclick="setInboxField(\'' + r.id + '\',\'담당\',\'' + o + '\')">' + o + '</button>'; }).join('') + '</div>';
@@ -13306,7 +13451,7 @@ function wgCalHtml(G, today, opt) {
 }
 function wgTb(t) { return '<i class="wg-tb ' + wgTk(t) + '" title="' + escHtml(wgLabel(t)) + '" aria-label="' + escHtml(wgLabel(t)) + '"></i>'; }
 function wgTodoRow(e, it, ds) {
-  const go = it.act ? matTodoBtn(it.t, 'btn-link', WG) : '';
+  const go = it.act ? matTodoBtn(it.t, 'btn-link', WG, it.mon) : '';
   if(it.act) return (go ? '<div class="td-go">' : '') + '<button type="button" class="wg-td' + (it.on ? ' on' : '') + '" aria-pressed="' + it.on + '" onclick="wgToggleTodo(\'' + e.track + '\',\'' + it.mon + '\',' + it.i + ',\'' + ds + '\')"><span class="bx" aria-hidden="true">' + (it.on ? '✓' : '') + '</span><span class="tx">' + escHtml(it.t) + '</span>' + wgTb(e.track) + '</button>' + (go ? go + '</div>' : '');
   return '<div class="wg-td info"><span class="mk ' + it.mark[1] + '" aria-hidden="true">' + it.mark[0] + '</span><span class="tx">' + escHtml(it.t) + '</span>' + wgTb(e.track) + '</div>';
 }
