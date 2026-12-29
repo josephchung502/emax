@@ -2545,7 +2545,7 @@ html.wg-wall .wg-panel{padding:14px;border:1px solid var(--border);border-radius
 <div class="toast" id="toast"></div>
 
 <script>
-const APP_VERSION = '1.38.0';
+const APP_VERSION = '1.38.1';
 // v1.30~ 바탕화면 위젯 화면 — 주소에 ?widget=1 (맨 아래 「바탕화면 위젯」)
 const WG = /[?&]widget=1(&|$)/.test(location.search);
 const WG_ISSUB = WG && /[?&]sub=(KG6|G5TFS)(&|$)/.test(location.search);   // 앱·위젯이 다른 반을 받아 두는 보이지 않는 작은 창
@@ -3307,6 +3307,7 @@ function renderTrackMark() {
 }
 function switchTrack(t) { if(t === currentClass) return; goTab('dashboard'); enterClass(t); }
 function enterClass(cls) {
+  if(currentClass && currentClass !== cls) scoreFlush(true);   // 반을 바꾸기 전에 남은 점수를 보냄
   currentClass = cls;
   try { localStorage.setItem('emax_last_track', cls); } catch(e) {}
   initData();
@@ -3379,8 +3380,8 @@ async function startLoad(track) {
   const cached = appKey ? await idbGet('boot|' + track) : null, cFrom = cached ? (cached.from || cached.at - 60000) : 0;
   // 저장본보다 나중에 이 반 출석·숙제·점수를 저장했으면 저장본은 건너뜀 (옛 값이 보이거나 옛 값 위에 저장되지 않게)
   if(cached && cached.d && currentClass === track && !((wgUp() || window).wgWroteAt(track) > cFrom)) {
-    _boot = Object.assign({}, cached.d); _quietLoad = true;
-    try { await runLoadPipeline(); } catch(e) {} finally { _boot = null; _quietLoad = false; }
+    _boot = Object.assign({}, cached.d); _quietLoad = true; _oldLoad = true; if(_scoresTrack === track) _scoresTrack = '';
+    try { await runLoadPipeline(); } catch(e) {} finally { _boot = null; _quietLoad = false; _oldLoad = false; }
     if(currentClass !== track) return;
     wgReplay(cFrom);
     refreshClassSelects();
@@ -4143,13 +4144,13 @@ async function loadScoresFromSheets(silent) {
         else scores[st.id].push(entry);
       });
       hwScorePrune();
-      if(track === currentClass) _scoresTrack = track;
+      if(track === currentClass && !_oldLoad) _scoresTrack = track;
       renderDashboard();
       if(document.getElementById('tab-scores').classList.contains('active')) renderScoreView();
       setSyncStatus('synced');
       if(!silent) showToast(sheetRows.length + '개 성적 불러옴 ✓','s');
     } else {
-      if(Array.isArray(data) && track === currentClass) _scoresTrack = track;
+      if(Array.isArray(data) && track === currentClass && !_oldLoad) _scoresTrack = track;
       setSyncStatus('synced');
       if(!silent) showToast('성적 데이터 없음 (시트가 비어있거나 헤더만 있음)','i');
     }
@@ -5571,15 +5572,71 @@ function calcHwTotal(sid, week, cls) {
    - 누가 넣은 점수인지: 숙제 기록의 _auto(앱이 마지막으로 넣은 점수)와 점수가 같으면 앱이 넣은 것.
      다르거나 _auto가 없으면 선생님이 직접 넣은 것 → 숙제를 바꿔도 그대로 둠
    - 숙제 기록을 지우면 앱이 넣은 점수도 빠짐. 시트의 점수 줄은 앱에서 지울 수 없어서 _auto만 남겨 두고, 읽을 때 숨김 (다시 체크하면 새 점수로 바뀜)
+   - 시트는 점수를 받으면 그 반·주의 점수를 받은 것으로 통째로 바꿔 씀 → 한 과목만 보내면 다른 과목이 지워짐. 늘 그 반·주 점수를 모두 같이 보냄 (scoreSave)
    - G5 TFS는 숙제 점수가 없어서 아무것도 하지 않음 */
 const HW_SCORE = '숙제';
 let hwScoreDirty = {};   // 아직 안 보낸 숙제 점수 {학생|주: {s, week}}
 let hwScoreWait = {};    // 점수를 못 읽은 동안 바뀐 숙제 {학생|주: 수업 날} — 직접 넣은 점수가 있는지 몰라서 읽은 뒤에 넣음
-let _scoresTrack = '';   // 이 창이 점수를 다 읽은 반
+let _scoresTrack = '';   // 이 창이 점수를 서버에서 다 읽은 반 (기기에 저장해 둔 지난 데이터는 아님)
+let _oldLoad = false;     // 지난 데이터로 그리는 중
+let scorePend = {};       // 시트를 다시 읽고 보내려고 기다리는 점수 {반|주: {cls, week, typed, n, extra}}
+let scoreGone = {};       // 이 화면에서 지운 점수 {학생|주|과목}
 function hwScoreRow(sid, week) { return (scores[sid] || []).find(function(r){ return r.week === week && r.type === HW_SCORE; }) || null; }
 function hwScoreIsAuto(sid, week) {
   const r = hwScoreRow(sid, week), d = (homework[sid] || {})[week];
   return !!r && !!d && d._auto !== undefined && +r.score === +d._auto;
+}
+// 그 반의 그 주 점수 모두 (그 반 학생 전부 · 모든 과목)
+function scoreWeekItems(cls, week) {
+  const out = [];
+  (students[currentClass] || []).filter(function(s){ return s.cls === cls; }).forEach(function(s){
+    (scores[s.id] || []).filter(function(x){ return x.week === week; }).forEach(function(x){ out.push({cls: s.cls, name: s.name, week: x.week, type: x.type, score: x.score, date: x.date, memo: x.memo || ''}); });
+  });
+  return out;
+}
+// 그 반·주 점수 저장 — 시트가 통째로 바꿔 쓰므로, 보내기 바로 전에 시트를 다시 읽어서 이 화면에 없는 줄(다른 기기에서 넣은 점수)을 채운 뒤 모두 보냄
+// typed: 선생님이 직접 친 점수 (화면을 떠나면 기다리지 않고 보냄)
+function scoreSave(cls, week, typed) {
+  if(!cls || !week) return;
+  const k = cls + '|' + week, p = scorePend[k] = scorePend[k] || {cls: cls, week: week, typed: false, n: 0, extra: []}, track = currentClass, n = ++p.n;
+  p.typed = p.typed || !!typed;
+  if(!gasUrl || (typeof navigator !== 'undefined' && navigator.onLine === false)) { scoreSendNow(k); return; }
+  cvSavedSet('ing');
+  scoreReadSheet(p, track).then(function(ok){
+    if(scorePend[k] !== p || p.n !== n || currentClass !== track) return;   // 이미 보냈거나, 뒤에 또 바뀌어서 그쪽이 보냄
+    if(!ok && _scoresTrack !== track) { delete scorePend[k]; cvSavedSet('err'); showToast('점수를 읽지 못해서 저장하지 않았어요 — ↻ 동기화를 누른 뒤 다시 넣어 주세요', 'e'); return; }
+    scoreSendNow(k);
+  });
+}
+async function scoreReadSheet(p, track) {
+  try {
+    await (wgUp() || window).wgSettled();
+    for(let i = 0; (_piping || _boot) && i < 100; i++) await new Promise(function(r){ setTimeout(r, 100); });
+    if(currentClass !== track || _boot) return false;
+    const data = await jsonpFetch(gasUrl + '?action=getScores&class=' + encodeURIComponent(track) + '&classes=' + encodeURIComponent(p.cls), 15000);
+    if(!Array.isArray(data) || currentClass !== track) return false;
+    p.extra = [];
+    data.slice(1).forEach(function(r){
+      const name = String(r[2]).trim(), type = String(r[4]), score = parseInt(r[5]);
+      if(String(r[1]).trim() !== p.cls || String(r[3]) !== p.week || isNaN(score)) return;
+      const s = (students[track] || []).find(function(x){ return x.name === name && x.cls === p.cls; }), row = {week: p.week, type: type, score: score, date: normalizeDate(r[6]), memo: String(r[7] || ''), cls: p.cls};
+      if(!s) { if(!p.extra.some(function(x){ return x.name === name && x.type === type; })) p.extra.push(Object.assign({name: name}, row)); return; }   // 명단에 없는 학생(반 이동 등)의 줄도 그대로 둠
+      if(scoreGone[s.id + '|' + p.week + '|' + type]) return;
+      const list = scores[s.id] = scores[s.id] || [];
+      if(!list.some(function(x){ return x.week === p.week && x.type === type; })) list.push(Object.assign(row, {fromSheets: true}));
+    });
+    hwScorePrune();
+    return true;
+  } catch(e) { return false; }
+}
+function scoreSendNow(k) {
+  const p = scorePend[k]; if(!p) return; delete scorePend[k];
+  const items = scoreWeekItems(p.cls, p.week).concat(p.extra);
+  if(items.length) cvPost({action: 'saveScores', cls: p.cls, week: p.week, scoreData: items});
+}
+// 화면을 떠날 때 — 직접 친 점수와, 점수를 읽은 지 5분이 안 된 것은 바로 보냄. 오래 켜 둔 화면의 숙제 점수는 돌아왔을 때 시트를 읽고 보냄 (옛 화면이 새 점수를 지우지 않게)
+function scoreFlush(all) {
+  Object.keys(scorePend).forEach(function(k){ if(all || scorePend[k].typed || Date.now() - _lastScoresLoad < 5 * 60 * 1000) scoreSendNow(k); });
 }
 // 숙제 기록을 새것으로 바꿔 끼울 때 (되돌리기 · 지우기) — 앱이 넣은 점수 표시는 지금 것을 이어받음
 function hwAutoKeep(from, to) { if(from && from._auto !== undefined) to._auto = from._auto; else delete to._auto; return to; }
@@ -5589,8 +5646,9 @@ function hwScoreSet(s, week, date) {
   const sid = s.id, d = (homework[sid] || {})[week]; if(!d) return false;
   const row = hwScoreRow(sid, week), auto = hwScoreIsAuto(sid, week);
   if(!hwHasReq(d)) { if(auto) scores[sid].splice(scores[sid].indexOf(row), 1); return auto; }   // 기록 없음 → 앱이 넣은 점수는 뺌
+  if(gasUrl && _scoresTrack !== currentClass) { hwScoreWait[sid + '|' + week] = date || ''; return false; }   // 점수를 다 읽은 뒤에 (그 전에 보내면 다른 점수가 빠짐)
+  delete scoreGone[sid + '|' + week + '|' + HW_SCORE];
   if(row && !auto) { delete d._auto; return false; }                                            // 직접 넣은 점수는 그대로
-  if(!row && gasUrl && _scoresTrack !== currentClass) { hwScoreWait[sid + '|' + week] = date || ''; return false; }
   const total = calcHwTotal(sid, week, s.cls);
   if(row && +row.score === total && (!date || row.date === date)) return false;
   if(row) { row.score = total; row.date = date || row.date; row.cls = s.cls; }
@@ -5608,10 +5666,10 @@ function hwScoreSend() {
   if(currentClass !== 'KG6') return;
   const q = hwScoreDirty, by = {}; hwScoreDirty = {};
   Object.keys(q).forEach(function(k){
-    const s = q[k].s, week = q[k].week, r = hwScoreRow(s.id, week), g = s.cls + '|' + week;
-    if(r && hwScoreIsAuto(s.id, week)) (by[g] = by[g] || []).push({cls: s.cls, name: s.name, week: week, type: HW_SCORE, score: r.score, date: r.date, memo: r.memo || ''});
+    const s = q[k].s, week = q[k].week;
+    if(hwScoreIsAuto(s.id, week)) by[s.cls + '|' + week] = {cls: s.cls, week: week};
   });
-  Object.keys(by).forEach(function(g){ cvPost({action: 'saveScores', cls: by[g][0].cls, week: by[g][0].week, scoreData: by[g]}); });
+  Object.keys(by).forEach(function(g){ scoreSave(by[g].cls, by[g].week); });
 }
 // 데이터를 다 읽은 뒤: 기다리던 숙제의 점수를 넣음
 function hwScoreCatch() {
@@ -5620,6 +5678,13 @@ function hwScoreCatch() {
     const i = k.lastIndexOf('|'), week = k.slice(i + 1), s = (students[currentClass] || []).find(function(x){ return x.id === k.slice(0, i); }); if(!s) return;
     const date = hwScoreWait[k]; delete hwScoreWait[k];
     if(hwScoreSet(s, week, date)) cvPost(hwPayload(s, week));
+  });
+  // 앱이 넣었다고 적혀 있는데(_auto) 시트에 점수 줄이 없으면 다시 넣음 — v1.38.0에서 단어 점수를 넣을 때 지워진 숙제 점수
+  (students[currentClass] || []).forEach(function(s){
+    Object.keys(homework[s.id] || {}).forEach(function(w){
+      const d = homework[s.id][w], was = d && d._auto;
+      if(was !== undefined && hwHasReq(d) && !hwScoreRow(s.id, w) && hwScoreSet(s, w) && d._auto !== was) cvPost(hwPayload(s, w));
+    });
   });
   hwScoreSoon();
 }
@@ -6215,10 +6280,10 @@ function saveHwFromModal() {
     const existingMdp = scores[sid].find(sc=>sc.week===week&&sc.type==='MarketDay Points');
     if(existingMdp) {
       existingMdp.score = mdpVal;
-      postToSheets({action:'saveScores', cls:st?.cls||'', week, scoreData:[{cls:st?.cls||'', name:st?.name||'', week, type:'MarketDay Points', score:mdpVal, date:date||'', memo:''}]});
+      if(st) scoreSave(st.cls, week, true);
     } else if(mdpVal>0) {
       scores[sid].push({week, type:'MarketDay Points', score:mdpVal, date:date||'', memo:''});
-      postToSheets({action:'saveScores', cls:st?.cls||'', week, scoreData:[{cls:st?.cls||'', name:st?.name||'', week, type:'MarketDay Points', score:mdpVal, date:date||'', memo:''}]});
+      if(st) scoreSave(st.cls, week, true);
     }
   }
   closeModal('modal-hw');
@@ -13039,13 +13104,14 @@ function cvSetSubj(t) {
 function cvKpPick(sid) { cvKp = sid; cvKpFresh = true; cvRender(); }
 function cvSetScore(sid, v, quiet) {
   const s = cvFind(sid), week = cvWeek(), subj = cvSubjNow(); if(!s) return;
+  if(v === '') scoreGone[sid + '|' + week + '|' + subj] = 1; else delete scoreGone[sid + '|' + week + '|' + subj];
   if(!scores[sid]) scores[sid] = [];
   const i = scores[sid].findIndex(function(x){ return x.week === week && x.type === subj; });
   if(v === '') { if(i >= 0) scores[sid].splice(i, 1); }
   else if(i >= 0) { scores[sid][i].score = +v; scores[sid][i].date = cvSel.date; scores[sid][i].cls = s.cls; }
   else scores[sid].push({week: week, type: subj, score: +v, date: cvSel.date, cls: s.cls, memo: ''});
   if(!quiet) cvRender();
-  if(v !== '') cvScoreSave();
+  if(v !== '') cvScoreSave(s.cls);
 }
 // PC 점수 칸 — 숫자만, 100까지 (Market Day는 선택 숙제 포인트와 합쳐 하루 최대 200)
 function cvSinInput(el) {
@@ -13079,20 +13145,17 @@ function cvSinMove(el, d) {
   if(n) { n.focus(); return; }
   if(d > 0) { el.blur(); cvFlush(); showToast('점수를 모두 넣었어요', 's'); }
 }
-function cvScoreSave() {
+function cvScoreSave(cls) {
   if(cvScoreJob) clearTimeout(cvScoreJob.t);
-  const cls = cvSel.cls, week = cvWeek(), ss = cvRoster(cls, cvSel.date), subj = cvSubjNow();
-  // 앱이 넣은 숙제 점수는 따로 보내므로(hwScoreSend) 다른 과목을 넣을 때는 뺌 — 다른 기기에서 바뀐 숙제 점수를 옛 값으로 덮지 않게
-  const mine = function(s, x){ return x.week === week && (x.type !== HW_SCORE || subj === HW_SCORE || !hwScoreIsAuto(s.id, week)); };
+  const week = cvWeek(), cs = cvScoreJob && cvScoreJob.week === week ? cvScoreJob.cs : {};
+  cs[cls] = 1;   // 보강 온 학생은 자기 반 점수로 따로 저장
   const fn = function(){
     cvScoreJob = null;
-    const items = [];
-    ss.forEach(function(s){ (scores[s.id] || []).filter(function(x){ return mine(s, x); }).forEach(function(x){ items.push({cls: s.cls, name: s.name, week: x.week, type: x.type, score: x.score, date: x.date, memo: x.memo || ''}); }); });
-    if(items.length) cvPost({action: 'saveScores', cls: cls, week: week, scoreData: items});
+    Object.keys(cs).forEach(function(c){ scoreSave(c, week, true); });
     cvDashLater();
   };
   cvSavedSet('ing');
-  cvScoreJob = {t: setTimeout(fn, 900), fn: fn};
+  cvScoreJob = {t: setTimeout(fn, 900), fn: fn, week: week, cs: cs};
 }
 function cvKpIn(d) {
   const sid = cvKpSid(); if(!sid) return;
@@ -13123,7 +13186,7 @@ function cvKpNext() {
   if(!nx) { cvKp = '_done'; cvKpFresh = false; cvRender(); showToast('점수를 모두 넣었어요', 's'); return; }
   cvKp = nx.id; cvKpFresh = true; cvRender();
 }
-document.addEventListener('visibilitychange', function(){ if(document.visibilityState === 'hidden') cvFlush(); });
+document.addEventListener('visibilitychange', function(){ if(document.visibilityState === 'hidden') { cvFlush(); scoreFlush(); } });
 // 숫자판 화면(폰·좁은 PC)에서도 키보드 숫자 · Backspace · Enter(다음) · ↑(앞 학생)
 document.addEventListener('keydown', function(e){
   if(curTab !== 'attendance' || !cvSel || (cvWide() && cvTri())) return;
