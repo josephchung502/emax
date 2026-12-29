@@ -1291,6 +1291,22 @@ button.ac-row{cursor:pointer}button.ac-row:disabled{cursor:default}
 .cv-rtb{min-height:44px;min-width:64px;padding:0 12px;border-radius:11px;border:1px solid #2e3550;background:var(--surface2);color:var(--text);font-family:inherit;font-size:14px;font-weight:700;cursor:pointer}
 .cv-rtb.on.pass{border-color:transparent;background:var(--green);color:#0d0f14}
 .cv-rtb.on.fail{border-color:transparent;background:var(--red);color:#0d0f14}
+/* v1.39 재시험 제외 */
+.cv-rtb.skip{min-width:56px;border-color:transparent;background:transparent;color:var(--text2)}.cv-rtb.skip:hover{background:var(--surface2)}
+.cv-sec h3 .cv-rta{margin:-8px -6px -8px auto}
+.rtx{padding:8px 0 10px}.cv-rt + .rtx{border-top:1px solid var(--border);margin-top:4px}
+.rtx-h{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:36px;font-size:12.5px;color:var(--text2)}
+.rtx-l{display:flex;flex-wrap:wrap;gap:6px}
+.rtx-c{min-height:36px;padding:0 13px;border-radius:18px;border:1px dashed var(--border);background:transparent;color:var(--text2);font-family:inherit;font-size:13.5px;cursor:pointer}.rtx-c:hover{border-style:solid;color:var(--text)}
+@media(pointer:coarse){.rtx-c{min-height:40px}}
+/* v1.39 설정 — 재시험 기준 점수 */
+.vc-box{background:var(--surface2);border-radius:12px;padding:14px 16px;margin-bottom:12px}
+.vc-h{font-size:15px;font-weight:800}.vc-p{font-size:12.5px;color:var(--text2);margin:2px 0 10px}
+.vc-g{display:grid;grid-template-columns:64px repeat(3,minmax(64px,96px));gap:8px;align-items:center}
+.vc-l{font-size:12.5px;color:var(--text2);text-align:center}.vc-t{font-size:14px;font-weight:700;white-space:nowrap}
+.fi.vc-in{height:44px;padding:0 4px;text-align:center;font-size:17px;font-weight:700;font-variant-numeric:tabular-nums;background:var(--surface)}
+.vc-f{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:12px;font-size:13px;color:var(--text2)}.vc-f .fi{width:auto;min-height:44px;background:var(--surface)}.vc-f .btn{min-height:44px}.vc-f .btn-ghost{background:var(--surface)}
+.vc-n{margin-top:10px;font-size:12.5px;line-height:1.7;color:var(--text2)}.vc-n b{color:var(--text)}.vc-n .nx{padding-left:12px}.vc-n .btn-link{min-height:32px;font-size:12.5px}
 .cv-bulk{margin-top:12px}
 .cv-bulk-btn{width:100%;min-height:54px;display:flex;align-items:center;justify-content:center;gap:8px;border:none;border-radius:14px;background:var(--accent);color:#0d0f14;font-family:inherit;font-size:16px;font-weight:800;cursor:pointer}
 .cv-hint{margin-top:8px;text-align:center;font-size:13px;color:var(--text2)}
@@ -1345,6 +1361,7 @@ button.ac-row{cursor:pointer}button.ac-row:disabled{cursor:default}
 .cv-sc.on{background:var(--surface2);box-shadow:inset 0 0 0 2px var(--accent)}
 .cv-sc .nm{flex:1;min-width:0;font-size:16px;font-weight:600}
 .cv-sc .tg{flex-shrink:0;padding:3px 9px;border-radius:999px;background:rgba(248,113,113,.14);color:#fca5a5;font-size:12px;font-weight:700}
+.cv-sc .tg.sk{background:var(--surface2);color:var(--text2)}
 .cv-si .hd,.cv-sc .hd{flex-shrink:0;padding:3px 8px;border-radius:999px;background:var(--surface2);color:var(--text2);font-size:11.5px;font-weight:700}
 .cv-si .hd:empty,.cv-sc .hd:empty{display:none}
 .cv-sc.on .hd{background:var(--surface)}
@@ -1564,6 +1581,7 @@ button.ac-row{cursor:pointer}button.ac-row:disabled{cursor:default}
   .cv-si .nm{flex:1;min-width:0;font-size:15px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer}
   .cv-si .tg{display:none;flex-shrink:0;padding:3px 8px;border-radius:999px;background:rgba(248,113,113,.14);color:#fca5a5;font-size:11.5px;font-weight:700}
   .cv-si.fail .tg{display:inline-block}
+  .cv-si .tg.sk{background:var(--surface2);color:var(--text2)}
   .cv-sin{width:78px;height:40px;flex-shrink:0;box-sizing:border-box;padding:0 10px;border:1.5px solid #2e3550;border-radius:10px;background:var(--surface2);color:var(--text);font-family:'DM Mono',monospace;font-size:18px;text-align:right;outline:none}
   .cv-sin:focus{border-color:var(--accent);background:#1d2335;box-shadow:0 0 0 3px rgba(79,156,249,.25)}
   .cv-sin::placeholder{color:var(--text3)}
@@ -1635,6 +1653,7 @@ button.wg-td:hover{background:var(--surface2)}
 .wgr:hover{background:var(--surface3)}
 .wgr.k{--tc:#4f9cf9}.wgr.g{--tc:#a78bfa}.wgr.c{--tc:#a5b4cb}
 .wgr-h{display:flex;align-items:center;gap:6px;font-size:13.5px}
+.wgr-go{display:flex;flex-wrap:wrap;margin:-6px -4px 2px}.wgr-go .btn-link{min-height:36px;padding:0 8px;font-size:13px}
 .wgr-h b{font-weight:800}
 .wgr-t{font-family:'DM Mono',monospace;font-size:12.5px;color:var(--text2)}
 .wgr-c{margin-left:auto;flex-shrink:0;padding:1px 8px;border-radius:999px;background:rgba(248,113,113,.15);color:#fca5a5;font-size:11.5px;font-weight:800}
@@ -2236,21 +2255,20 @@ html.wg-wall .wg-panel{padding:14px;border:1px solid var(--border);border-radius
         <button class="btn btn-ghost btn-sm" onclick="logout()">로그아웃</button>
       </div>
     </div>
+    <div class="vc-box">
+      <div class="vc-h">VOC 재시험 기준 점수</div>
+      <div class="vc-p">이 점수보다 낮으면 재시험이에요.</div>
+      <div class="vc-g">
+        <span></span><span class="vc-l">Lv2</span><span class="vc-l">Lv3</span><span class="vc-l">Lv4</span>
+        <span class="vc-t">KG6</span><input type="text" inputmode="numeric" maxlength="3" autocomplete="off" class="fi vc-in" id="retest-kg6-2" aria-label="KG6 Lv2 기준 점수" oninput="retestDirty()" onkeydown="if(event.key==='Enter'&&!event.isComposing)saveRetestThreshold()"><input type="text" inputmode="numeric" maxlength="3" autocomplete="off" class="fi vc-in" id="retest-kg6-3" aria-label="KG6 Lv3 기준 점수" oninput="retestDirty()" onkeydown="if(event.key==='Enter'&&!event.isComposing)saveRetestThreshold()"><input type="text" inputmode="numeric" maxlength="3" autocomplete="off" class="fi vc-in" id="retest-kg6-4" aria-label="KG6 Lv4 기준 점수" oninput="retestDirty()" onkeydown="if(event.key==='Enter'&&!event.isComposing)saveRetestThreshold()">
+        <span class="vc-t">G5 TFS</span><input type="text" inputmode="numeric" maxlength="3" autocomplete="off" class="fi vc-in" id="retest-g5-2" aria-label="G5 TFS Lv2 기준 점수" oninput="retestDirty()" onkeydown="if(event.key==='Enter'&&!event.isComposing)saveRetestThreshold()"><input type="text" inputmode="numeric" maxlength="3" autocomplete="off" class="fi vc-in" id="retest-g5-3" aria-label="G5 TFS Lv3 기준 점수" oninput="retestDirty()" onkeydown="if(event.key==='Enter'&&!event.isComposing)saveRetestThreshold()"><input type="text" inputmode="numeric" maxlength="3" autocomplete="off" class="fi vc-in" id="retest-g5-4" aria-label="G5 TFS Lv4 기준 점수" oninput="retestDirty()" onkeydown="if(event.key==='Enter'&&!event.isComposing)saveRetestThreshold()">
+      </div>
+      <div class="vc-f"><label for="retest-from">언제 본 시험부터</label><select class="fi" id="retest-from" onchange="retestDirty()"></select><button class="btn btn-ghost" id="retest-save" onclick="saveRetestThreshold()">기준 점수 저장</button></div>
+      <div class="vc-n" id="retest-now"></div>
+    </div>
     <div style="background:var(--surface2);border-radius:8px;padding:14px;font-size:12px;color:var(--text2);line-height:1.9">
       <strong style="color:var(--text)">수업 일정 Google Sheets 구조:</strong><br>
-      Sheet명: <code style="color:var(--accent)">Schedule</code> | 열 순서: <code style="color:var(--accent)">날짜 | 반 | 수업내용 | 과목1 | 과목2 | 과목3</code><br><br>
-      <strong style="color:var(--text)">VOC 재시험 기준 점수:</strong>
-      <div style="display:flex;align-items:center;gap:10px;row-gap:8px;flex-wrap:wrap;margin-top:6px">
-        <span style="font-size:11px;font-weight:600;color:var(--text2)">G5TFS</span>
-        <span style="font-size:10px;color:var(--text3)">Lv2:</span><input type="number" class="fi" id="retest-g5-2" value="88" style="width:46px">
-        <span style="font-size:10px;color:var(--text3)">Lv3:</span><input type="number" class="fi" id="retest-g5-3" value="84" style="width:46px">
-        <span style="font-size:10px;color:var(--text3)">Lv4:</span><input type="number" class="fi" id="retest-g5-4" value="80" style="width:46px">
-        <span style="font-size:11px;font-weight:600;color:var(--text2);margin-left:6px">KG6</span>
-        <span style="font-size:10px;color:var(--text3)">Lv2:</span><input type="number" class="fi" id="retest-kg6-2" value="88" style="width:46px">
-        <span style="font-size:10px;color:var(--text3)">Lv3:</span><input type="number" class="fi" id="retest-kg6-3" value="84" style="width:46px">
-        <span style="font-size:10px;color:var(--text3)">Lv4:</span><input type="number" class="fi" id="retest-kg6-4" value="80" style="width:46px">
-        <button class="btn btn-ghost btn-sm" onclick="saveRetestThreshold()">저장</button>
-      </div>
+      Sheet명: <code style="color:var(--accent)">Schedule</code> | 열 순서: <code style="color:var(--accent)">날짜 | 반 | 수업내용 | 과목1 | 과목2 | 과목3</code>
     </div>
     <div class="modal-footer"><button class="btn btn-ghost" onclick="closeModal('modal-settings')">닫기</button></div>
   </div>
@@ -2545,7 +2563,7 @@ html.wg-wall .wg-panel{padding:14px;border:1px solid var(--border);border-radius
 <div class="toast" id="toast"></div>
 
 <script>
-const APP_VERSION = '1.38.1';
+const APP_VERSION = '1.39.0';
 // v1.30~ 바탕화면 위젯 화면 — 주소에 ?widget=1 (맨 아래 「바탕화면 위젯」)
 const WG = /[?&]widget=1(&|$)/.test(location.search);
 const WG_ISSUB = WG && /[?&]sub=(KG6|G5TFS)(&|$)/.test(location.search);   // 앱·위젯이 다른 반을 받아 두는 보이지 않는 작은 창
@@ -2704,7 +2722,9 @@ let attendance = {};  // {studentId: {date: 'present'|'absent'|'late'}}
 let homework = {};    // {studentId: {week: {hwKey: {done, score}}}}
 let retests = {};     // {studentId: {week: {taken:bool, score:int}}}
 let obsTags = {};   // {studentId: {week: {strength:[], weakness:[], attitude:{}}}}
-let retestThreshold = {G5TFS:80, G5TFS_2:88, G5TFS_3:84, G5TFS_4:80, KG6:80, KG6_2:88, KG6_3:84, KG6_4:80};
+// v1.39 VOC 재시험 기준 점수 — 시트(앱설정)에 저장해 새로고침해도, 다른 기기에서도 그대로 (전에는 열려 있는 화면에만 있다가 처음 값으로 돌아갔음)
+//   'voccut|트랙' = [["2027-W01",84,80,76], …] = 그 주 시험부터 Lv2 · Lv3 · Lv4. 앞 줄은 그 전 주에 그대로 쓰임 (기준을 바꿔도 예전 시험의 판정은 안 바뀜)
+const VOC_CUT_BASE = {KG6: [['', 88, 84, 80], ['2027-W01', 84, 80, 76]], G5TFS: [['', 88, 84, 80]]};   // KG6 2027 첫 30일(I30) = 84 · 80 · 76 (12/29 회의)
 const DEFAULT_GAS_URL = 'https://script.google.com/macros/s/AKfycbw7bCI5H8VZXjgPtLWcvdXswLJ0uAa348lB04m8xdoa8DmSh8r2-_gxhjR3lIdfmUq70Q/exec'; // 로그인해야만 읽기·쓰기 가능 (v3.14)
 let gasUrl = localStorage.getItem('emax_gas_url_v2') || DEFAULT_GAS_URL;
 let gasScheduleUrl = localStorage.getItem('emax_gas_schedule_url') || '';
@@ -2839,8 +2859,11 @@ function getStudents(cls, includeInactive) {
 function getAllClasses() { return CLASS_CONFIG[currentClass].classes; }
 function getSubjects() { return CLASS_CONFIG[currentClass].subjects; }
 // 표 머리글용 과목 약칭 (앞 4글자로 자르면 Sci HW·Sci Test·Sci Teachback이 모두 'Sci '로 보이던 문제)
-const SUBJ_SHORT = {'VOC Test':'VOC','Gram HW':'Gram HW','GraSP':'GraSP','Sci HW':'Sci HW','Sci Test':'Sci Test','Sci Teachback':'Sci TB','TFL Reading':'TFL R','Grammar Test':'Gram Test','TFL Speaking':'TFL S','Novel':'Novel','MarketDay Points':'MDP','수능토플독해':'수토독해'};
+const SUBJ_SHORT = {'VOC Test':'VOC','Gram HW':'Gram HW','GraSP':'GraSP','Sci HW':'Sci HW','Sci Test':'Sci Test','Sci Teachback':'Sci TB','TFL Reading':'TFL R','Grammar Test':'Gram Test','TFL Speaking':'TFL S','Novel':'Novel','MarketDay Points':'MDP','수능토플독해':'Reading Core'};
 function subjShort(sub) { return SUBJ_SHORT[sub] || sub; }
+// v1.39 화면·보고서에 보이는 과목 이름. 시트의 과목 칸은 예전 이름(수능토플독해) 그대로 저장 — 그래야 예전 점수와 이어짐
+const SUBJ_NAME = {'수능토플독해':'Reading Core'};
+function subjName(sub) { return SUBJ_NAME[sub] || sub; }
 function escHtml(v) { return String(v==null?'':v).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
 // 클립보드 복사 — 아이폰/일부 브라우저에서 clipboard API가 막힐 때 대체 방식 사용
 function copyText(text, okMsg) {
@@ -2858,7 +2881,6 @@ function fallbackCopy(text, done) {
   if(ok) done(); else showToast('복사하지 못했습니다 — 길게 눌러 직접 복사해주세요','e');
 }
 function cfg() { return CLASS_CONFIG[currentClass]; }
-function threshold() { return retestThreshold[currentClass]; }
 
 // G6-42M → "4", G6-32M → "3", G6-23T → "2"
 function getClassLevel(cls) {
@@ -2966,21 +2988,30 @@ function hwKnownKey(k) {
   const c = cfg(); if (!c || !k) return false;
   return (c.hwItems || []).some(function(h){ return (h && h.key ? h.key : h) === k; });
 }
-// 레벨별 VOC 재시험 기준 점수 (KG6 + G5TFS 공통)
-function getRetestCutoff(cls, sid) {
+// 레벨별 VOC 재시험 기준 점수 (KG6 + G5TFS 공통) — week = 시험 본 주 (안 주면 이번 주). 기준을 바꾼 주부터 새 점수
+const _vocCutMemo = {};
+function vocCutRows(track) {
+  const raw = String(appSettings['voccut|' + track] || ''), m = _vocCutMemo[track];
+  if(m && m.raw === raw) return m.rows;
+  let v = null; try { v = JSON.parse(raw || 'null'); } catch(e) { v = null; }
+  const ok = (Array.isArray(v) ? v : []).filter(function(r){ return Array.isArray(r) && /^(\d{4}-W\d{2})?$/.test(String(r[0])) && [1, 2, 3].every(function(i){ return +r[i] >= 1 && +r[i] <= 100; }); })
+    .map(function(r){ return [String(r[0]), +r[1], +r[2], +r[3]]; });
+  const rows = (ok.length ? ok : (VOC_CUT_BASE[track] || VOC_CUT_BASE.KG6)).slice().sort(function(a, b){ return a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0; });
+  _vocCutMemo[track] = {raw: raw, rows: rows};
+  return rows;
+}
+function vocCutAt(track, week) {
+  const rows = vocCutRows(track), w = week || currentWeek();
+  let r = rows[0];
+  rows.forEach(function(x){ if(x[0] <= w) r = x; });
+  return r;
+}
+function getRetestCutoff(cls, sid, week) {
   if (sid) {
     const st = (students[currentClass]||[]).find(s=>s.id===sid);
     if (st && st.threshold) return st.threshold;
   }
-  if (currentClass === 'KG6') {
-    const level = resolveLevel(cls, sid);
-    if (level) return retestThreshold['KG6_' + level] || retestThreshold.KG6;
-  }
-  if (currentClass === 'G5TFS') {
-    const level = resolveLevel(cls, sid);
-    if (level) return retestThreshold['G5TFS_' + level] || retestThreshold.G5TFS;
-  }
-  return retestThreshold[currentClass];
+  return vocCutAt(currentClass, week)[{'2': 1, '3': 2, '4': 3}[resolveLevel(cls, sid)] || 3];   // 레벨을 모르면 Lv4 기준
 }
 // 숙제 최대 점수 (필수 max + 자동부여 = 항상 100pt for KG6)
 function getHwMax(cls, sid, week) {
@@ -3163,18 +3194,70 @@ function prevWeek(weekStr) {
   const jan1 = new Date(y, 0, 1);
   return weekOf(new Date(y, 0, 1 - jan1.getDay() - 1)); // 1주차 바로 앞 토요일
 }
-// 재시험 의무를 발생시킨 점수 주차를 반환. 대상 아니면 null.
-function getRetestTriggerWeek(sid, displayWeek, cls) {
+// 재시험 의무를 발생시킨 점수 주차를 반환. 대상 아니면 null. (제외는 보지 않음)
+function rtTriggerRaw(sid, displayWeek, cls) {
   const subj = cfg().retestSubject;
   let w = prevWeek(displayWeek);
   for(let i=0; i<MAX_HOLIDAY_LOOKBACK; i++) {
     const sc = (scores[sid]||[]).find(s=>s.week===w&&s.type===subj);
-    if(sc) return sc.score < getRetestCutoff(cls, sid) ? w : null;
+    if(sc) return sc.score < getRetestCutoff(cls, sid, w) ? w : null;
     const cd = weekToClassDate(w, cls);
     if(cd && isClassOff(cls, cd)) { w = prevWeek(w); }
     else break;
   }
   return null;
+}
+// 재시험 대상인 점수 주차 — 제외한 학생이면 null (「오늘」 · 달력 · 위젯 · 수업 · 학생 · 안내 문구가 모두 이것을 봄)
+function getRetestTriggerWeek(sid, displayWeek, cls) {
+  const w = rtTriggerRaw(sid, displayWeek, cls);
+  return w && !rtSkipped((students[currentClass]||[]).find(s=>s.id===sid), w) ? w : null;
+}
+/* ── v1.39 재시험 제외 — 재시험을 안 보기로 한 학생·반을 대상에서 뺌 (언제든 다시 넣기)
+   앱설정 'rtskip|트랙|시험 본 주' = {c:{반:1}, s:{'반|이름':1}, b:{'반|이름':1}}
+   c = 그 반 모두 (그 주 점수를 나중에 넣은 학생도) · s = 한 명씩 · b = 반 모두에서 다시 넣은 학생. 이미 재시험 결과가 있는 학생은 빼지 않음 ── */
+const _rtSkipMemo = {};
+function rtSkipId(week) { return 'rtskip|' + currentClass + '|' + week; }
+function rtSkipGet(week) {
+  const id = rtSkipId(week), raw = String(appSettings[id] || ''); if(!raw) return null;
+  const m = _rtSkipMemo[id]; if(m && m.raw === raw) return m.o;
+  let o = null; try { o = JSON.parse(raw); } catch(e) { o = null; }
+  o = o && typeof o === 'object' ? {c: o.c || {}, s: o.s || {}, b: o.b || {}} : null;
+  _rtSkipMemo[id] = {raw: raw, o: o};
+  return o;
+}
+function rtHasResult(sid, week) { const r = (retests[sid] || {})[week]; return !!(r && (r.result || r.taken)); }
+function rtSkipped(s, week) {
+  const o = s && week ? rtSkipGet(week) : null; if(!o) return false;
+  const k = s.cls + '|' + s.name;
+  return !!(o.s[k] || (o.c[s.cls] && !o.b[k])) && !rtHasResult(s.id, week);
+}
+function rtSkipSave(week, o) {
+  const id = rtSkipId(week), val = Object.keys(o.c).length || Object.keys(o.s).length ? JSON.stringify(o) : '';
+  appSettings[id] = val;
+  return saveRecord('appSettings', {id: id, '반구분': currentClass, '값': val, '수정': nowStamp()});
+}
+function rtSkipCopy(week) { const o = rtSkipGet(week); return o ? JSON.parse(JSON.stringify(o)) : {c: {}, s: {}, b: {}}; }
+// 한 명 — on: 제외 / 아니면 다시 넣기
+function rtSkipStu(week, s, on) {
+  const o = rtSkipCopy(week), k = s.cls + '|' + s.name;
+  if(on) { delete o.b[k]; if(!o.c[s.cls]) o.s[k] = 1; }
+  else { delete o.s[k]; if(o.c[s.cls]) o.b[k] = 1; }
+  return rtSkipSave(week, o);
+}
+// 반 모두 — 그 주 시험은 그 반이 재시험을 안 봄
+function rtSkipCls(week, classes, on) {
+  const o = rtSkipCopy(week);
+  classes.forEach(function(c){
+    if(on) o.c[c] = 1; else delete o.c[c];
+    [o.s, o.b].forEach(function(m){ Object.keys(m).forEach(function(k){ if(k.indexOf(c + '|') === 0) delete m[k]; }); });
+  });
+  return rtSkipSave(week, o);
+}
+// 제외한 학생 이름들 — 누르면 다시 넣기
+function rtSkipChips(list, one, all) {
+  return '<div class="rtx"><div class="rtx-h"><span>제외한 학생 ' + list.length + '명' + (list.length ? ' — 이름을 누르면 다시 넣어요' : '') + '</span>'
+    + (list.length > 1 ? '<button type="button" class="btn-link" onclick="' + all + '">모두 다시 넣기</button>' : '') + '</div><div class="rtx-l">'
+    + list.map(function(s){ return '<button type="button" class="rtx-c" onclick="' + one.replace('%', s.id) + '" aria-label="' + escHtml(s.name) + ' 재시험 대상에 다시 넣기">' + escHtml(s.name) + '</button>'; }).join('') + '</div></div>';
 }
 function isRetestCandidate(sid, displayWeek, cls) {
   return getRetestTriggerWeek(sid, displayWeek, cls) !== null;
@@ -4213,30 +4296,77 @@ function saveGasUrl() {
   gasScheduleUrl = document.getElementById('gas-schedule-url-input').value.trim();
   localStorage.setItem('emax_gas_url_v2', gasUrl);
   localStorage.setItem('emax_gas_schedule_url', gasScheduleUrl);
-  retestThreshold.G5TFS_2 = parseInt(document.getElementById('retest-g5-2').value)||88;
-  retestThreshold.G5TFS_3 = parseInt(document.getElementById('retest-g5-3').value)||84;
-  retestThreshold.G5TFS_4 = parseInt(document.getElementById('retest-g5-4').value)||80;
-  retestThreshold.G5TFS = retestThreshold.G5TFS_4;
-  retestThreshold.KG6_2 = parseInt(document.getElementById('retest-kg6-2').value)||88;
-  retestThreshold.KG6_3 = parseInt(document.getElementById('retest-kg6-3').value)||84;
-  retestThreshold.KG6_4 = parseInt(document.getElementById('retest-kg6-4').value)||80;
-  retestThreshold.KG6 = retestThreshold.KG6_4;
+  saveRetestThreshold(true);   // 기준 점수를 고쳐 놓고 이 단추를 눌러도 같이 저장
   const ok = !!gasUrl;
   document.getElementById('settings-banner').className = 'settings-banner '+(ok?'on':'off');
   document.getElementById('settings-banner').textContent = ok?'✅ Google Sheets 연결됨':'🔴 URL을 입력해주세요';
   setSyncStatus(ok?'synced':'');
   showToast(ok?'설정 저장됨':'URL이 비어있습니다', ok?'s':'e');
 }
-function saveRetestThreshold() {
-  retestThreshold.G5TFS_2 = parseInt(document.getElementById('retest-g5-2').value)||88;
-  retestThreshold.G5TFS_3 = parseInt(document.getElementById('retest-g5-3').value)||84;
-  retestThreshold.G5TFS_4 = parseInt(document.getElementById('retest-g5-4').value)||80;
-  retestThreshold.G5TFS = retestThreshold.G5TFS_4;
-  retestThreshold.KG6_2 = parseInt(document.getElementById('retest-kg6-2').value)||88;
-  retestThreshold.KG6_3 = parseInt(document.getElementById('retest-kg6-3').value)||84;
-  retestThreshold.KG6_4 = parseInt(document.getElementById('retest-kg6-4').value)||80;
-  retestThreshold.KG6 = retestThreshold.KG6_4;
-  showToast('재시험 기준 저장됨','s');
+// v1.39 재시험 기준 점수 칸 — [트랙, 칸 이름]
+const VOC_IN = [['KG6', 'kg6'], ['G5TFS', 'g5']];
+function vocCutText(r) { return r.slice(1).join(' · '); }
+function vocWeekFrom(w) { return mdLabel(weekStartYmd(w)) + ' 주부터'; }
+function retestFill() {
+  const cw = currentWeek(), sel = document.getElementById('retest-from'); if(!sel) return;
+  VOC_IN.forEach(function(p){ const r = vocCutAt(p[0], cw); [2, 3, 4].forEach(function(l, i){ document.getElementById('retest-' + p[1] + '-' + l).value = r[i + 1]; }); });
+  const base = weekStartYmd(cw), opts = [];
+  for(let k = -1; k <= 9; k++) {
+    const st = addDays(base, k * 7), w = dateToWeek(addDays(st, 3));
+    opts.push('<option value="' + w + '"' + (k === 0 ? ' selected' : '') + '>' + (k === -1 ? '지난주 ' : k === 0 ? '이번 주 ' : k === 1 ? '다음 주 ' : '') + escHtml(mdLabel(st) + '~' + mdLabel(addDays(st, 6))) + '</option>');
+  }
+  sel.innerHTML = opts.join('');
+  document.getElementById('retest-now').innerHTML = VOC_IN.map(function(p){
+    const rows = vocCutRows(p[0]), now = vocCutAt(p[0], cw), i = rows.indexOf(now), prev = rows[i - 1], next = rows.slice(i + 1);
+    return '<div><b>' + escHtml(wgLabel(p[0])) + '</b> 지금 ' + escHtml(vocCutText(now)) + (now[0] ? ' <span>(' + escHtml(vocWeekFrom(now[0])) + (prev ? ', 그 전 ' + escHtml(vocCutText(prev)) : '') + ')</span>' : '') + '</div>'
+      + next.map(function(r){ return '<div class="nx">' + escHtml(vocWeekFrom(r[0])) + ' ' + escHtml(vocCutText(r)) + ' <button type="button" class="btn-link" onclick="retestDropRow(\'' + p[0] + '\',\'' + escHtml(r[0]) + '\')">취소</button></div>'; }).join('');
+  }).join('');
+  retestDirty();
+}
+function retestRead() {
+  const out = {};
+  VOC_IN.forEach(function(p){ out[p[0]] = [2, 3, 4].map(function(l){ return parseInt(String(document.getElementById('retest-' + p[1] + '-' + l).value).replace(/\D/g, ''), 10); }); });
+  return out;
+}
+function retestDirty() {
+  const v = retestRead(), from = document.getElementById('retest-from').value || currentWeek();
+  const on = VOC_IN.some(function(p){ const r = vocCutAt(p[0], from); return v[p[0]].some(function(x, i){ return x !== r[i + 1]; }); });
+  const b = document.getElementById('retest-save'); if(b) b.className = 'btn ' + (on ? 'btn-primary' : 'btn-ghost');
+  return on;
+}
+// 기준 줄 하나 저장 (두 트랙 공통 칸 — 어느 반 화면에서 고쳐도 같음)
+function vocCutSave(track, rows) {
+  rows = rows.slice().sort(function(a, b){ return a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0; });
+  rows = rows.filter(function(r, i){ return !i || vocCutText(r) !== vocCutText(rows[i - 1]); });   // 앞 줄과 같은 점수면 필요 없는 줄
+  const id = 'voccut|' + track, val = JSON.stringify(rows);
+  appSettings[id] = val;
+  return saveRecord('appSettings', {id: id, '반구분': '', '값': val, '수정': nowStamp()});
+}
+// 기준이 바뀌면 재시험 대상이 달라지는 화면을 모두 다시
+function retestRedraw() {
+  try { renderDashboard(); } catch(e) { console.error('[eMAX 재시험]', e); }
+  if(curTab === 'students') { try { renderStudentList(); } catch(e) { /* 무시 */ } }
+  wgQueue();   // 「오늘」(두 반) · 위젯
+}
+async function saveRetestThreshold(quiet) {
+  const v = retestRead(), from = document.getElementById('retest-from').value || currentWeek(), jobs = [], done = [];
+  const bad = VOC_IN.filter(function(p){ return v[p[0]].some(function(x){ return !(x >= 1 && x <= 100); }); })[0];
+  if(bad) { showToast(wgLabel(bad[0]) + ' 기준 점수를 1~100 사이 숫자로 적어 주세요', 'e'); return; }
+  VOC_IN.forEach(function(p){
+    const r = vocCutAt(p[0], from), n = [from].concat(v[p[0]]);
+    if(vocCutText(r) === vocCutText(n)) return;
+    jobs.push(vocCutSave(p[0], vocCutRows(p[0]).filter(function(x){ return x[0] !== from; }).concat([n])));
+    done.push(wgLabel(p[0]) + ' ' + vocCutText(n));
+  });
+  if(!jobs.length) { if(!quiet) showToast('바뀐 점수가 없어요 — 지금 기준 그대로예요', 'i'); return; }
+  retestFill(); retestRedraw();
+  const res = await Promise.all(jobs);
+  if(res.every(function(r){ return r && r.ok; })) showToast('저장됨 ✓ ' + mdLabel(weekStartYmd(from)) + ' 주 시험부터 ' + done.join(' / '), 's');
+}
+async function retestDropRow(track, from) {
+  const rows = vocCutRows(track).filter(function(x){ return x[0] !== from; }); if(!rows.length) return;
+  const p = vocCutSave(track, rows); retestFill(); retestRedraw();
+  const r = await p; if(r && r.ok) showToast('취소했어요 — 지금 기준이 그대로 이어져요', 's');
 }
 
 /* ═══════════════════════════════════════════════════════
@@ -4329,10 +4459,10 @@ function classOnWeek(cls, w) { const d = weekToClassDate(w, cls); return !d || !
 function sendSummary(w) {
   const rows = [], ws = weekStartYmd(w);
   // 1 단어 재시험 안내 — 그 주 단어시험 커트라인 미달
-  const rt = retestTargets(w);
+  const rt = retestTargets(w), nSk = retestTargets(w, true).length;
   rows.push({k:'retest', ic:'🔁', t:'단어 재시험 안내', n:rt.length,
     sent: rt.filter(function(t){ return sendIsSent('retest|' + w + '|' + t.s.cls + '|' + t.s.name); }).length,
-    s: rt.length ? '미달 ' + rt.length + '명 · ' + [...new Set(rt.map(function(t){ return t.s.cls; }))].join(', ') : '이번 주 미달 학생 없음 (단어 점수를 넣으면 나타나요)',
+    s: rt.length ? '미달 ' + rt.length + '명 · ' + [...new Set(rt.map(function(t){ return t.s.cls; }))].join(', ') + (nSk ? ' · 제외 ' + nSk + '명' : '') : nSk ? '재시험 안 봄 (제외 ' + nSk + '명)' : '이번 주 미달 학생 없음 (단어 점수를 넣으면 나타나요)',
     go: rt.length || vocWeeks().length ? "openRetestSender('" + w + "')" : ''});
   // 2 숙제 피드백
   const withDone = appSettings['hwfb|done|' + currentClass] === '1', hw = hwfbTargets(w);
@@ -4793,7 +4923,7 @@ function renderScheduleCards() {
       displayDate = d.toLocaleDateString('ko-KR',{month:'short',day:'numeric',weekday:'short'});
     } catch(e){}
     const subjectText = ev.subjects.length
-      ? ev.subjects.map(function(s){ return s.length>8?s.slice(0,8)+'..':s; }).join(' · ')
+      ? ev.subjects.map(function(s){ s = subjName(s); return s.length>12?s.slice(0,12)+'..':s; }).join(' · ')
       : '';
     return `<div class="sched-card ${isToday?'today':''}" onclick="openSession('${ev.cls}','${ev.date}','${dateToWeek(ev.date)}')">
       <div class="sched-date">${displayDate}</div>
@@ -4864,7 +4994,7 @@ function renderSessionScores() {
   const {cls, date} = sessionContext;
   const ss = getStudents(cls);
   const subjs = getSubjects();
-  let html = `<div style="overflow-x:auto"><table class="excel-table"><thead><tr><th style="min-width:90px">학생</th>${subjs.map(s=>`<th>${s}</th>`).join('')}</tr></thead><tbody>`;
+  let html = `<div style="overflow-x:auto"><table class="excel-table"><thead><tr><th style="min-width:90px">학생</th>${subjs.map(s=>`<th>${subjName(s)}</th>`).join('')}</tr></thead><tbody>`;
   ss.forEach(s=>{
     const existing = {};
     (scores[s.id]||[]).filter(sc=>sc.date===date).forEach(sc=>{existing[sc.type]=sc.score;});
@@ -5161,7 +5291,7 @@ function openStudentDetail(sid) {
     const vals = recent3.map(w=>{const found=sc.find(x=>x.week===w&&x.type===subj);return found?found.score:null;});
     const last2 = vals.filter(v=>v!==null).slice(-2);
     const trend = last2.length>=2 ? (last2[1]>last2[0]?'📈':last2[1]<last2[0]?'📉':'➡️') : '—';
-    chartHtml += `<tr><td style="font-weight:500">${subj}</td>${vals.map(v=>v!==null?`<td class="num"><span class="score-pill" style="color:${scoreColor(v)};background:${scoreColor(v)}22">${v}</span></td>`:`<td class="num" style="color:var(--text3)">—</td>`).join('')}<td class="num">${trend}</td></tr>`;
+    chartHtml += `<tr><td style="font-weight:500">${subjName(subj)}</td>${vals.map(v=>v!==null?`<td class="num"><span class="score-pill" style="color:${scoreColor(v)};background:${scoreColor(v)}22">${v}</span></td>`:`<td class="num" style="color:var(--text3)">—</td>`).join('')}<td class="num">${trend}</td></tr>`;
   });
   chartHtml += '</tbody></table></div>';
   // Hw completion this week
@@ -5234,7 +5364,7 @@ function renderDetailDateScores(sid) {
   const sc = (scores[sid]||[]).filter(x=>x.date===d);
   const subjs = getSubjects();
   const map = {}; sc.forEach(x=>{map[x.type]=x.score;});
-  el.innerHTML = `<table class="tbl"><thead><tr><th>과목</th><th class="num">점수</th></tr></thead><tbody>${subjs.map(s=>`<tr><td>${s}</td><td class="num">${map[s]!==undefined?`<span class="score-pill" style="color:${scoreColor(map[s])};background:${scoreColor(map[s])}22">${map[s]}</span>`:'—'}</td></tr>`).join('')}</tbody></table>`;
+  el.innerHTML = `<table class="tbl"><thead><tr><th>과목</th><th class="num">점수</th></tr></thead><tbody>${subjs.map(s=>`<tr><td>${subjName(s)}</td><td class="num">${map[s]!==undefined?`<span class="score-pill" style="color:${scoreColor(map[s])};background:${scoreColor(map[s])}22">${map[s]}</span>`:'—'}</td></tr>`).join('')}</tbody></table>`;
 }
 async function hideStudent(id) {
   const st = (students[currentClass]||[]).find(s=>s.id===id);
@@ -5537,7 +5667,7 @@ function renderScoreEntry() {
   const subjs = getSubjects();
   const tbl = document.getElementById('score-entry-table');
   const isKG6 = currentClass==='KG6';
-  let html = `<thead><tr><th style="min-width:90px;text-align:left">학생</th>${subjs.map(s=>`<th>${s}</th>`).join('')}${isKG6?'<th>숙제점수</th>':''}</tr></thead><tbody>`;
+  let html = `<thead><tr><th style="min-width:90px;text-align:left">학생</th>${subjs.map(s=>`<th>${subjName(s)}</th>`).join('')}${isKG6?'<th>숙제점수</th>':''}</tr></thead><tbody>`;
   ss.forEach(s=>{
     const existing = {};
     (scores[s.id]||[]).filter(sc=>normalizeDate(sc.date)===date).forEach(sc=>{existing[sc.type]=sc.score;});
@@ -5772,7 +5902,7 @@ function renderScoreView() {
     colsByDate[d] = subjs.filter(sj=>has.has(sj));
   });
   let html = `<thead><tr><th style="text-align:left;min-width:90px">학생</th>`;
-  dates.forEach(d=>{ colsByDate[d].forEach(s=>{ html+=`<th title="${d} · ${s}" style="font-size:9px">${d.slice(5)}<br>${subjShort(s)}</th>`; }); });
+  dates.forEach(d=>{ colsByDate[d].forEach(s=>{ html+=`<th title="${d} · ${subjName(s)}" style="font-size:9px">${d.slice(5)}<br>${subjShort(s)}</th>`; }); });
   html += '<th>평균</th></tr></thead><tbody>';
   ss.forEach(s=>{
     const sc = scores[s.id]||[];
@@ -7629,14 +7759,14 @@ function vocWeeks() {
   getStudents(null).forEach(function(s){ (scores[s.id]||[]).forEach(function(sc){ if(sc.type === subj && sc.week && sc.week <= cw) set.add(sc.week); }); });
   return [...set].sort().reverse();
 }
-// 그 주 단어시험 커트라인 미달 학생
-function retestTargets(week) {
+// 그 주 단어시험 커트라인 미달 학생 (제외한 학생은 뺌) — skipped: 거꾸로 제외한 학생만
+function retestTargets(week, skipped) {
   const subj = cfg().retestSubject;
   return getStudents(null).map(function(s){
     const sc = (scores[s.id]||[]).find(function(x){ return x.week === week && x.type === subj; });
     if(!sc) return null;
-    const cut = getRetestCutoff(s.cls, s.id);
-    return sc.score < cut ? {s:s, score:sc.score, cutoff:cut, date:sc.date} : null;
+    const cut = getRetestCutoff(s.cls, s.id, week);
+    return sc.score < cut && rtSkipped(s, week) === !!skipped ? {s:s, score:sc.score, cutoff:cut, date:sc.date} : null;
   }).filter(Boolean).sort(function(a,b){ return a.s.cls.localeCompare(b.s.cls) || a.s.name.localeCompare(b.s.name,'ko'); });
 }
 function guessVocWk(week) {
@@ -7667,13 +7797,7 @@ function setupRetestWeek(week) {
   if(currentClass === 'KG6') {
     // 재시험 = 시험 다음 주 같은 반 수업 날, 수업 20분 전 (휴강이면 그다음 주)
     rts.classRows = {};
-    [...new Set(rts.targets.map(function(t){ return t.s.cls; }))].forEach(function(cls){
-      const row = classSettings.find(function(r){ return r['반'] === cls; }) || {};
-      let d = weekToClassDate(week, cls);
-      let pushed = 0;
-      if(d) { d = addDays(d, 7); for(let g=0; g<6 && isClassOff(cls, d); g++) { d = addDays(d, 7); pushed++; } }
-      rts.classRows[cls] = {date: d || '', time: minus20(row['시작']), place: row['재시험장소'] || '304호실', pushed: pushed};
-    });
+    rtsClassRows();
   } else {
     // G5 TFS: 다음 주 목·금·토 중 편한 때 (전원 같은 문구)
     // 그 주 목·금·토 중 하루라도 휴원이면 한 주 뒤로
@@ -7682,6 +7806,36 @@ function setupRetestWeek(week) {
     rts.g5 = {place: appSettings['place|retest|G5TFS'] || '304호실', d1: addDays(ws,4), d2: addDays(ws,5), d3: addDays(ws,6), pushed: pushed};
   }
   renderRetestSender();
+}
+// KG6 반별 재시험 날짜·시간 — 대상이 있는 반만 (고쳐 적은 줄은 그대로)
+function rtsClassRows() {
+  const have = [...new Set(rts.targets.map(function(t){ return t.s.cls; }))];
+  Object.keys(rts.classRows).forEach(function(c){ if(have.indexOf(c) < 0) delete rts.classRows[c]; });
+  have.forEach(function(cls){
+    if(rts.classRows[cls]) return;
+    const row = classSettings.find(function(r){ return r['반'] === cls; }) || {};
+    let d = weekToClassDate(rts.week, cls);
+    let pushed = 0;
+    if(d) { d = addDays(d, 7); for(let g=0; g<6 && isClassOff(cls, d); g++) { d = addDays(d, 7); pushed++; } }
+    rts.classRows[cls] = {date: d || '', time: minus20(row['시작']), place: row['재시험장소'] || '304호실', pushed: pushed};
+  });
+}
+// 제외 · 다시 넣기 (안내 창) — 적던 문구·날짜는 그대로 두고 명단만 다시
+async function rtsSkipDone(p, msg) {
+  rts.targets = retestTargets(rts.week);
+  if(currentClass === 'KG6') rtsClassRows();
+  if(!rts.targets.length) rts.confirmed = false;
+  renderRetestSender(); syncRetestReport(false); retestRedraw();
+  const r = await p; if(r && r.ok) showToast(msg, 's');
+}
+function rtsSkip(sid, on) {
+  const s = (students[currentClass] || []).find(function(x){ return x.id === sid; }); if(!s) return;
+  rtsSkipDone(rtSkipStu(rts.week, s, on), s.name + (on ? ' 재시험 대상에서 뺐어요' : ' 다시 넣었어요'));
+}
+function rtsSkipAll(on) { rtsSkipDone(rtSkipCls(rts.week, getAllClasses(), on), on ? '이 주 시험은 재시험을 안 보는 것으로 했어요' : '모두 다시 넣었어요'); }
+function rtsSkipHtml() {
+  const list = retestTargets(rts.week, true).map(function(t){ return t.s; });
+  return list.length ? '<div class="rts-sec">' + rtSkipChips(list, "rtsSkip('%',false)", 'rtsSkipAll(false)') + '</div>' : '';
 }
 function retestVars(t) {
   const v = {'이름': rts.names[t.s.id] || callName(t.s.name), '주차': rts.wk || '?'};
@@ -7705,9 +7859,11 @@ function renderRetestSender() {
     + rts.weeks.map(function(w){ return '<option value="' + w + '"' + (w === rts.week ? ' selected' : '') + '>' + weekRangeLabel(w) + '</option>'; }).join('')
     + '</select><span class="cs-lbl">단어 WK</span>'
     + '<input type="number" class="fi fi-sm" style="width:76px" min="1" value="' + escHtml(rts.wk) + '" placeholder="번호" oninput="rts.wk=this.value.trim();rtsChanged()">'
-    + '<span class="wk-sub" id="rts-count"></span></div></div>';
+    + '<span class="wk-sub" id="rts-count"></span>'
+    + (n ? '<button type="button" class="btn btn-ghost btn-sm" onclick="rtsSkipAll(true)" title="이 주 시험은 재시험을 안 봐요">모두 제외</button>' : '') + '</div></div>';
+  const sk = rtsSkipHtml();
   if(!n) {
-    document.getElementById('rts-body').innerHTML = h + '<div class="wk-empty">이 주에는 커트라인 미달 학생이 없습니다 ✓</div>';
+    document.getElementById('rts-body').innerHTML = h + '<div class="wk-empty">' + (sk ? '이 주 시험은 재시험을 안 봐요' : '이 주에는 커트라인 미달 학생이 없습니다 ✓') + '</div>' + sk;
     return;
   }
   h += '<div class="rts-sec"><div class="rts-title">① 이번 재시험 일정</div>';
@@ -7737,7 +7893,7 @@ function renderRetestSender() {
     + '<div class="wk-sub" id="rts-preview-lbl"></div><pre class="comment-box rts-preview" id="rts-preview"></pre>'
     + '<div class="rts-row"><button class="btn btn-ghost btn-sm" onclick="resetRetestTpl()">기본 문구로</button>'
     + '<button class="btn btn-primary" id="rts-confirm" onclick="confirmRetestTpl()">확인 완료</button></div></div>'
-    + '<div class="rts-sec"><div class="rts-title">③ 학부모께 보내기</div><div id="rts-send" class="rts-list"></div></div>';
+    + '<div class="rts-sec"><div class="rts-title">③ 학부모께 보내기</div><div id="rts-send" class="rts-list"></div></div>' + sk;
   document.getElementById('rts-body').innerHTML = h;
   rtsRefresh();
 }
@@ -7770,6 +7926,7 @@ function renderRetestSendList() {
       + (share ? '<button class="btn btn-primary btn-sm"' + dis + ' onclick="shareRetest(\'' + sid + '\')">카톡 보내기</button>' : '')
       + '<button class="btn btn-ghost btn-sm"' + dis + ' onclick="copyRetest(\'' + sid + '\')">📋 복사</button>'
       + '<button class="btn btn-sm ' + (sent ? 'btn-green' : 'btn-ghost') + '"' + dis + ' onclick="toggleRetestSent(\'' + sid + '\')">' + (sent ? '✓ 보냄' : '보냄 표시') + '</button>'
+      + (rtHasResult(sid, rts.week) ? '<span class="badge ' + (((retests[sid] || {})[rts.week] || {}).result === 'fail' ? 'b-red">재시험 미통과' : 'b-green">재시험 봤음') + '</span>' : '<button class="btn btn-ghost btn-sm" onclick="rtsSkip(\'' + sid + '\',true)">제외</button>')
       + '</div></div>';
   }).join('');
   document.getElementById('rts-send').innerHTML = h;
@@ -7821,6 +7978,11 @@ function syncRetestReport(create) {
   const n = rts.targets.length, sent = rts.targets.filter(rtsIsSent).length;
   const stage = n && sent >= n ? '발송 완료' : '확인';
   let r = reportItems.find(function(x){ return x.id === id; });
+  if(r && !n) {   // 모두 제외 → 보낼 안내가 없으니 현황에서도 뺌
+    reportItems = reportItems.filter(function(x){ return x.id !== id; });
+    removeRecord('reports', id);
+    return;
+  }
   if(!r) {
     if(!create) return;
     const dates = currentClass === 'KG6' ? Object.values(rts.classRows).map(function(c){ return c.date; }).filter(Boolean).sort() : [rts.g5.d1];
@@ -7913,13 +8075,13 @@ function hwBad(s, w) {
 function judgeStudent(s, ref, R) {
   const sid = s.id, warn = [], focus = [], good = [], sc = scores[sid] || [];
   // 1) 단어시험 연속 미통과 (점수 있는 주만 셈)
-  const subj = cfg().retestSubject, cutoff = getRetestCutoff(s.cls, sid);
+  const subj = cfg().retestSubject, cutAt = function(x){ return getRetestCutoff(s.cls, sid, x.week); };   // 그 시험을 본 주의 기준
   const voc = sc.filter(function(x){ return x.type === subj && x.week && x.week <= ref; }).sort(function(a,b){ return a.week.localeCompare(b.week); });
   const run = [];
-  for(let i = voc.length - 1; i >= 0 && voc[i].score < cutoff; i--) run.unshift(voc[i]);
+  for(let i = voc.length - 1; i >= 0 && voc[i].score < cutAt(voc[i]); i--) run.unshift(voc[i]);
   if(run.length) {
     const last = run[run.length-1];
-    const txt = '단어 ' + run.length + '회 연속 미통과 (' + run.map(function(x){ return x.score; }).join('·') + ', 기준 ' + cutoff + ')';
+    const txt = '단어 ' + run.length + '회 연속 미통과 (' + run.map(function(x){ return x.score; }).join('·') + ', 기준 ' + cutAt(last) + ')';
     if(run.length >= R.vocFocus) focus.push({k:'voc', t:txt});
     else if(((retests[sid]||{})[last.week]||{}).result === 'fail') focus.push({k:'voc', t:'단어 미통과 + 재시험도 미통과 (' + last.score + ')'});
     else if(run.length >= R.vocWarn) warn.push({k:'voc', t:txt});
@@ -8606,9 +8768,12 @@ function openSchedView(id) {
       if(!x) { h += '<div class="sv-stu gone"><span class="sv-name"><span class="n">' + escHtml(p[0]) + '</span><span class="c">' + escHtml(p[1] || '') + '</span></span><span class="sv-note">학생 목록에 없어요</span></div>'; return; }
       let extra = '';
       if(r.k === '재시험') {
-        const tw = getRetestTriggerWeek(x.id, dw, x.cls) || dw;
-        rtInfo.sv[x.id] = {tw: tw, saved: (((retests[x.id] || {})[tw]) || {}).result || ''};
-        extra = '<span id="svrt-' + x.id + '">' + rtPickHtml('sv', x.id) + '</span>';
+        const raw = rtTriggerRaw(x.id, dw, x.cls), tw = raw || dw;
+        if(raw && rtSkipped(x, raw)) extra = '<span class="sv-note">재시험 제외</span>';
+        else {
+          rtInfo.sv[x.id] = {tw: tw, saved: (((retests[x.id] || {})[tw]) || {}).result || ''};
+          extra = '<span id="svrt-' + x.id + '">' + rtPickHtml('sv', x.id) + '</span>';
+        }
       } else if(r.k === '상담') {
         const pf = profileGet(x) || {};
         if(pf.w || pf.p) extra = '<div class="sv-pf">' + (pf.w ? '<b>학부모</b>' + escHtml(pf.w) : '<b>성격·학습</b>' + escHtml(pf.p)) + '</div>';
@@ -10005,7 +10170,7 @@ async function askNoticeDraft() {
   const w = noticeWeek || currentWeek(), ws = weekStartYmd(w);
   const items = schedRows.filter(function(r){ return schedMine(r) && schedCat(r.k) === 'ev' && r.d >= ws && r.d <= addDays(ws, 13); }).map(function(r){ return r.d + ' ' + schedLine(r); });
   const topics = scheduleData.filter(function(ev){ return getAllClasses().includes(ev.cls) && dateToWeek(ev.date) === w; })
-    .map(function(ev){ return [ev.topic].concat(ev.subjects || []).filter(Boolean).join(', '); }).filter(Boolean);
+    .map(function(ev){ return [ev.topic].concat((ev.subjects || []).map(subjName)).filter(Boolean).join(', '); }).filter(Boolean);
   const text = '[공통 안내] ' + cfg().label + ' 주별 피드백 공통 안내 초안 — ' + weekRangeLabel(w) + ' (주 키 ' + w + ', g=' + currentClass + ').\n'
     + '그 주 수업자료·숙제장과 아래 일정을 보고 작업함.json의 \'공통안내법\'대로 "[작업 id] 공통 안내" JSON 파일을 올려 주세요. 모든 반 공통이라 반 이름 없이, 이번 주에 무엇을 했는지로 시작. 학부모 발송물 제작 기준 2장 문체.\n'
     + (topics.length ? '앱 수업 일정: ' + [...new Set(topics)].join(' / ') + '\n' : '')
@@ -10023,8 +10188,8 @@ function weeklyData(s, cw, note) {
   const wN = (obs.weakness||[]).map(function(n){ return tags.weakness[n-1]; }).filter(Boolean);
   const trig = getRetestTriggerWeek(s.id, cw, s.cls);
   const voc = (scores[s.id]||[]).find(function(x){ return x.week === cw && x.type === cfg().retestSubject; });
-  const cut = getRetestCutoff(s.cls, s.id);
-  const vocLine = voc ? (voc.score + '점 (기준 ' + cut + '점, ' + (voc.score < cut ? '재시험 대상' : '통과') + ')') : (trig ? '지난 시험 재시험 대상' : '이번 주 점수 없음');
+  const cut = getRetestCutoff(s.cls, s.id, cw);
+  const vocLine = voc ? (voc.score + '점 (기준 ' + cut + '점, ' + (voc.score < cut ? (rtSkipped(s, cw) ? '기준 미만 · 이번 시험은 재시험 없음' : '재시험 대상') : '통과') + ')') : (trig ? '지난 시험 재시험 대상' : '이번 주 점수 없음');
   const hw = (homework[s.id]||{})[cw] || {}, items = getHwItems(s.cls, s.id, cw).filter(function(x){ return hw[hwItemKey(x)]; });
   const miss = items.filter(function(x){ return !hw[hwItemKey(x)].done; }).map(hwItemLabel);
   return '[학생] ' + callName(s.name) + ' (부르는 이름)\n'
@@ -10037,7 +10202,7 @@ function weeklyData(s, cw, note) {
     + (items.length ? '[숙제] ' + (miss.length ? '미완성: ' + miss.join(', ') : '모두 완성') + '\n' : '')
     + '[선생님 메모] ' + (note || '없음') + '\n'
     + (function(){ const n = getNotice(cw), ev = scheduleData.find(function(e){ return e.cls === s.cls && dateToWeek(e.date) === cw; });
-        const t = [n.line, ev ? [ev.topic].concat(ev.subjects || []).filter(Boolean).join(', ') : ''].filter(Boolean).join(' / ');
+        const t = [n.line, ev ? [ev.topic].concat((ev.subjects || []).map(subjName)).filter(Boolean).join(', ') : ''].filter(Boolean).join(' / ');
         return '[이번 주 수업] ' + (t || '없음'); })();
 }
 const WEEKLY_RULES = '- 너는 대치동 eMAX 어학원 정요셉 선생님이다. 학부모 카톡 주별 피드백 중 "개인 피드백" 부분만 쓴다.\n'
@@ -10045,7 +10210,7 @@ const WEEKLY_RULES = '- 너는 대치동 eMAX 어학원 정요셉 선생님이�
   + '- ">> " 줄 = 선생님의 다음 주 다짐 한 문장: 아쉬운 점(약점·재시험·태도·숙제)이 있으면 다음 주 수업 중에 그 부분을 어떻게 다시 짚고 보충할지, 없으면 지금의 좋은 흐름을 어떻게 이어 가도록 이끌지. [이번 주 수업]의 구체적인 부분(문법 단원·독해·단어 등)을 하나 넣는다([이번 주 수업]이 없음이면 수업 내용을 지어내지 말고 단어·숙제처럼 기록에 있는 것으로). 예: ">> 다음 주에는 수업 중에 관계대명사 문장 만들기를 한 번 더 짚어 주면서 시우가 자신 있게 쓸 수 있도록 옆에서 챙기겠습니다."\n'
   + '- ~습니다/~합니다 체. 이모지 금지. 다른 학생·반 평균과 비교하지 않는다.\n'
   + '- 태그 이름을 그대로 쓰지 말고 수업 장면이 그려지는 문장으로 풀어 쓴다. 강점은 구체적으로 칭찬, 약점은 이유 → 다음 주에 할 일(선생님이 함께 할 일)로 연결한다.\n'
-  + '- 단어시험 줄: 통과면 "• 이번 주 단어시험은 N점으로 통과했습니다." / 재시험 대상이면 "• 이번 주 단어시험은 N점으로 재시험 대상입니다. 재시험 안내는 따로 드리겠습니다." / 점수가 없으면 이 줄은 쓰지 않는다.\n'
+  + '- 단어시험 줄: 통과면 "• 이번 주 단어시험은 N점으로 통과했습니다." / 재시험 대상이면 "• 이번 주 단어시험은 N점으로 재시험 대상입니다. 재시험 안내는 따로 드리겠습니다." / 「이번 시험은 재시험 없음」이면 "• 이번 주 단어시험은 N점입니다. 틀린 단어는 수업에서 한 번 더 확인하겠습니다."처럼 쓰고 재시험 이야기는 하지 않는다 / 점수가 없으면 이 줄은 쓰지 않는다.\n'
   + '- 숙제 미완성은 숙제 피드백이 따로 가므로 한 줄로만 짧게(또는 생략). 태그가 하나도 없으면 단어시험 줄 + 짧은 격려 한 줄만 쓴다. 없는 사실을 지어내지 않는다.';
 function weeklyPersonalPrompt(s, cw, note) { return WEEKLY_RULES + '\n\n' + weeklyData(s, cw, note); }
 function bulletize(t) {
@@ -10056,7 +10221,8 @@ function bulletize(t) {
 function weeklyClosing(s, w) {
   const nm = callName(s.name), obs = (obsTags[s.id]||{})[w] || {}, m = obsMore(s.id, w);
   const voc = (scores[s.id]||[]).find(function(x){ return x.week === w && x.type === cfg().retestSubject; });
-  const failed = voc ? voc.score < getRetestCutoff(s.cls, s.id) : !!getRetestTriggerWeek(s.id, w, s.cls);
+  const failed = voc ? voc.score < getRetestCutoff(s.cls, s.id, w) : !!getRetestTriggerWeek(s.id, w, s.cls);
+  if(failed && voc && rtSkipped(s, w)) return '다음 단어시험까지 ' + nm + '가 이번에 틀린 단어를 확실히 익힐 수 있도록 수업 중에도 한 번 더 짚어 주겠습니다.';
   if(failed) return '다음 재시험까지 ' + nm + '가 틀린 단어를 확실히 익힐 수 있도록 수업 중에도 한 번 더 짚어 주겠습니다.';
   if((obs.weakness||[]).length || m.att.some(function(x){ return /↓/.test(x); })) return '다음 주 수업에서는 이번 주에 아쉬웠던 부분을 한 번 더 짚어 주며 ' + nm + '가 자신감을 갖고 따라올 수 있도록 세심하게 챙기겠습니다.';
   return '다음 주에도 ' + nm + '가 지금의 좋은 흐름을 이어 갈 수 있도록 수업에서 꼼꼼히 챙기겠습니다.';
@@ -10097,7 +10263,7 @@ function renderAiRepCard() {
     + (currentClass === 'KG6' ? '<div class="rts-help">KG6 월내문 성적분석리포트 + 월간 보고서는 업무 탭 📝 월내문 회차에서 맡겨요.</div>' : '')
     + '<div class="rts-row" style="margin-top:10px"><span class="cs-lbl">기간</span><input type="date" class="fi fi-sm" value="' + q.from + '" onchange="arq.from=this.value"><span class="wk-sub">~</span><input type="date" class="fi fi-sm" value="' + q.to + '" onchange="arq.to=this.value"></div>';
   if(q.kind === 'period') h += '<div class="rts-title" style="margin-top:10px">과목 <span class="wk-sub" style="font-weight:400">여러 개 고를 수 있어요</span></div><div class="rt-pick" style="flex-wrap:wrap;gap:6px">'
-    + subs.map(function(x){ const on = q.subj.includes(x); return btn(on, x, "arqToggleSubj('" + x.replace(/'/g, "\\'") + "')"); }).join('') + '</div>';
+    + subs.map(function(x){ const on = q.subj.includes(x); return btn(on, subjName(x), "arqToggleSubj('" + x.replace(/'/g, "\\'") + "')"); }).join('') + '</div>';
   else h += '<div class="rts-help">월간 리포트는 그 기간의 모든 과목·숙제·출석·관찰 태그를 함께 넘겨요 (학부모 발송물 제작 기준 3-6).</div>';
   h += '<div class="rts-title" style="margin-top:10px">반</div><div class="rt-pick" style="flex-wrap:wrap;gap:6px">' + getAllClasses().map(function(c){ return btn(q.cls === c, c, "arq.cls='" + c + "';arq.pick={};renderAiRepCard()"); }).join('') + '</div>'
     + '<div class="rts-title" style="margin-top:10px">학생 <span class="wk-sub" style="font-weight:400">' + nPick + '명 선택</span> <button class="btn btn-ghost btn-sm" onclick="arqAll(true)">전체</button> <button class="btn btn-ghost btn-sm" onclick="arqAll(false)">해제</button></div>'
@@ -10114,12 +10280,21 @@ function clsAvgFor(cls, type, week) {
   const v = getStudents(cls).map(function(st){ const x = (scores[st.id]||[]).find(function(sc){ return sc.type === type && sc.week === week; }); return x ? x.score : null; }).filter(function(x){ return x !== null; });
   return v.length ? Math.round(v.reduce(function(a, b){ return a + b; }, 0) / v.length * 10) / 10 : null;
 }
+// 그 기간의 단어시험 통과 기준 — 도중에 바뀌었으면 「88점 (12/27 주부터 84점)」
+function vocCutPeriod(s, from, to) {
+  const a = [];
+  for(let d = weekStartYmd(dateToWeek(from)), g = 0; d <= to && g < 120; d = addDays(d, 7), g++) {
+    const w = dateToWeek(addDays(d, 3)), c = getRetestCutoff(s.cls, s.id, w);
+    if(!a.length || a[a.length - 1].c !== c) a.push({c: c, d: d});
+  }
+  return (a.length ? a[0].c : getRetestCutoff(s.cls, s.id)) + '점' + (a.length > 1 ? ' (' + a.slice(1).map(function(x){ return mdLabel(x.d) + ' 주부터 ' + x.c + '점'; }).join(', ') + ')' : '');
+}
 // 한 학생의 기간 데이터 (AI에게 넘길 글)
 function studentDataBlock(s, from, to, subj) {
-  const L = ['=== 학생: ' + s.name + ' (' + s.cls + ') · 단어시험 통과 기준 ' + getRetestCutoff(s.cls, s.id) + '점 ==='];
+  const L = ['=== 학생: ' + s.name + ' (' + s.cls + ') · 단어시험 통과 기준 ' + vocCutPeriod(s, from, to) + ' ==='];
   subj.forEach(function(type){
     const rows = (scores[s.id]||[]).filter(function(x){ return x.type === type && x.date >= from && x.date <= to; }).sort(function(a, b){ return String(a.date).localeCompare(String(b.date)); });
-    L.push('[' + type + '] ' + (rows.length ? rows.length + '회' : '기간 내 점수 없음'));
+    L.push('[' + subjName(type) + '] ' + (rows.length ? rows.length + '회' : '기간 내 점수 없음'));
     rows.forEach(function(x){ const a = clsAvgFor(s.cls, type, x.week); L.push('  ' + x.date + ' | ' + x.week + ' | ' + x.score + (a !== null ? ' | 반평균 ' + a : '')); });
   });
   const att = Object.keys(attendance[s.id]||{}).filter(function(d){ return d >= from && d <= to; });
@@ -10161,13 +10336,13 @@ async function sendAiRep() {
   if(!subj.length) { showToast('과목을 하나 이상 골라주세요', 'e'); return; }
   const btn = document.getElementById('arq-send'); if(btn) { btn.disabled = true; btn.textContent = '보내는 중...'; }
   const label = AIREP_KINDS[q.kind], per = mdLabel(q.from) + '–' + mdLabel(q.to);
-  const data = '# ' + label + ' · ' + cfg().label + ' · ' + q.from + ' ~ ' + q.to + '\n# 과목: ' + subj.join(', ') + '\n# 학생 ' + ss.length + '명 (점수 | 주 | 반평균)\n\n'
+  const data = '# ' + label + ' · ' + cfg().label + ' · ' + q.from + ' ~ ' + q.to + '\n# 과목: ' + subj.map(subjName).join(', ') + '\n# 학생 ' + ss.length + '명 (점수 | 주 | 반평균)\n\n'
     + ss.map(function(s){ return studentDataBlock(s, q.from, q.to, subj); }).join('\n\n');
   try {
     const url = await uploadDataText(q.kind + '_' + q.cls, data);
     const text = '[리포트] ' + label + ' — ' + cfg().label + ' ' + q.cls + ' ' + ss.length + '명 (' + per + ')\n'
       + '학생마다 인포그래픽 하나 = 같은 제목의 HTML + A4 PDF 두 파일 (AI 비서 지침 2-h): 제목 "[작업 id] 학생:이름(' + q.cls + ') — ' + label + ' ' + per + '". 학부모 발송물 제작 기준 ' + (q.kind === 'monthly' ? '3-6' : '3-7') + ' 형식과 4장 규칙대로, 카톡 문구는 <pre id="parent-sms">에.\n'
-      + '과목: ' + subj.join(', ') + '\n학생: ' + ss.map(function(s){ return s.name; }).join(', ') + '\n데이터는 첨부 파일 (없는 점수는 만들지 말 것). 다 만든 뒤 "[작업 id] 요약 — ' + label + ' ' + ss.length + '명" 문서.';
+      + '과목: ' + subj.map(subjName).join(', ') + '\n학생: ' + ss.map(function(s){ return s.name; }).join(', ') + '\n데이터는 첨부 파일 (없는 점수는 만들지 말 것). 다 만든 뒤 "[작업 id] 요약 — ' + label + ' ' + ss.length + '명" 문서.';
     const rec = {id: newId('I'), '반구분': '', '시각': nowStamp(), '내용': text, '첨부': url, '담당': '업무', '마감': addDays(todayYmd(), 2), '상태': '접수', '메모': '[리포트] ' + label + ' ' + q.cls + ' ' + ss.length + '명'};
     inboxItems.push(rec);
     const res = await saveRecord('inbox', rec);
@@ -11119,7 +11294,7 @@ function maybeShowBriefing() {
   const held = window.__navPending; window.__navPending = null;
   readPendingNav().then(function(o){
     o = o || held;
-    if(!o && !window.__tabOpened && /[?&](tab|brief|cls|stu|ev)=/.test(location.search)) o = {url: location.href, t: 0};
+    if(!o && !window.__tabOpened && /[?&](tab|brief|cls|stu|ev|rt)=/.test(location.search)) o = {url: location.href, t: 0};
     if(o) {
       window.__tabOpened = true;
       try { history.replaceState(null, '', location.pathname); } catch(e) { /* 무시 */ }
@@ -11168,6 +11343,8 @@ async function routeNav(url, t, atLoad) {
     showBriefing();
     try { localStorage.setItem('emax_brief_seen', todayYmd()); } catch(e) { /* 무시 */ }
   }
+  // v1.39 위젯 「대상자 고치기」
+  else if(/^\d{4}-W\d{2}$/.test(q.get('rt') || '')) { goTab('dashboard'); setTimeout(function(){ openRetestSender(q.get('rt')); }, 120); }
   // v1.30 바탕화면 위젯에서 누른 것 — 반 그날 출석·숙제 · 학생 화면 · 학생 판정
   else if(q.get('cls') && getAllClasses().indexOf(q.get('cls')) >= 0) {
     openClassDay(q.get('cls'), /^\d{4}-\d{2}-\d{2}$/.test(q.get('day') || '') ? q.get('day') : todayYmd());
@@ -11488,14 +11665,14 @@ const GRADE_DEFAULT_TYPES = {
   KG6: [
     {k: 'voc', name: 'VOC Test', subj: 'VOC Test', hw: '', rules: ''},
     {k: 'gram', name: '문법시험', subj: '문법시험', hw: '', rules: ''},
-    {k: 'read', name: '수능토플독해', subj: '수능토플독해', hw: '', rules: ''},
+    {k: 'read', name: 'Reading Core', subj: '수능토플독해', hw: '', rules: ''},
     {k: 'naesin', name: '내신기출', subj: '내신기출', hw: '', rules: ''},
     // 2027: 독해 문제풀이는 수업 중 (숙제에서 빠짐) → 기본 종류에서 뺌
     {k: 'gq', name: '문법 문제풀이 숙제', subj: '', hw: 'gram_q', rules: ''}
   ]
 };
 function gradeTypes() {
-  try { const v = JSON.parse(appSettings['gtypes|' + currentClass] || 'null'); if(Array.isArray(v) && v.length) return v; } catch(e) { /* 기본값 */ }
+  try { const v = JSON.parse(appSettings['gtypes|' + currentClass] || 'null'); if(Array.isArray(v) && v.length) { v.forEach(function(t){ if(t && t.name) t.name = subjName(t.name); }); return v; } } catch(e) { /* 기본값 */ }
   return (GRADE_DEFAULT_TYPES[currentClass] || []).map(function(t){ return Object.assign({}, t); });
 }
 function gradeType(k) { return gradeTypes().find(function(t){ return t.k === k; }) || null; }
@@ -11522,7 +11699,7 @@ function gradeHwList() { return (cfg().hwItems || []).map(function(x){ return x 
 function gradeHwLabel(k) { const it = gradeHwList().find(function(x){ return x.k === k; }); return it ? it.l : k + ' (지금 숙제 목록에 없음)'; }
 // 지금 성적 과목에 있는 칸인지 (2027에 뺀 과목 — 예: G5 Sci Test — 으로는 점수를 넣지 않음)
 function gradeSubjOk(subj) { return !!subj && getSubjects().indexOf(subj) >= 0; }
-function gradeSubjLabel(subj) { return gradeSubjOk(subj) ? subj : subj + ' (지금 성적 과목에 없음)'; }
+function gradeSubjLabel(subj) { return gradeSubjOk(subj) ? subjName(subj) : subj + ' (지금 성적 과목에 없음)'; }
 function gradeDestText(t) {
   const a = [];
   if(t.subj) a.push('성적 <b>' + escHtml(gradeSubjLabel(t.subj)) + '</b> 칸에 100점 만점 점수');
@@ -11899,7 +12076,7 @@ function renderGradeSettings() {
   h += '<div class="gs-sec"><div class="gs-h">🧮 100점 환산 <span class="gr-dim">' + cfg().label + '</span></div><div class="gr-chips">'
     + gradeChip('버림 <span>15문항 중 7개 → 46</span>', gs.scoring === 'floor', "gs.scoring='floor';renderGradeSettings()")
     + gradeChip('반올림 <span>→ 47</span>', gs.scoring === 'round', "gs.scoring='round';renderGradeSettings()") + '</div></div>';
-  const subjOpts = function(v){ return '<option value="">(넣지 않음)</option>' + getSubjects().filter(function(s){ return s !== 'MarketDay Points'; }).map(function(s){ return '<option' + (s === v ? ' selected' : '') + '>' + escHtml(s) + '</option>'; }).join(''); };
+  const subjOpts = function(v){ return '<option value="">(넣지 않음)</option>' + getSubjects().filter(function(s){ return s !== 'MarketDay Points'; }).map(function(s){ return '<option value="' + escHtml(s) + '"' + (s === v ? ' selected' : '') + '>' + escHtml(subjName(s)) + '</option>'; }).join(''); };
   const hwOpts = function(v){ return '<option value="">(표시 안 함)</option>' + gradeHwList().map(function(x){ return '<option value="' + escHtml(x.k) + '"' + (x.k === v ? ' selected' : '') + '>' + escHtml(x.l) + '</option>'; }).join(''); };
   h += '<div class="gs-sec"><div class="gs-h">📚 숙제 종류 <span class="gr-dim">' + cfg().label + '</span></div>' + gs.types.map(function(t, i){
     return '<div class="gs-type"><div class="gs-row"><input class="fi fi-sm" value="' + escHtml(t.name) + '" placeholder="이름" oninput="gs.types[' + i + '].name=this.value">'
@@ -12420,12 +12597,7 @@ function closeModal(id) {
 function openSettings() {
   document.getElementById('gas-url-input').value = gasUrl;
   document.getElementById('gas-schedule-url-input').value = gasScheduleUrl;
-  document.getElementById('retest-g5-2').value = retestThreshold.G5TFS_2||88;
-  document.getElementById('retest-g5-3').value = retestThreshold.G5TFS_3||84;
-  document.getElementById('retest-g5-4').value = retestThreshold.G5TFS_4||80;
-  document.getElementById('retest-kg6-2').value = retestThreshold.KG6_2||88;
-  document.getElementById('retest-kg6-3').value = retestThreshold.KG6_3||84;
-  document.getElementById('retest-kg6-4').value = retestThreshold.KG6_4||80;
+  retestFill();
   const on = !!gasUrl;
   document.getElementById('settings-banner').className = 'settings-banner '+(on?'on':'off');
   document.getElementById('settings-banner').textContent = on?'✅ Google Sheets 연결됨':'🔴 URL을 입력해주세요';
@@ -12739,18 +12911,41 @@ function cvClassHtml() {
   if(nx) h += '<button type="button" class="cv-next" onclick="openClassDay(\'' + escHtml(nx.cls) + '\',\'' + date + '\')"><span>다음 수업 · ' + escHtml(nx.cls + (nx.time ? ' ' + nx.time : '')) + '</span>' + CV_SVG.chev + '</button>';
   return h;
 }
-// 재시험 (출석 단계 맨 위) — 누르면 바로 저장, 한 번 더 누르면 미진행으로
+// 재시험 (출석 단계 맨 위) — 누르면 바로 저장, 한 번 더 누르면 미진행으로 · v1.39 제외 / 모두 제외 / 다시 넣기
 function cvRetestHtml(c, date, week, ss) {
-  const rows = ss.filter(function(s){ return !s.bogangFromCls && (getRetestTriggerWeek(s.id, week, s.cls) || isRetestDone(s.id, week, s.cls)); });
-  if(!rows.length) return '';
+  const own = ss.filter(function(s){ return !s.bogangFromCls; });
+  const rows = own.filter(function(s){ return getRetestTriggerWeek(s.id, week, s.cls) || isRetestDone(s.id, week, s.cls); });
+  const skip = cvRtSkipList(own, week);
+  if(!rows.length && !skip.length) return '';
   const dow = parseYmd(date).getDay();
   const when = planTk() === 'K' ? ((minus20(c.start) ? planHm(minus20(c.start)) + ' · ' : '수업 20분 전 · ') + (c.place || '304호실')) : ((PLAN_RT_G5[dow] || '') + ' · ' + (appSettings['place|retest|G5TFS'] || '304호실'));
-  return '<section class="cv-sec" aria-label="재시험"><h3>재시험<span>' + escHtml(when) + '</span></h3>' + rows.map(function(s){
+  const canSkip = rows.filter(function(s){ return !rtHasResult(s.id, getRetestTriggerWeek(s.id, week, s.cls) || week); }).length;
+  return '<section class="cv-sec" aria-label="재시험"><h3>재시험<span>' + escHtml(rows.length ? when : '이번에는 안 봐요') + '</span>'
+    + (canSkip > 1 ? '<button type="button" class="btn-link cv-rta" onclick="cvRtSkipAll(true)">모두 제외</button>' : '') + '</h3>' + rows.map(function(s){
     const tw = getRetestTriggerWeek(s.id, week, s.cls) || week, v = ((retests[s.id] || {})[tw] || {}).result || '';
     return '<div class="cv-rt"><span class="nm">' + escHtml(s.name) + '</span>'
       + '<button type="button" class="cv-rtb pass' + (v === 'pass' ? ' on' : '') + '" aria-pressed="' + (v === 'pass') + '" onclick="cvRt(\'' + s.id + '\',\'pass\')">통과</button>'
-      + '<button type="button" class="cv-rtb fail' + (v === 'fail' ? ' on' : '') + '" aria-pressed="' + (v === 'fail') + '" onclick="cvRt(\'' + s.id + '\',\'fail\')">미통과</button></div>';
-  }).join('') + '</section>';
+      + '<button type="button" class="cv-rtb fail' + (v === 'fail' ? ' on' : '') + '" aria-pressed="' + (v === 'fail') + '" onclick="cvRt(\'' + s.id + '\',\'fail\')">미통과</button>'
+      + (rtHasResult(s.id, tw) ? '' : '<button type="button" class="cv-rtb skip" onclick="cvRtSkip(\'' + s.id + '\',true)" aria-label="' + escHtml(s.name) + ' 재시험 대상에서 제외">제외</button>') + '</div>';
+  }).join('') + (skip.length ? rtSkipChips(skip, "cvRtSkip('%',false)", 'cvRtSkipAll(false)') : '') + '</section>';
+}
+function cvRtSkipList(list, week) { return list.filter(function(s){ const tw = rtTriggerRaw(s.id, week, s.cls); return tw && rtSkipped(s, tw); }); }
+async function cvRtSkipDone(p) {
+  cvSavedSet('ing'); renderDashboard(); cvRender();
+  const r = await p;
+  cvSavedSet(r && r.queued ? 'wait' : (r && r.ok === false ? 'err' : 'ok'));
+}
+function cvRtSkip(sid, on) {
+  const s = cvFind(sid), tw = s && rtTriggerRaw(sid, cvWeek(), s.cls); if(!tw) return;
+  cvRtSkipDone(rtSkipStu(tw, s, on));
+}
+// 이 반 모두 — 시험 본 주가 학생마다 다를 수 있어(휴원) 주마다 묶어 저장
+function cvRtSkipAll(on) {
+  if(!cvSel) return;
+  const week = cvWeek(), ws = {};
+  cvRoster(cvSel.cls, cvSel.date).forEach(function(s){ if(s.bogangFromCls) return; const tw = rtTriggerRaw(s.id, week, s.cls); if(tw) ws[tw] = 1; });
+  const jobs = Object.keys(ws).map(function(tw){ return rtSkipCls(tw, [cvSel.cls], on); }); if(!jobs.length) return;
+  cvRtSkipDone(Promise.all(jobs).then(function(a){ return a.filter(function(r){ return r && (r.queued || r.ok === false); })[0] || a[0]; }));
 }
 async function cvRt(sid, v) {
   const s = cvFind(sid), week = cvWeek(); if(!s) return;
@@ -13068,23 +13263,23 @@ function cvScoreHtml(date, week, ss, inp) {
   let h = '<div class="cv-chips" role="group" aria-label="과목">' + getSubjects().map(function(t){
     return '<button type="button" class="cv-chip' + (t === subj ? ' on' : '') + '" aria-pressed="' + (t === subj) + '" onclick="cvSetSubj(\'' + escHtml(t) + '\')">' + escHtml(subjShort(t)) + '</button>';
   }).join('') + '</div>';
-  if(isRt && list.length) h += '<div class="cv-cut">' + escHtml(subjShort(subj)) + ' · ' + getRetestCutoff(list[0].cls, list[0].id) + '점부터 통과 — 아래는 재시험으로 표시돼요</div>';
+  if(isRt && list.length) h += '<div class="cv-cut">' + escHtml(subjShort(subj)) + ' · ' + getRetestCutoff(list[0].cls, list[0].id, week) + '점부터 통과 — 아래는 재시험으로 표시돼요</div>';
   const hwAuto = subj === HW_SCORE && currentClass === 'KG6';
   if(hwAuto && list.length) h += '<div class="cv-cut">숙제 체크대로 저절로 들어가요 · 직접 고친 점수는 그대로 둬요</div>';
   if(inp) {
-    h += '<section class="cv-list cv-sinl" aria-label="' + escHtml(subj) + ' 점수">' + list.map(function(s){
-      const v = cvScoreVal(s.id, week, subj), fail = isRt && v !== '' && +v < getRetestCutoff(s.cls, s.id);
-      return '<div class="cv-si' + (fail ? ' fail' : '') + '"><label class="nm" for="cvs-' + s.id + '">' + escHtml(s.name) + '</label>' + (hwAuto ? '<span class="hd">' + hwScoreDiff(s, week) + '</span>' : '') + '<span class="tg">재시험</span>'
+    h += '<section class="cv-list cv-sinl" aria-label="' + escHtml(subjName(subj)) + ' 점수">' + list.map(function(s){
+      const v = cvScoreVal(s.id, week, subj), fail = isRt && v !== '' && +v < getRetestCutoff(s.cls, s.id, week);
+      return '<div class="cv-si' + (fail ? ' fail' : '') + '"><label class="nm" for="cvs-' + s.id + '">' + escHtml(s.name) + '</label>' + (hwAuto ? '<span class="hd">' + hwScoreDiff(s, week) + '</span>' : '') + cvRtTagHtml(s, week)
         + '<input id="cvs-' + s.id + '" class="cv-sin" type="text" inputmode="numeric" autocomplete="off" spellcheck="false" maxlength="3" data-sid="' + s.id + '" value="' + escHtml(v) + '" placeholder="—" aria-label="' + escHtml(s.name + ' ' + subjShort(subj)) + ' 점수" oninput="cvSinInput(this)" onkeydown="cvSinKey(event,this)" onmousedown="cvSinDown(event,this)" onfocus="this.select()"></div>';
     }).join('') + '</section>';
     h += '<div class="cv-hint cv-kbd">숫자를 치고 Enter → 다음 학생 · ↑↓로 이동' + (mdp ? ' · Market Day는 선택 숙제 포인트와 합쳐 하루 최대 ' + MDP_DAY_MAX + '점' : '') + '</div>';
     if(away.length) h += '<div class="cv-away">' + away.map(function(s){ return escHtml(s.name); }).join(', ') + ' — 결석·보강이라 점수에서 빠져요</div>';
     return h + '<div class="cv-foot"><button type="button" class="dc-link" onclick="goTab(\'scores\')">성적 표 보기 ›</button></div>';
   }
-  h += '<section class="cv-list" aria-label="' + escHtml(subj) + ' 점수">' + list.map(function(s){
-    const v = cvScoreVal(s.id, week, subj), on = s.id === sel, fail = isRt && v !== '' && +v < getRetestCutoff(s.cls, s.id);
+  h += '<section class="cv-list" aria-label="' + escHtml(subjName(subj)) + ' 점수">' + list.map(function(s){
+    const v = cvScoreVal(s.id, week, subj), on = s.id === sel, fail = isRt && v !== '' && +v < getRetestCutoff(s.cls, s.id, week);
     return '<button type="button" class="cv-sc' + (on ? ' on' : '') + '" aria-pressed="' + on + '" onclick="cvKpPick(\'' + s.id + '\')"><span class="nm">' + escHtml(s.name) + '</span>'
-      + (hwAuto ? '<span class="hd">' + hwScoreDiff(s, week) + '</span>' : '') + (fail ? '<span class="tg">재시험</span>' : '') + '<span class="v' + (v === '' ? ' empty' : '') + '">' + (v === '' ? '—' : escHtml(v)) + '</span></button>';
+      + (hwAuto ? '<span class="hd">' + hwScoreDiff(s, week) + '</span>' : '') + (fail ? cvRtTagHtml(s, week) : '') + '<span class="v' + (v === '' ? ' empty' : '') + '">' + (v === '' ? '—' : escHtml(v)) + '</span></button>';
   }).join('') + '</section>';
   if(away.length) h += '<div class="cv-away">' + away.map(function(s){ return escHtml(s.name); }).join(', ') + ' — 결석·보강이라 점수에서 빠져요</div>';
   const st = sel ? list.filter(function(s){ return s.id === sel; })[0] : null, cur = st ? cvScoreVal(st.id, week, subj) : '';
@@ -13097,6 +13292,8 @@ function cvScoreHtml(date, week, ss, inp) {
   h += '<div class="cv-foot"><button type="button" class="dc-link" onclick="goTab(\'scores\')">성적 표 보기 ›</button></div>';
   return h;
 }
+// 점수 옆 표시 — 재시험을 안 보기로 한 학생은 회색 「재시험 제외」
+function cvRtTagHtml(s, week) { const sk = rtSkipped(s, week); return '<span class="tg' + (sk ? ' sk' : '') + '">' + (sk ? '재시험 제외' : '재시험') + '</span>'; }
 function cvSetSubj(t) {
   cvFlush(); cvSubj = t; cvKp = ''; cvKpFresh = false; cvRender();
   if(cvWide() && cvTri()) { const f = [].slice.call(document.querySelectorAll('#cls-view .cv-sin')).filter(function(x){ return !x.value; })[0]; if(f) f.focus(); }
@@ -13126,7 +13323,7 @@ function cvSinInput(el) {
 }
 function cvSinMark(el) {
   const s = cvFind(el.dataset.sid), subj = cvSubjNow(), v = el.value, row = el.closest('.cv-si');
-  if(row && s) row.classList.toggle('fail', subj === cfg().retestSubject && v !== '' && +v < getRetestCutoff(s.cls, s.id));
+  if(row && s) row.classList.toggle('fail', subj === cfg().retestSubject && v !== '' && +v < getRetestCutoff(s.cls, s.id, cvWeek()));
   const hd = row && row.querySelector('.hd'); if(hd && s) hd.textContent = hwScoreDiff(s, cvWeek());
   const pr = document.getElementById('cv-sc-prog');
   if(pr && cvSel) { const p = cvScoreProg(cvWeek(), cvRoster(cvSel.cls, cvSel.date)); pr.textContent = p.n ? (p.a >= p.n ? '✓ ' : '') + p.a + '/' + p.n : ''; pr.className = p.n && p.a >= p.n ? 'ok' : p.a ? 'mid' : 'none'; }
@@ -13391,6 +13588,7 @@ function wgOpenApp(p, track) {
 }
 // 반 그날 출석·숙제 — 위젯은 앱 창으로, 앱은 그 반으로 바꾼 뒤
 function wgOpenClass(track, cls, ds) { if(WG) wgOpenApp({cls: cls, day: ds}, track); else dashGo(track, function(){ openClassDay(cls, ds); }); }
+function wgRtOpen(track, w) { if(WG) wgOpenApp({rt: w}, track); else dashGo(track, function(){ openRetestSender(w); }); }
 function wgOpenTrackTab(track, tab) { if(WG) wgOpenApp(tab === 'work' ? {tab: 'work'} : {}, track); else dashGo(track, function(){ goTab(tab); }); }
 // 일정: 그 반 일정은 그 반에서 (학생 찾기·결과 저장이 그 반 데이터라서) — 공통·내 일정은 지금 반에서 바로
 function wgFindEvent(id) {
@@ -13458,12 +13656,12 @@ function wgRtAlerts(from, n) {
     if(tk === 'K') {
       run.forEach(function(c){
         const list = getStudents(c.cls).filter(function(s){ return getRetestTriggerWeek(s.id, dw, c.cls); });
-        if(list.length) out.push({ds: ds, cls: c.cls, time: planHm(minus20(c.start)), place: c.place || '', people: list.map(function(s){ return {name: s.name, done: isRetestDone(s.id, dw, c.cls)}; })});
+        if(list.length) out.push({ds: ds, cls: c.cls, tw: getRetestTriggerWeek(list[0].id, dw, c.cls), time: planHm(minus20(c.start)), place: c.place || '', people: list.map(function(s){ return {name: s.name, done: isRetestDone(s.id, dw, c.cls)}; })});
       });
     } else if(PLAN_RT_G5[dow] && !seenW[dw]) {
       seenW[dw] = 1;
       const list = getStudents(null).filter(function(s){ return getRetestTriggerWeek(s.id, dw, s.cls); });
-      if(list.length) out.push({ds: ds, cls: '', week: true, place: appSettings['place|retest|G5TFS'] || '304호실',
+      if(list.length) out.push({ds: ds, cls: '', week: true, tw: getRetestTriggerWeek(list[0].id, dw, list[0].cls), place: appSettings['place|retest|G5TFS'] || '304호실',
         time: Object.keys(PLAN_RT_G5).map(function(k){ return PLAN_RT_G5[k].replace(/(오전|오후)\s*/g, ''); }).join(' · '),
         people: list.map(function(s){ return {name: s.name, cls: s.cls, done: isRetestDone(s.id, dw, s.cls)}; })});
     }
@@ -13729,6 +13927,9 @@ function wgRtHtml(G, today) {
   items.sort(function(a, b){ return a.ds.localeCompare(b.ds) || planToMin(a.time) - planToMin(b.time); });
   let h = '<section class="wg-side" aria-label="재시험 알림"><h2 class="wg-sh">재시험 알림<span class="wg-shs">' + escHtml(mdLabel(today) + ' ~ ' + mdLabel(end)) + '</span></h2>';
   if(!items.length) return h + '<div class="wg-none">앞으로 7일 동안 재시험이 없어요</div></section>';
+  // 대상자에서 빼기 · 안내 문구 — 그 반의 대상자 창으로 (가장 가까운 재시험의 시험 주)
+  const go = {}; items.forEach(function(x){ if(!x.ev && x.tw && !go[x.track]) go[x.track] = x.tw; });
+  h += Object.keys(go).length ? '<div class="wgr-go">' + Object.keys(go).map(function(t){ return '<button type="button" class="btn-link" onclick="wgRtOpen(\'' + t + '\',\'' + go[t] + '\')">' + escHtml(wgLabel(t)) + ' 대상자 고치기 ›</button>'; }).join('') + '</div>' : '';
   let last = '';
   items.forEach(function(x){
     if(x.ds !== last) { last = x.ds; h += '<h3 class="wg-sh2' + (x.ds === today ? ' now' : '') + '">' + (x.ds === today ? '오늘 · ' : x.ds === addDays(today, 1) ? '내일 · ' : '') + escHtml(mdLabel(x.ds, true)) + '</h3>'; }
