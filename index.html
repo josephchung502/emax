@@ -2739,7 +2739,7 @@ html.wg-wall .wg-panel{padding:14px;border:1px solid var(--border);border-radius
 <div class="toast" id="toast"></div>
 
 <script>
-const APP_VERSION = '1.45.0';
+const APP_VERSION = '1.45.1';
 // v1.30~ 바탕화면 위젯 화면 — 주소에 ?widget=1 (맨 아래 「바탕화면 위젯」)
 const WG = /[?&]widget=1(&|$)/.test(location.search);
 const WG_ISSUB = WG && /[?&]sub=(KG6|G5TFS)(&|$)/.test(location.search);   // 앱·위젯이 다른 반을 받아 두는 보이지 않는 작은 창
@@ -7760,6 +7760,7 @@ function matText(w, ex) {   // ex = 월내문을 같이 올렸을 때 {kinds, me
     + '「KG6 주간 수업자료 제작 기준」(최우선)대로 ' + matFile(w) + '.pdf, ' + matFile(w) + '_답지.pdf\n'
     + '숙제 점검표 Pathfinder ' + matVol(w) + ' WK' + w.n + ' 칸 기준:\n'
     + '- 첫 장: ' + matTitle(w) + ' (숙제 아님: ' + matX(w).join(', ') + (w.x.ex && /선택/.test(rc) ? ' / Reading Core는 선택' : '') + ')\n'
+    + (pic ? '' : '- 단어책 활동: ' + (v.rev ? 'Root Review' : 'Root in Action, Homework 2 C·D·E') + ' — 첫 장 바로 뒤에 빈칸 그대로, 정답은 답지 첫 쪽\n')
     + '- 단어: ' + a.name + (a.bare ? ' (힌트 없이)' : '') + ' — ' + (pic ? '2회차' : '1회차') + (v.rev ? ' 복습 주' : '') + ' (단어책 ' + a.wk + ', ' + a.pg + ')\n'
     + '- 단어시험: ' + (v.two ? 'MASTERY ' : '') + (v.rev ? 'Review ' + v.a + '·' + v.b : a.wk) + ' K-Track\n'
     + '- 내신기출: ' + matNaesin(w) + '\n'
