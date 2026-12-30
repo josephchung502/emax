@@ -1210,6 +1210,9 @@ button.ac-row{cursor:pointer}button.ac-row:disabled{cursor:default}
 /* v1.40 명단 변동 */
 .rs-at{font-size:13px;color:var(--text2)}.rs-ok{padding:14px 0 6px;font-size:15px;font-weight:700}
 .rs-warn{margin-top:8px;padding:9px 12px;border-radius:10px;background:rgba(251,191,36,.12);color:#fcd34d;font-size:13px;line-height:1.5}
+.rs-how{margin-top:14px;padding-top:10px;border-top:1px solid var(--line);font-size:14px;line-height:1.65}.rs-how summary{min-height:40px;display:flex;align-items:center;font-weight:700;cursor:pointer;color:#8fc1ff}
+.rs-how ol{margin:4px 0 0;padding-left:20px;color:#c3cad6}.rs-how li{margin:0 0 10px;padding-left:4px}.rs-how li a{color:#8fc1ff}.rs-bm{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;margin:8px 0 2px}
+.rs-how .rs-bm a{display:inline-flex;align-items:center;min-height:40px;padding:0 16px;border-radius:10px;background:var(--accent,#4f9cf9);color:#0b1220;font-weight:700;text-decoration:none;cursor:grab}
 .rs-note{margin-top:10px;font-size:13px;line-height:1.6;color:var(--text2)}.rs-note b{color:var(--text)}.rs-note .btn-link{min-height:32px;padding:0 6px;font-size:13px}
 .rs-line{display:flex;align-items:baseline;justify-content:space-between;gap:10px;width:100%;margin:0 0 10px;padding:10px 14px;border:none;border-radius:12px;background:transparent;color:var(--text2);font-family:inherit;font-size:13px;text-align:left;cursor:pointer}
 .rs-line:hover{background:var(--surface)}.rs-line i{flex-shrink:0;font-style:normal;font-size:12px;color:var(--text3)}.rs-line.on{background:rgba(248,113,113,.12);color:#fca5a5;font-weight:700}
@@ -2736,7 +2739,7 @@ html.wg-wall .wg-panel{padding:14px;border:1px solid var(--border);border-radius
 <div class="toast" id="toast"></div>
 
 <script>
-const APP_VERSION = '1.44.0';
+const APP_VERSION = '1.45.0';
 // v1.30~ 바탕화면 위젯 화면 — 주소에 ?widget=1 (맨 아래 「바탕화면 위젯」)
 const WG = /[?&]widget=1(&|$)/.test(location.search);
 const WG_ISSUB = WG && /[?&]sub=(KG6|G5TFS)(&|$)/.test(location.search);   // 앱·위젯이 다른 반을 받아 두는 보이지 않는 작은 창
@@ -3468,6 +3471,7 @@ const MORE_ICON = {
   org: 'M9 3h6v4H9zM4 17h6v4H4zM14 17h6v4h-6zM12 7v5M7 17v-3h10v3',
   add: 'M12 5v14M5 12h14',
   bulk: 'M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01',
+  roster: 'M4 6h11M4 12h7M4 18h7M14.5 15.5l2.5 2.5 4.5-5',
   trk: 'M7 4L3 8l4 4M3 8h14M17 20l4-4-4-4M21 16H7',
   set: 'M4 7h9M17 7h3M4 17h3M11 17h9M15 5v4M9 15v4',
   backup: 'M12 3v12M7 10l5 5 5-5M4 20h16',
@@ -3488,7 +3492,8 @@ function renderMore() {
     ]],
     ['학생', [
       ['add', '학생 추가', '한 명씩 넣기', 'openAddStudent()'],
-      ['bulk', '명단 붙여넣기', '엑셀에서 여러 명을 한 번에', 'openBulkStudents()']
+      ['bulk', '명단 붙여넣기', '엑셀에서 여러 명을 한 번에', 'openBulkStudents()'],
+      ['roster', '학원 명단 확인', (function(){ const o = rosterAll(); return o.items.length ? '다른 점 ' + o.items.length + ' — ' + rosterCount(o.items) : o.at ? rosterAtText(o.at) + ' 확인 · 앱과 같아요' : '학원 명단과 앱 명단 비교'; })(), 'rosterOpen()']
     ]],
     ['앱', [
       ['trk', '반 바꾸기', '지금 ' + cfg().label + ' · ' + other + '로 바꾸기', 'toggleTrack()'],
@@ -10634,7 +10639,9 @@ function cpActAsk(t) {
 }
 
 /* ═══════════════════════════════════════════════════════
-   v1.40 학원 명단 확인 — 매일 오후 1시 반쯤 예약 작업이 학원 관리 화면의 「반별 원생목록」을 읽어 rosterSave()로 넣음 → 앱 명단과 다르면 「오늘」에 알림
+   v1.40 학원 명단 확인 — 학원 관리 화면의 「반별 원생목록」을 rosterSave()로 넣음 → 앱 명단과 다르면 「오늘」에 알림
+   v1.45 매일 예약 작업 대신 크롬 북마크바의 단추로 (12/30 선생님 결정). 학원 관리 화면에서 단추를 누르면: 앱을 ?roster=get 으로 열고 명단을 읽음 → 앱이 받을 준비가 됐다고 알리면 건넴 (창끼리 메시지, 주소에는 아무것도 안 실림)
+   - 앱설정 'rosterbtn' = {js: 단추의 내용, from: 받아도 되는 곳, url: 학원 화면 주소}. 이 코드는 누구나 볼 수 있는 곳에 있어서 여기에는 적지 않음
    - 앱설정 'roster|트랙' = {at: 확인한 시각, m: 조회한 달, c: {반: "이름,이름+0102,이름-0102"}}   (+날짜 = 그날부터 다님 · -날짜 = 그날까지 다님)
    - 앱설정 'rosterkeep|트랙' = {'out|반|이름': 1} = 학원 명단과 달라도 앱은 그대로 두기로 한 것 (차이가 없어지면 저절로 지워짐)
    - 앱설정 'rosterfail' = {at, why} = 마지막으로 확인하지 못한 때와 까닭
@@ -10720,12 +10727,12 @@ function rosterCount(items) {
   return [n.add ? '새로 온 학생 ' + n.add : '', n.in ? '숨긴 학생 ' + n.in : '', n.move ? '반 이동 ' + n.move : '', n.out ? '빠진 학생 ' + n.out : ''].filter(Boolean).join(' · ');
 }
 function rosterAtText(at) { return at ? mdLabel(at.slice(0, 10), true) + ' ' + planHm(at.slice(11, 16)) : ''; }
-const ROSTER_WHY = {login: '학원 관리 화면 로그인이 풀렸어요 — 집 PC 크롬에서 한 번 로그인해 주세요', app: '집 PC 크롬에서 이 앱이 로그아웃되어 있어요 — 한 번 로그인해 주세요', page: '학원 관리 화면에서 명단을 찾지 못했어요'};
+const ROSTER_WHY = {login: '학원 관리 화면에서 원생목록 메뉴를 찾지 못했어요 — 로그인한 첫 화면에서 단추를 다시 눌러 주세요', app: '이 크롬에서 앱이 로그아웃되어 있어요 — 로그인한 뒤 단추를 다시 눌러 주세요', page: '학원 관리 화면에서 명단이 열리지 않았어요 — 단추를 한 번 더 눌러 주세요', slow: '명단이 오지 않았어요 — 학원 관리 화면에서 단추를 다시 눌러 주세요'};
 // 확인이 멈췄는지: 못 읽은 까닭이 남아 있거나, 이틀 넘게 확인한 적이 없을 때
 function rosterStop(at) {
   const f = rosterJson('rosterfail'); if(!at && !f) return '';
   if(f && f.at > at) return ROSTER_WHY[f.why] || ROSTER_WHY.page;
-  return at.slice(0, 10) < addDays(todayYmd(), -2) ? mdLabel(at.slice(0, 10), true) + ' 뒤로 확인하지 못했어요 — 집 PC와 크롬이 켜져 있는지 봐 주세요' : '';
+  return at.slice(0, 10) < addDays(todayYmd(), -2) ? mdLabel(at.slice(0, 10), true) + ' 뒤로 확인하지 않았어요 — 학원 관리 화면에서 단추를 눌러 주세요' : '';
 }
 // 「오늘」 확인할 것 맨 위 한 줄 (다른 점이 있거나 확인이 멈췄을 때만)
 function rosterRowHtml() {
@@ -10752,6 +10759,42 @@ function rosterActs(items) {
     return a;
   });
 }
+/* ── 북마크바 단추 (PC 크롬) ── */
+const ROSTER_GET = /[?&]roster=get\b/.test(location.search) && !!window.opener;   // 단추가 연 탭
+let rosterGet = null;   // {st: 'wait' | 'bad', why} = 이 탭에서 명단을 기다리는 중 · 못 받음
+function rosterBtn() { const b = rosterJson('rosterbtn'); return b && b.js ? b : null; }
+function rosterBmHref() { return 'javascript:' + encodeURIComponent(rosterBtn().js); }
+function rosterBmTap(e) { e.preventDefault(); showToast('여기서 누르지 말고 크롬 북마크바로 끌어다 놓아 주세요', 'i'); }
+function rosterBmCopy() { copyText(rosterBmHref(), '단추 주소를 복사했어요 — 북마크바를 오른쪽 클릭해서 「페이지 추가」를 누르고 URL 칸에 붙여넣으세요'); }
+function rosterHowHtml(open) {
+  const b = rosterBtn(); if(!b) return '';
+  if(window.matchMedia('(pointer:coarse)').matches) return '<div class="rs-note">새로 확인하기는 PC 크롬에서 해요. 학원 관리 화면에서 북마크바의 「학원 명단 확인」을 누르면 이 창에 다른 점이 떠요.</div>';
+  return '<details class="rs-how"' + (open ? ' open' : '') + '><summary>학원 명단 새로 가져오기</summary><ol>'
+    + '<li><b>처음 한 번</b> 이 단추를 크롬 북마크바로 끌어다 놓아요. 북마크바가 안 보이면 Ctrl+Shift+B를 눌러요.<div class="rs-bm"><a href="' + escHtml(rosterBmHref()) + '" onclick="rosterBmTap(event)">학원 명단 확인</a><button type="button" class="btn-link" onclick="rosterBmCopy()">끌기가 안 되면 주소 복사</button></div></li>'
+    + '<li>' + (b.url ? '<a href="' + escHtml(b.url) + '" target="_blank" rel="noopener">학원 관리 화면</a>' : '학원 관리 화면') + '에 로그인해요.</li>'
+    + '<li>그 화면에서 북마크바의 「학원 명단 확인」을 눌러요. 10초쯤 뒤 새 탭의 이 창에 다른 점이 떠요.</li></ol></details>';
+}
+// 단추가 연 탭: 두 반 명단을 다 받으면 '준비됨'을 알리고, 학원 화면에서 온 것만 받음
+async function rosterGetStart() {
+  if(!ROSTER_GET || WG || rosterGet) return;
+  rosterGet = {st: 'wait'};
+  const op = window.opener, st = await rosterReady(); if(st) { rosterGetBad(ROSTER_WHY[st] || ROSTER_WHY.slow); return; }
+  const b = rosterBtn(); let from = null; try { from = b && b.from ? new RegExp(b.from) : null; } catch(e) { from = null; }
+  if(!from) { rosterGetBad('단추가 아직 준비되지 않았어요'); return; }
+  const t0 = Date.now(), ask = function(){
+    if(Date.now() - t0 > 90000) { stop(); rosterGetBad(ROSTER_WHY.slow); return; }
+    try { op.postMessage({emaxRoster: 'ready'}, '*'); } catch(e) { /* 연 창이 닫힘 */ }
+  };
+  const on = function(e){ const p = e.data && e.data.emaxRoster; if(!p || typeof p !== 'object' || !from.test(String(e.origin))) return; stop(); rosterGetTake(p); };
+  const iv = setInterval(ask, 600), stop = function(){ clearInterval(iv); window.removeEventListener('message', on); };
+  window.addEventListener('message', on); ask();
+}
+async function rosterGetTake(p) {
+  if(p.err) { rosterGetBad(ROSTER_WHY[p.err] || ROSTER_WHY.page); return; }
+  const r = await rosterSave(p); if(!r.ok) { rosterGetBad(r.why); return; }
+  rosterGet = null; rosterOpen(); showToast('학원 명단을 확인했어요 — ' + r.text, 's');
+}
+function rosterGetBad(why) { rosterGet = {st: 'bad', why: why}; if(workWin()) rosterOpen(); else showToast(why, 'e'); }
 function rosterOpen() {
   if(WG) { wgOpenApp({roster: '1'}, currentClass); return; }
   if(!workWin()) { showToast('다른 반 명단을 받는 중이에요 — 잠시 뒤 다시 눌러 주세요', 'i'); wgSubSync(); return; }
@@ -10760,15 +10803,20 @@ function rosterOpen() {
 }
 function rosterDraw() {
   const el = document.getElementById('roster-body'), bx = actBox.roster; if(!el || !bx) return;
+  if(rosterGet && rosterGet.st === 'wait') {
+    el.innerHTML = '<div class="rs-ok">학원 명단을 읽고 있어요</div><div class="rs-note">학원 관리 화면에서 10초쯤 걸려요. 끝나면 여기에 다른 점이 떠요.</div>';
+    ['roster-go', 'roster-undo'].forEach(function(id){ document.getElementById(id).hidden = true; }); return;
+  }
   const o = rosterAll(), done = bx.st === 'done', rows = done ? [] : actRows('roster'), on = rows.filter(function(r){ return r.on; }).length, off = rows.filter(function(r){ return !r.on && !r.err && !r.ask; }).length;
-  const stop = rosterStop(o.at), names = function(L){ return L.map(function(x){ return x.n + '(' + actShort(x.c) + ') ' + mdLabel(x.d, true) + '까지'; }).join(', '); };
+  const bad = rosterGet && rosterGet.st === 'bad' ? rosterGet.why : '', stop = bad || rosterStop(o.at), names = function(L){ return L.map(function(x){ return x.n + '(' + actShort(x.c) + ') ' + mdLabel(x.d, true) + '까지'; }).join(', '); };
   let h = '<div class="rs-at">' + (o.at ? '학원 명단 ' + escHtml(rosterAtText(o.at)) + ' 기준' : '아직 학원 명단을 확인한 적이 없어요') + '</div>' + (stop ? '<div class="rs-warn">' + escHtml(stop) + '</div>' : '');
-  h += '<div class="ac" data-act-box="roster">' + (bx.acts.length || done ? actHtml('roster') : '<div class="rs-ok">' + (o.odd.length ? '' : '앱 명단이 학원 명단과 같아요') + '</div>') + '</div>';
+  h += '<div class="ac" data-act-box="roster">' + (bx.acts.length || done ? actHtml('roster') : o.at && !o.odd.length ? '<div class="rs-ok">앱 명단이 학원 명단과 같아요</div>' : '') + '</div>';
   if(!done && off && on) h += '<div class="rs-note">끈 ' + off + '건은 앱을 그대로 두고 다시 알리지 않아요</div>';
   o.odd.forEach(function(t){ h += '<div class="rs-note">' + escHtml(t) + '</div>'; });
   if(o.extra.length) h += '<div class="rs-note">앱에 없는 반이 학원 명단에 있어요 — ' + escHtml(o.extra.join(', ')) + '</div>';
   if(o.soon.length) h += '<div class="rs-note"><b>곧 그만두는 학생</b> ' + escHtml(names(o.soon)) + ' — 그날이 지나면 「빠진 학생」으로 알려 드려요</div>';
   if(!done && o.kept) h += '<div class="rs-note">앱을 그대로 두기로 한 것 ' + o.kept + '건 <button type="button" class="btn-link" onclick="rosterKeptShow()">다시 보기</button></div>';
+  if(!done) h += rosterHowHtml(!o.at || !!stop);
   el.innerHTML = h;
   const b = document.getElementById('roster-go'), u = document.getElementById('roster-undo'), ing = done && bx.done.some(function(x){ return x.left > 0; });
   b.hidden = done || !(on + off); b.textContent = on ? '확인 — ' + on + '건 바꾸기' : '앱은 그대로 두기'; b.className = 'btn ' + (on ? 'btn-primary' : 'btn-ghost');
@@ -12656,7 +12704,7 @@ async function routeNav(url, t, atLoad) {
     try { localStorage.setItem('emax_brief_seen', todayYmd()); } catch(e) { /* 무시 */ }
   }
   // v1.40 위젯 「명단 변동」 — 두 반 명단이 다 오면 엶
-  else if(q.get('roster')) { goTab('dashboard'); (function wait(n){ if(workWin()) rosterOpen(); else if(n < 60) setTimeout(function(){ wait(n + 1); }, 300); })(0); }
+  else if(q.get('roster')) { goTab('dashboard'); rosterGetStart(); (function wait(n){ if(workWin()) rosterOpen(); else if(n < 60) setTimeout(function(){ wait(n + 1); }, 300); })(0); }
   // v1.42 위젯 「I30 할 일」
   else if(q.get('i30')) { goTab('dashboard'); setTimeout(function(){ i30Go(); }, 120); }
   // v1.41 위젯 할 일 「주별 피드백 보내기」
