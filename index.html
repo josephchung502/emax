@@ -1982,11 +1982,13 @@ html.wg-wall .wg-panel{padding:14px;border:1px solid var(--border);border-radius
 .mt-nav{display:flex;align-items:center;gap:2px}.mt-nav b{min-width:38px;text-align:center;font-size:14px}
 .mt-help{margin:2px 0 8px;font-size:12.5px;line-height:1.65;color:var(--text2)}.mt-help b{color:var(--text)}
 .mt-row{display:grid;grid-template-columns:52px minmax(0,1fr) auto;align-items:center;gap:4px 10px;min-height:58px;padding:9px 0;border-top:1px solid var(--border)}
+.mt-row.gm{grid-template-columns:56px minmax(0,1fr) auto}.mt-sc{display:block}@media (min-width:700px){.mt-sc{display:inline}.mt-sc::before{content:' · '}}
+.mt-help a.btn-link,.mex-f a{padding:10px 6px;margin:0 -6px}
 .mt-l b{display:block;font-size:13.5px}.mt-l span{font-size:11.5px;color:var(--text2);white-space:nowrap}
 .mt-t{display:flex;flex-wrap:wrap;align-items:center;gap:4px 7px;font-size:13.5px;font-weight:700;line-height:1.4}
 .mt-s{margin-top:3px;font-size:12px;line-height:1.5;color:var(--text2);overflow-wrap:anywhere}
 .mt-k{padding:1px 7px;border-radius:6px;background:var(--surface2);color:var(--text2);font-size:11.5px;font-weight:700;white-space:nowrap}
-.mt-k.k-word,.mt-k.k-ten{background:rgba(167,139,250,.16);color:#c4b5fd}.mt-k.k-ex{background:rgba(251,191,36,.14);color:var(--yellow)}
+.mt-k.k-word,.mt-k.k-ten{background:rgba(167,139,250,.16);color:#c4b5fd}.mt-k.k-spk{background:rgba(96,165,250,.16);color:#8cc0ff}.mt-k.k-ex{background:rgba(251,191,36,.14);color:var(--yellow)}
 .mt-r{display:flex;flex-direction:column;align-items:flex-end;justify-content:center}.mt-r .btn-link{min-height:34px;padding:0 4px;font-size:12px}
 .mt-st{font-size:12.5px;font-weight:700;color:var(--text2);white-space:nowrap}.mt-st.ok{color:var(--green)}.mt-st.wait{color:#c4b5fd}.mt-st.run{color:#8cc0ff}
 .mt-x{display:flex;flex-wrap:wrap;align-items:center;gap:0 4px;margin-top:2px;font-size:12px;line-height:1.5;color:var(--text2)}.mt-x b{color:var(--green);font-weight:700}.mt-x .btn-link{min-height:40px;padding:0 8px 0 0;font-size:13px}
@@ -2190,6 +2192,7 @@ html.wg-wall .wg-panel{padding:14px;border:1px solid var(--border);border-radius
         <div id="sched-card" class="wk-o1 wf" data-wf="sched"></div>
         <div id="mnm-card" class="wk-o2 wf" data-wf="mnm"></div>
         <div id="mat-card" class="wk-o2 wf" data-wf="mat"></div>
+        <div id="gmat-card" class="wk-o2 wf" data-wf="gmat"></div>
           <div class="card wk-o4 wf" data-wf="rp">
             <div class="card-header">
               <div class="card-title">📊 보고서·발송 현황</div>
@@ -2780,7 +2783,7 @@ html.wg-wall .wg-panel{padding:14px;border:1px solid var(--border);border-radius
 <div class="toast" id="toast"></div>
 
 <script>
-const APP_VERSION = '1.46.0';
+const APP_VERSION = '1.47.0';
 // v1.30~ 바탕화면 위젯 화면 — 주소에 ?widget=1 (맨 아래 「바탕화면 위젯」)
 const WG = /[?&]widget=1(&|$)/.test(location.search);
 const WG_ISSUB = WG && /[?&]sub=(KG6|G5TFS)(&|$)/.test(location.search);   // 앱·위젯이 다른 반을 받아 두는 보이지 않는 작은 창
@@ -7471,7 +7474,7 @@ async function loadWorkTables() {
   gradeJobs = res[4] || []; gradeSortJobs(); renderGradeStrip(); gradePollKick();
   appSettings = {}; res[3].forEach(function(r){ appSettings[r.id] = r['값']; });
   if(!_boot) wgReplay(from);
-  rebuildSched(); renderSchedCard(); renderMnmCard(); renderMatCard(); renderNoticeCard();
+  rebuildSched(); renderSchedCard(); renderMnmCard(); renderMatCard(); renderGmCard(); renderNoticeCard();
   if(typeof renderScheduleCards === 'function' && document.getElementById('scheduleRow')) renderScheduleCards();
   judgeRules = null;
   if(document.getElementById('tab-work').classList.contains('active')) renderWork();
@@ -7638,10 +7641,10 @@ const REPORT_TYPES = {
   G5TFS:  ['G5 TFS 월간 리포트'],
 };
 const REPORT_STAGES = ['작성 전','작성','확인','발송 완료'];
-const INBOX_OWNERS = ['미분류','업무','R&D 총괄','KG6 R&D','KG6 반','G5 TFS 반','개인'];   // G5 TFS 수업자료는 이미 만든 것만 씀 — 만드는 비서(G5 TFS R&D)는 12/27에 없앰
+const INBOX_OWNERS = ['미분류','업무','R&D 총괄','KG6 R&D','G5 TFS R&D','KG6 반','G5 TFS 반','개인'];   // G5 TFS R&D = 12/30에 다시 둠 (다음 달 수업자료를 앱에서 맡겨 만들기)
 const INBOX_STATES = ['접수','진행 중','확인 대기','완료'];
 /* ── AI 비서: 이 담당들의 일은 맡기면 Claude가 바로 시작해 초안을 만들어 올림 (키가 없으면 2시간마다 근무) ── */
-const AI_OWNERS = ['업무','R&D 총괄','KG6 R&D'];
+const AI_OWNERS = ['업무','R&D 총괄','KG6 R&D','G5 TFS R&D'];
 // 바로 시작(서버가 AI를 깨우는 키가 연결되면 'agent|instant' = 1) / 아니면 2시간마다 근무
 function aiInstant() { return appSettings['agent|instant'] === '1'; }
 function aiShiftText() { return aiInstant() ? '맡기면 바로 시작 — 보통 몇 분 안에 초안' : '2시간마다(8~22시) 작업함 확인'; }
@@ -7899,7 +7902,7 @@ const MEX = [['시험지', '문제 쪽만 수업자료에 들어가요. 뒤쪽�
 const MEX_MAX = 10 * 1024 * 1024;   // 비서가 드라이브에서 내려받을 수 있는 크기
 let mex = null;   // {mon, f: [{k, file, url, st}], busy}
 function mexLabel(k) { return k === '복습자료' ? '복습 자료' : k; }
-function attName(u, i) { const m = String(u).match(/#(시험지|답지|복습자료)$/); return m ? mexLabel(m[1]) : '첨부 ' + (i + 1); }
+function attName(u, i) { const m = String(u).match(/#(시험지|답지|복습자료|숙제표)$/); return m ? mexLabel(m[1]) : '첨부 ' + (i + 1); }
 function mexFiles(r) { return String((r && r['첨부']) || '').split(/\s+/).filter(Boolean).map(function(u){ const m = u.match(/#(시험지|답지|복습자료)$/); return {k: m ? m[1] : '', url: u}; }); }
 function mexHas(r) { return mexFiles(r).some(function(x){ return !!x.k; }); }
 function mexLate(r) { return mexHas(r) && matBusy(r['상태'] || '접수') && aiResults(r).length > 0; }   // 다 만든 자료에 월내문만 넣는 중
@@ -8002,6 +8005,7 @@ async function mexSend() {
 function matTodoYm(t) { const m = String(t || '').match(/(\d+)월 KG6 수업자료 한 달치/); return m ? '2027-' + ('0' + m[1]).slice(-2) : ''; }
 // wg = 할 일 줄을 그리는 창이 바탕화면 위젯이면 앱을 새로 엶 (그날 카드는 작은 창에서 그려도 앱에서 누르므로 늘 matOpen)
 function matTodoBtn(t, cls, wg, mon) {
+  const gy = gmTodoYm(t); if(gy) return '<button type="button" class="' + cls + '" onclick="' + (wg ? "wgOpenTrackTab('G5TFS','work')" : "gmOpen('" + gy + "')") + '">열기 ›</button>';
   const ym = matTodoYm(t), ex = ym ? '' : matTodoExam(t, mon); if(!ym && !ex) return '';
   return '<button type="button" class="' + cls + '" onclick="' + (wg ? "wgOpenTrackTab('KG6','work')" : "matOpen('" + (ym || ex) + "')") + '">' + (ym ? '열기' : '올리기') + ' ›</button>';
 }
@@ -8011,6 +8015,178 @@ function matTodoExam(t, mon) {
   const w = matWeeks().filter(function(z){ return z.mon > mon && matKind(z); })[0];
   return w ? w.mon : '';
 }
+/* ── v1.47 G5 TFS 수업자료 한 달치 — 그달 숙제표를 올리면 주마다 PPT 하나 + 답지 두 개 ──
+   - 12/30 선생님 결정: 1월 다섯 주와 같은 방식으로 앱에서 맡겨 만들고, 드라이브 2027(TFS)의 그달 폴더에 저장 (12/27 「새로 만들지 않음」을 바꿈)
+   - 만드는 규칙 = 드라이브 「G5 TFS 주간 수업자료 제작 기준 v1 (최우선)」. 여기서는 그 주가 무엇인지와 숙제표만 보냄 — 숙제표가 플랜보다 우선
+   - 저장: 작업 = 전달함 'Igm' + 월요일(yyyymmdd) · 직접 만든 주 = 앱설정 gmat|월요일 · 숙제표 = 앱설정 gmhw|2027-02 ('링크 ⇥ 파일 이름')
+   - KG6 화면에서도 같은 내용이 나오게 currentClass를 쓰지 않음 */
+const GM_READY = {'2026-12-28': 1, '2027-01-04': 1, '2027-01-11': 1, '2027-01-18': 1, '2027-01-25': 1};   // 1월은 선생님이 확정한 파일이 이미 있음
+let gmYm = '', gmUp = '';   // gmUp = 숙제표를 올리는 중인 달
+// 수업이 있는 주만 (n = WK 번호 · k = 그 달 몇 번째 주 · 같은 WK가 두 주 이어지면 앞 주만)
+function gmWeeks() {
+  const P = planData(); if(!P) return [];
+  if(P._gmat) return P._gmat;
+  const cnt = {}, out = [];
+  P.weeks.forEach(function(w){
+    const G = w.G || {}, m = String(G.pre || '').match(/^WK(\d+)$/);
+    if(!m || G.vac || (G.kind !== 'TB' && G.kind !== 'SPK') || (out.length && out[out.length - 1].n === +m[1])) return;
+    cnt[w.ym] = (cnt[w.ym] || 0) + 1;
+    out.push({n: +m[1], mon: w.mon, ym: w.ym, k: cnt[w.ym], x: G, r: planRowMap(G)});
+  });
+  return (P._gmat = out);
+}
+// 달마다: from~to = 만드는 때 (앞 달 마지막 수업 주 월~일 — 숙제표가 나오는 때)
+function gmMonths() {
+  const out = [];
+  gmWeeks().forEach(function(w, i, all){
+    let g = out[out.length - 1];
+    if(!g || g.ym !== w.ym) { const p = all[i - 1]; out.push(g = {ym: w.ym, m: +w.ym.slice(5), from: p ? p.mon : '2026-12-21', to: p ? addDays(p.mon, 6) : '2027-01-03', weeks: []}); }
+    g.weeks.push(w);
+  });
+  return out;
+}
+function gmMonth(ym) { return gmMonths().filter(function(g){ return g.ym === ym; })[0] || null; }
+function gmNowYm() { const t = todayYmd(), ms = gmMonths(), on = ms.filter(function(g){ return g.from <= t; }); return on.length ? on[on.length - 1].ym : ms.length ? ms[0].ym : ''; }
+// 단어시험 순서: W1 · W2 · 복습 1-2 · W3 … (27번이 한 바퀴) — 1회독 B형, 2회독 D형. 숙제표가 우선
+function gmTest(n) { const i = (n - 1) % 27, g = Math.floor(i / 3), r = i % 3; return {code: 'G5W' + (r === 2 ? (2 * g + 1) + '-' + (2 * g + 2) : 2 * g + 1 + r) + (n > 27 ? '-D' : '-B'), rev: r === 2}; }
+function gmSci(w) { return w.r['과학'] || w.r['주제'] || ''; }
+function gmFile(w) { return '2027_G5TFS_' + MAT_EN[+w.ym.slice(5) - 1].slice(0, 3) + '_WK' + w.k; }
+function gmDates(w) { return mdLabel(addDays(w.mon, 3)) + '~' + mdLabel(addDays(w.mon, 5)); }
+function gmHw(ym) { const v = String(appSettings['gmhw|' + ym] || ''), i = v.indexOf('\t'); return v ? {u: i < 0 ? v : v.slice(0, i), n: i < 0 ? '숙제표' : v.slice(i + 1)} : null; }
+function gmText(w) {
+  const all = gmWeeks(), p = all[all.indexOf(w) - 1], t = gmTest(w.n), hw = gmHw(w.ym), tb = w.x.kind === 'TB', g = gmMonth(w.ym), last = g.weeks[g.weeks.length - 1] === w, m = g.m, f = gmFile(w);
+  const more = (w.x.r || []).filter(function(z){ return z[0] !== '과학' && z[0] !== '주제'; }).map(function(z){ return z[0] + ' ' + z[1]; }).join(' / ');
+  return '[수업자료] G5 TFS WK' + w.n + ' 수업자료 + 답지 (' + gmDates(w) + ') — ' + m + '월 한 달치\n'
+    + '「G5 TFS 주간 수업자료 제작 기준」(최우선)대로 ' + f + '_수업자료.pptx, ' + f + '_Science_답지.docx, ' + f + '_수업용_답지.docx\n'
+    + '- 숙제표: ' + (hw ? '첨부한 ' + m + '월 숙제표(#숙제표)의 TFS 쪽' : '아직 안 올렸어요. 드라이브에서 찾아보고, 없으면 만들지 말고 대화로 알려 주기') + '\n'
+    + '아래는 2027 수업 플랜으로 계산한 것 (숙제표와 다르면 숙제표가 우선):\n'
+    + '- 이 주: ' + w.ym + '-WK' + w.k + ' · week ' + w.n + ' · ' + (tb ? 'teachback' : 'speaking') + ' · 수업 ' + [3, 4, 5].map(function(d){ return mdLabel(addDays(w.mon, d), true); }).join(', ') + '\n'
+    + '- 단어시험: ' + t.code + (t.rev ? ' (두 주 복습 주)' : '') + '\n'
+    + (p ? '- 지난주 단어시험 답: ' + gmTest(p.n).code + ' — 이번 주 단어시험 바로 다음에, 시험지에 답을 표시해서\n' : '')
+    + '- 과학: ' + (gmSci(w) || '숙제표대로') + '\n'
+    + '- 발표: ' + w.x.t + (more ? ' (' + more + ')' : '') + '\n'
+    + (w.k === 1 && p ? '- 앞 주(' + gmFile(p) + ') 수업자료의 「다음 숙제」 장도 이 숙제표로 채워서 새 버전으로 (제작 기준 5장)\n' : '')
+    + (last ? '- 이 주의 「다음 숙제」 장: 다음 달 숙제표가 아직 없으면 비워 두고, 묻지 않기\n' : '')
+    + '- 저장: 결과물로 올린 뒤 드라이브 2027(TFS) > ' + matDir(w.ym) + ' 폴더(없으면 만들기)에도 위 파일 이름 그대로 넣기 (제작 기준 1장)\n'
+    + '이 주 파일이 이미 있으면 다시 만들지 말고 알려 주기.';
+}
+function gmState(w) {
+  const id = 'Igm' + w.mon.replace(/-/g, ''), t = inboxItems.filter(function(r){ return r.id === id; })[0] || null;
+  if(GM_READY[w.mon]) return {st: '완료', t: t, own: false};
+  if(appSettings['gmat|' + w.mon] === '1') return {st: '완료', t: t, own: true};
+  return {st: t ? (t['상태'] || '접수') : '', t: t, own: false};
+}
+// 아직 안 맡긴 주 (이미 지나간 주는 빼고)
+function gmLeft(g) { const t = todayYmd(); return g ? g.weeks.filter(function(w){ return addDays(w.mon, 6) >= t && !gmState(w).st; }) : []; }
+function gmDone(ym) { const g = gmMonth(ym); return !!g && g.weeks.every(function(w){ return gmState(w).st === '완료'; }); }
+// 브리핑(확인할 것) — 만드는 때인데 아직 안 맡긴 주가 있으면
+function gmBriefLine() {
+  const g = gmMonth(gmNowYm()), left = gmLeft(g); if(!left.length) return '';
+  return (todayYmd() > g.to ? '⏰ ' : '') + g.m + '월 G5 TFS 수업자료 — ' + matWkText(left) + (gmHw(g.ym) ? ' 아직 안 맡겼어요' : ' 숙제표를 올리고 맡겨 주세요');
+}
+// 「보기」 = 앱에서 넘겨 보는 PDF가 있으면 그것, 없으면 가장 새 결과물 (비서 말은 빼고)
+function gmSee(iid) {
+  const r = inboxItems.filter(function(x){ return x.id === iid; })[0], res = r ? aiResults(r) : [], pick = function(f){ for(let i = res.length - 1; i >= 0; i--) if(f(res[i])) return i; return -1; };
+  let i = pick(function(x){ return /앱보기/.test(x.t); }); if(i < 0) i = pick(function(x){ return !isChatFile(x); });
+  openAiView(iid, i < 0 ? null : i);
+}
+function gmRowHtml(w) {
+  const S = gmState(w), t = gmTest(w.n), tb = w.x.kind === 'TB', past = addDays(w.mon, 6) < todayYmd(), nm = String(w.x.t || '').split(' · ');
+  const lab = {'접수': '맡겼어요', '진행 중': '만드는 중', '수정 요청': '고치는 중', '확인 대기': '확인 대기', '완료': '완성 ✓'}[S.st] || S.st;
+  const see = S.t && aiResults(S.t).length ? '<button type="button" class="btn-link" onclick="gmSee(\'' + S.t.id + '\')">보기</button>' : '';
+  const r = !S.st ? (past ? '<span class="mt-st">지난 주</span>' : '<button type="button" class="btn btn-ghost btn-sm" onclick="gmSend([\'' + w.mon + '\'])">맡기기</button><button type="button" class="btn-link" onclick="gmOwn(\'' + w.mon + '\',1)">직접 만듦</button>')
+    : '<span class="mt-st ' + (S.st === '완료' ? 'ok' : S.st === '확인 대기' ? 'wait' : 'run') + '">' + escHtml(lab) + '</span>' + see + (S.own ? '<button type="button" class="btn-link" onclick="gmOwn(\'' + w.mon + '\',0)">되돌리기</button>' : '');
+  return '<div class="mt-row gm"><div class="mt-l"><b>WK' + w.n + '</b><span>' + gmDates(w) + '</span></div>'
+    + '<div class="mt-m"><div class="mt-t">' + escHtml(nm.slice(1).join(' · ') || nm[0]) + '<span class="mt-k ' + (tb ? 'k-word' : 'k-spk') + '">' + escHtml(tb ? nm[0] : nm[0].replace('SPK', '스피킹')) + '</span>' + (t.rev ? '<span class="mt-k">단어 복습 주</span>' : '') + '</div>'
+    + '<div class="mt-s">단어시험 ' + t.code + (w.n > 1 ? ' · 지난주 답 ' + gmTest(w.n - 1).code : '') + (gmSci(w) && !/추후/.test(gmSci(w)) ? '<span class="mt-sc">과학 ' + escHtml(gmSci(w)) + '</span>' : '') + '</div></div>'
+    + '<div class="mt-r">' + r + '</div></div>';
+}
+function gmHwHtml(g) {
+  const hw = gmHw(g.ym), up = gmUp === g.ym;
+  return '<div class="mex-r"><div class="h"><b>' + g.m + '월 숙제표</b>'
+    + (up ? '<span class="mt-st run">올리는 중…</span>' : '<label class="btn ' + (hw ? 'btn-ghost' : 'btn-primary') + '">' + (hw ? '바꾸기' : 'PDF 올리기') + '<input type="file" accept="application/pdf,.pdf,image/*" aria-label="' + g.m + '월 숙제표 올리기" onchange="gmHwAdd(\'' + g.ym + '\',this.files);this.value=\'\'"></label>') + '</div>'
+    + (hw ? '<div class="mex-f"><span class="n">' + escHtml(hw.n) + '</span><span class="s ok">올림 ✓</span><span class="s"><a href="' + escHtml(hw.u) + '" target="_blank" rel="noopener">보기</a></span></div>'
+      : '<div class="d">숙제표가 있어야 범위와 쪽수를 알 수 있어요. 먼저 올리고 맡겨 주세요. 사진도 돼요.</div>') + '</div>';
+}
+function gmCardHtml() {
+  const head = function(sum, acts){ return '<div class="card">' + wfHead('📙 G5 TFS 수업자료', '', sum, acts); };
+  if(!planData()) { planLoad(function(){ renderGmCard(); if(orgActive()) renderOrg(); }); return head('불러오는 중…', '') + '<div class="card-body"><div class="wk-empty">수업 플랜 불러오는 중…</div></div></div>'; }
+  const ms = gmMonths(); if(!ms.some(function(g){ return g.ym === gmYm; })) gmYm = gmNowYm();
+  const i = ms.map(function(g){ return g.ym; }).indexOf(gmYm), g = ms[i], left = gmLeft(g), done = g.weeks.filter(function(w){ return gmState(w).st === '완료'; }).length, all = done === g.weeks.length, dir = String(appSettings['gmdir|G5TFS'] || '');
+  const nav = function(d, ok){ return '<button type="button" class="pv-arrow" aria-label="' + (d < 0 ? '이전 달' : '다음 달') + '"' + (ok ? '' : ' disabled') + ' onclick="gmNav(' + d + ')">' + (d < 0 ? PV_SVG.l : PV_SVG.r) + '</button>'; };
+  return head(g.m + '월 · 완성 ' + done + '/' + g.weeks.length, '<div class="mt-nav">' + nav(-1, i > 0) + '<b>' + g.m + '월</b>' + nav(1, i < ms.length - 1) + '</div>')
+    + '<div class="card-body" style="padding:8px 16px 14px">'
+    + '<div class="mt-help">' + (all ? '한 달치 완성 ✓' : '만드는 때 — <b>' + g.m + '월 숙제표가 나온 뒤</b> (' + mdLabel(g.from) + '~' + mdLabel(g.to) + ' 무렵) · 완성 ' + done + '/' + g.weeks.length)
+    + '<br>주마다 수업자료(PPT) + Science 답지 + 수업용 답지. 드라이브 <b>2027(TFS) &gt; ' + matDir(g.ym) + '</b> 폴더에 ' + (all ? '있어요.' : '저장되고, 끝난 주부터 확인 대기함에 올라와요.') + (/^https:\/\/drive\.google\.com\//.test(dir) ? ' <a class="btn-link" href="' + escHtml(dir) + '" target="_blank" rel="noopener">폴더 열기 ›</a>' : '')
+    + (all ? '' : '<br>지난주 단어시험 답은 그 주 단어시험 바로 다음 장에 들어가요.') + '</div>'
+    + (all ? '' : gmHwHtml(g))
+    + g.weeks.map(gmRowHtml).join('')
+    + (left.length > 1 ? '<button type="button" class="btn btn-primary" style="width:100%;margin-top:12px;padding:12px" onclick="gmSendAll()">🤖 ' + matWkText(left) + ' 한꺼번에 맡기기</button>' : '')
+    + '</div></div>';
+}
+function renderGmCard() { const el = document.getElementById('gmat-card'); if(el && !WG) workPut(el, gmCardHtml()); }
+function gmRedraw() { renderGmCard(); if(orgActive()) renderOrg(); if(!WG) wgQueue(); renderBriefCard(); }
+function gmNav(d) { const ms = gmMonths().map(function(g){ return g.ym; }), i = ms.indexOf(gmYm) + d; if(ms[i]) { gmYm = ms[i]; renderGmCard(); if(orgActive()) renderOrg(); } }
+// 다른 화면에서 열기 (할 일 · 그날 카드)
+function gmOpen(ym) {
+  if(gmMonth(ym)) gmYm = ym;
+  closeModal('modal-plan-day'); goTab('work'); renderGmCard(); wfShow('gmat');
+  setTimeout(function(){ const e = document.getElementById('gmat-card'); if(!e) return; e.scrollIntoView({behavior: 'smooth', block: 'start'}); e.classList.add('nav-flash'); setTimeout(function(){ e.classList.remove('nav-flash'); }, 2600); }, 150);
+}
+async function gmOwn(mon, on) {
+  const id = 'gmat|' + mon; appSettings[id] = on ? '1' : ''; gmRedraw();
+  const res = await saveRecord('appSettings', {id: id, '반구분': '', '값': appSettings[id], '수정': nowStamp()});
+  if(res && res.ok) showToast(on ? '완성으로 표시했어요' : '되돌렸어요', 's');
+}
+// 숙제표 올리기 → 그달에 맡겨 두고 숙제표를 기다리는 일이 있으면 바로 이어서 하라고 말함
+async function gmHwAdd(ym, list) {
+  const f = Array.from(list || [])[0], g = gmMonth(ym); if(!f || !g || gmUp) return;
+  const name = String(f.name || '').normalize('NFC'), pdf = /\.pdf$/i.test(name) || f.type === 'application/pdf';
+  const bad = !pdf && !/^image\//.test(f.type || '') ? (/\.(xlsx?|hwpx?)$/i.test(name) ? '엑셀이나 한글 파일은 PDF로 저장해서 올려 주세요.' : 'PDF나 사진만 올릴 수 있어요.') : !f.size ? '빈 파일이에요. 다시 골라 주세요.' : f.size > MEX_MAX ? '10MB가 넘는 파일은 비서가 열지 못해요. 용량을 줄여서 올려 주세요 (' + (f.size / 1048576).toFixed(1) + 'MB).' : '';
+  if(bad) { showToast(bad, 'e'); return; }
+  gmUp = ym; gmRedraw();
+  let url = '';
+  try {
+    const r = await uploadOne(f, 'G5 TFS ' + g.m + '월 숙제표 - ' + name);
+    if(!r || !r.ok || !r.url) throw new Error((r && r.error) || '업로드 실패');
+    url = String(r.url).split('#')[0];
+  } catch(e) {
+    const m = String((e && e.message) || ''); gmUp = ''; gmRedraw();
+    showToast(/fetch|load failed|network/i.test(m) ? '인터넷이 끊겨서 올리지 못했어요. 연결되면 다시 올려 주세요.' : m === 'unauthorized' ? '로그인이 풀렸어요. 다시 로그인한 뒤 올려 주세요.' : '숙제표를 올리지 못했어요 (' + m + ')', 'e');
+    return;
+  }
+  const had = !!gmHw(ym), id = 'gmhw|' + ym, wait = g.weeks.map(gmState).filter(function(S){ return S.t && S.st !== '완료' && !mexMade(S.t); });
+  gmUp = ''; appSettings[id] = url + '\t' + name.replace(/\s+/g, ' '); gmRedraw();
+  const res = await saveRecord('appSettings', {id: id, '반구분': '', '값': appSettings[id], '수정': nowStamp()});
+  for(const S of wait) await chatSend(S.t.id, g.m + '월 숙제표를 올렸어요. 이 숙제표로 이어서 만들어 주세요.', {'첨부': url + '#숙제표'});
+  if(res && res.ok) showToast(wait.length ? '숙제표를 올렸어요 — 기다리던 ' + wait.length + '주를 비서가 이어서 만들어요' : had && g.weeks.some(function(w){ return mexMade(gmState(w).t); }) ? '숙제표를 바꿨어요. 이미 만든 주에서 고칠 곳은 그 주의 대화로 말해 주세요' : '숙제표를 올렸어요 — 이제 맡기면 돼요', 's');
+}
+function gmAsk(ws) {
+  const m = gmMonth(ws[0].ym).m;
+  return gmHw(ws[0].ym) || confirm(m + '월 숙제표를 아직 안 올렸어요.\n숙제표가 없으면 비서가 드라이브에서 찾아보고, 없으면 만들지 않고 여쭤봐요.\n\n그래도 맡길까요?');
+}
+function gmSendAll() {
+  const g = gmMonth(gmYm), left = gmLeft(g); if(!left.length) return;
+  if(!gmAsk(left)) return;
+  if(gmHw(g.ym) && !confirm(g.m + '월 G5 TFS 수업자료 ' + left.length + '주(' + matWkText(left) + ')를 비서에게 맡길까요?\n주마다 따로 시작해서, 끝난 주부터 확인 대기함에 올라와요.')) return;
+  return gmSend(left.map(function(w){ return w.mon; }), true);
+}
+async function gmSend(mons, asked) {
+  const ws = gmWeeks().filter(function(w){ return mons.indexOf(w.mon) >= 0 && !gmState(w).st; }); if(!ws.length) return;
+  if(!asked && !gmAsk(ws)) return;
+  const recs = ws.map(function(w){
+    const g = gmMonth(w.ym), hw = gmHw(w.ym), t = todayYmd();
+    return {id: 'Igm' + w.mon.replace(/-/g, ''), '반구분': '', '시각': nowStamp(), '내용': gmText(w), '첨부': hw ? hw.u + '#숙제표' : '', '담당': 'G5 TFS R&D',
+      '마감': g.to >= t && g.to < w.mon ? g.to : addDays(w.mon, 2), '상태': '접수', '메모': '[수업자료] G5 TFS WK' + w.n + ' 수업자료 + 답지 (' + gmDates(w) + ')'};
+  });
+  recs.forEach(function(r){ inboxItems.push(r); });
+  renderInboxList(); gmRedraw();
+  let ok = 0;
+  for(const r of recs) { const res = await saveRecord('inbox', r); if(res && res.ok) ok++; }
+  if(ok === recs.length) showToast('G5 TFS 수업자료 ' + matWkText(ws) + ' 맡겼어요 — 끝난 주부터 확인 대기함에 올라와요', 's');
+}
+// 할 일 「□ 2월 G5 TFS 수업자료 한 달치 …」 → 그 달 ('' = 다른 할 일)
+function gmTodoYm(t) { const m = String(t || '').match(/(\d+)월 G5 TFS 수업자료 한 달치/); return m ? '2027-' + ('0' + m[1]).slice(-2) : ''; }
 let aiFbOpen = '';
 function isAiTask(r) { return AI_OWNERS.includes(r['담당'] || ''); }
 // 결과 칸: 줄마다 "📄 제목 | 링크"
@@ -8366,7 +8542,7 @@ function renderWorkIn(mix) {
   document.getElementById('tab-work').classList.toggle('mx', mix);
   renderReportTypes();
   if(mix) { renderSchedCard(); renderMnmCard(); }
-  renderMatCard();
+  renderMatCard(); renderGmCard();
   renderReportList();
   renderInboxList();
   renderConfirmBox();
@@ -9066,6 +9242,7 @@ function classifyOwner(text) {
   const named = {};
   cpStuAll(false).forEach(function(p){ const n = cpBare(p[0]); if(n.length >= 2 && text.includes(n)) named[p[2]] = 1; });
   Object.keys(named).forEach(function(t){ const k = schedOwnerFor('상담', t); score[k] = (score[k]||0) + 1; });
+  if(/(G5|TFS|5학년)/.test(text) && /수업\s*자료/.test(text) && /(만들|고치|고쳐|수정|바꾸|바꿔|넣어|빼)/.test(text)) return 'G5 TFS R&D';   // 프린트처럼 직접 하는 일은 「G5 TFS 반」 그대로
   let best = '미분류', bestN = 0;
   OWNER_RULES.forEach(function(r){ if((score[r[0]]||0) > bestN) { best = r[0]; bestN = score[r[0]]; } });
   return best;
@@ -12495,7 +12672,7 @@ function planDayCard(ds, mode, note, skipC) {
   else if(hol) h += '<div class="dc-flag hol">' + escHtml(hol.n) + (run.length ? ' — 수업일 공휴일 (쉬면 일정에 휴원을 넣어 주세요' + (hol.sk ? ' · 그 반은 이 주 진도를 건너뛰고 다음 주에 합류' : '') + ')' : ' — 공휴일') + '</div>';
   if(offs.length) h += '<div class="dc-flag off">쉬는 반 — ' + offs.map(function(c){ return escHtml(c.cls); }).join(', ') + '</div>';
   // 가르칠 것: 작은 제목 · 큰 제목 · (G5 SPK 체크) · 한두 줄
-  let kick = '', kc = '', title = '', focus = '', subs = [], mn = false, lesson = '', mat = '';
+  let kick = '', kc = '', title = '', focus = '', subs = [], mn = false, lesson = '', mat = '', gmat = '';
   if(x.vac) {
     kick = x.n || '휴가 주'; title = x.skip ? '월~수 반은 ' + x.skip + ' 건너뜀' : '수업 없음'; subs = [x.s];
     if(x.skip && x.r) subs.push('건너뛰는 것 — ' + planLine({r: x.r}, 'K'));
@@ -12521,6 +12698,7 @@ function planDayCard(ds, mode, note, skipC) {
     subs = [planRow(x, '주제') ? '주제 ' + planRow(x, '주제') : '', planRow(x, '노트') ? '노트 ' + planRow(x, '노트') : ''];
     lesson = "planDetail('TB'," + x.k + ")";
   } else { kick = '새 학년'; title = x.t; subs = planRowsOf(x, ['다시 쓰기', '워밍업']).map(function(p){ return p[0] + ' ' + p[1]; }); }
+  if(tk === 'G' && !x.vac && gmWeeks().some(function(z){ return z.mon === w.mon; })) gmat = w.ym;
   if(tk === 'G' && planRow(x, '※')) subs.push('※ ' + planRow(x, '※'));
   h += '<div class="dc-kick"><span class="dc-k ' + kc + '">' + escHtml(kick) + '</span>' + (mn ? '<span class="dc-mn">★ ' + escHtml(mn) + '</span>' : '') + '</div>'
     + '<h3 class="dc-title">' + escHtml(title) + '</h3>'
@@ -12569,12 +12747,13 @@ function planDayCard(ds, mode, note, skipC) {
   const foot = (mix ? '' : '<button type="button" class="dc-link" onclick="openSchedEdit(\'\',{d:\'' + ds + '\'})">＋ 일정</button>')
     + (st.memo || planMemoEdit === w.mon ? '' : '<button type="button" class="dc-link" onclick="planMemoOpen(\'' + w.mon + '\')">＋ 이 주 메모</button>')
     + (lesson ? '<button type="button" class="dc-link" onclick="' + lesson + '">레슨 자세히 ›</button>' : '')
-    + (mat ? '<button type="button" class="dc-link" onclick="matOpen(\'' + mat + '\')">수업자료 ›</button>' : '');
+    + (mat ? '<button type="button" class="dc-link" onclick="matOpen(\'' + mat + '\')">수업자료 ›</button>' : '')
+    + (gmat ? '<button type="button" class="dc-link" onclick="gmOpen(\'' + gmat + '\')">수업자료 ›</button>' : '');
   if(foot) h += '<div class="dc-foot">' + foot + '</div>';
   return h + '</div>';
 }
 // 체크했거나, 한 달치 수업자료가 모두 완성이면 된 일
-function planTodoOn(t, done) { return done.indexOf(t) >= 0 || (!!matTodoYm(t) && matDone(matTodoYm(t))); }
+function planTodoOn(t, done) { return done.indexOf(t) >= 0 || (!!matTodoYm(t) && matDone(matTodoYm(t))) || (!!gmTodoYm(t) && gmDone(gmTodoYm(t))); }
 function planToggle(mon, i, ds) {
   const t = (planTodoItems(ds)[i] || {}).t; if(!t) return;
   planPut('plant|' + currentClass + '|' + mon + '|' + t, {on: planState(mon).done.indexOf(t) < 0});
@@ -12693,7 +12872,7 @@ function buildBriefing(own, ex) {
   const rndItems = rndT.slice();
   const wbp = currentClass === 'KG6' ? workbookPlan() : null;
   if(wbp && notSeen((wbp.late ? '⏰ ' : '') + wbp.line)) rndItems.unshift((wbp.late ? '⏰ ' : '') + wbp.line);
-  const mbl = currentClass === 'KG6' ? matBriefLine() : '';   // 다음 달 수업자료를 만들 때인데 아직 안 맡긴 주
+  const mbl = currentClass === 'KG6' ? matBriefLine() : gmBriefLine();   // 다음 달 수업자료를 만들 때인데 아직 안 맡긴 주
   if(mbl && notSeen(mbl)) rndItems.unshift(mbl);
   sec.push({k:'R&D', n:rndT.length + (mbl ? 1 : 0), items:rndItems, go:"goTab('work')"});
   // 5) 회의 (월 KG6 주도 · 목 G5 TFS 참여)
@@ -12861,6 +13040,8 @@ const ORG_BASE = [
     duties:['매달 마지막 주: 다음 달 수업자료 + 답지를 주마다 한 묶음씩 (숙제 점검표대로)','단어 활동: 1회차 그림으로 보는 어근 · 복습 주 WORD TRAP / 2회차 ROOT TRAP · 복습 주 그림 10장','서술형 영작·문법 개념요약노트·오답노트 (종류별 포맷 고정, 내용만 채움)']},
   {id:'kg6mn', d:3, icon:'📝', name:'월내문 담당', owner:'KG6 R&D', sub:'mn', tag:'[월내문]', make:true, role:'시험지 검수 · 복습 자료 · 성적분석리포트 · 클리닉 자료',
     duties:['시험 전: 시험지 검수(오타·정답·범위), 복습 자료','시험 후: 성적분석리포트 + 월간 보고서, 클리닉 대상 (기본 60점 이하)','클리닉 자료 제작, 전날 밤 안내, 불참자 숙제 안내']},
+  {id:'g5rnd', d:2, icon:'📙', name:'G5 TFS R&D', owner:'G5 TFS R&D', sub:'', tag:'[수업자료]', make:true, role:'다음 달 수업자료 한 달치 — PPT 하나와 답지 두 개',
+    duties:['그달 숙제표가 나오면: 주마다 수업자료(PPT) · Science 답지 · 수업용 답지','티치백 주와 스피킹 주를 번갈아, 지난주 단어시험 답은 이번 주 시험 바로 다음에','드라이브 2027(TFS)의 그달 폴더에도 저장']},
   {id:'cls', d:1, icon:'🏫', name:'반 관리', role:'트랙 비서 → 반 비서 → 학생 카드 (판정은 앱이 자동으로)',
     duties:['트랙 비서: 그 트랙의 판정 규칙 보관','반 비서: 반마다 1개, 매주 학생 카드 점검','상담은 학부모 요청 시에만 — 반 비서는 월간 보고서·상담 준비 자료 담당']},
   {id:'trk|KG6', d:2, icon:'🎓', name:'KG6 트랙 비서', owner:'KG6 반', track:'KG6', role:'KG6 판정 규칙 보관 · 반 비서 점검',
@@ -13009,6 +13190,7 @@ function orgDetailHtml(n, J) {
   if(n.id === 'grade') h += gradeOrgHtml();
   if(n.id === 'kg6rnd' || n.id === 'kg6wb') h += workbookCardHtml();
   if(n.id === 'kg6rnd' || n.id === 'kg6pdf') h += matCardHtml();
+  if(n.id === 'g5rnd') h += gmCardHtml();
   if(n.id === 'kg6rnd' || n.id === 'work') h += weeklyAutoCardHtml();
   if(n.id === 'work') {
     const today = todayYmd(), open = reportItems.filter(function(r){ return r['단계'] !== '발송 완료'; })
@@ -13214,7 +13396,7 @@ function gradeJobRowHtml(j) {
   const id = escHtml(j.id);
   const acts = wait ? '<button class="btn btn-primary btn-sm" onclick="event.stopPropagation();openGradeReview(\'' + id + '\')">확인하기</button>'
     : saved ? '<button class="btn btn-ghost btn-sm" onclick="event.stopPropagation();openGradeReview(\'' + id + '\')">보기</button>'
-    : err ? '<button class="btn btn-ghost btn-sm" onclick="event.stopPropagation();gradeRetry(\'' + id + '\')">다시 시도</button><button class="btn btn-ghost btn-sm" onclick="event.stopPropagation();gradeDelete(\'' + id + '\')">지우기</button>'
+    : err ? (GRADE_KEY_RE.test(String(j['요약'] || '')) ? '<button class="btn btn-ghost btn-sm" onclick="event.stopPropagation();openGradeSettings()">키 바꾸는 법</button>' : '') + '<button class="btn btn-ghost btn-sm" onclick="event.stopPropagation();gradeRetry(\'' + id + '\')">다시 시도</button><button class="btn btn-ghost btn-sm" onclick="event.stopPropagation();gradeDelete(\'' + id + '\')">지우기</button>'
     : stale ? '<button class="btn btn-ghost btn-sm" onclick="event.stopPropagation();gradeDelete(\'' + id + '\')">지우기</button>' : '';
   return '<div class="gj-row' + (wait ? ' wait' : err ? ' err' : '') + '" onclick="gradeJobClick(\'' + id + '\')"><span class="gj-ic">' + icon + '</span>'
     + '<div class="gj-main"><div class="gj-t">' + escHtml(j['반'] + ' · ' + j['숙제'] + (j['범위'] ? ' ' + j['범위'] : '')) + ' <span class="gj-d">' + escHtml(mdLabel(j['날짜'], true)) + '</span></div>'
@@ -13608,6 +13790,13 @@ async function gradeKeySave() {
 
 /* ── ⚙ 채점 설정 ── */
 let gs = null;
+const GRADE_KEY_RE = /API 키가 맞지|invalid x-api-key|authentication/i;
+// 키가 있어도 거절당하는 때 — 방금 한 연결 확인이 먼저, 아니면 가장 최근에 끝난 채점이 키 때문에 멈췄는지
+function gradeKeyBad() {
+  if(gs && gs.ping && /^[✓✗]/.test(gs.ping)) return /^✗/.test(gs.ping) && GRADE_KEY_RE.test(gs.ping);
+  const j = gradeJobs.filter(function(x){ return ['오류', '확인 대기', '저장됨'].indexOf(x['상태']) >= 0; })[0];
+  return !!j && j['상태'] === '오류' && GRADE_KEY_RE.test(String(j['요약'] || ''));
+}
 function openGradeSettings() {
   gs = {types: JSON.parse(JSON.stringify(gradeTypes())), model: gradeModel(), scoring: gradeScoring(), ping: ''};
   document.getElementById('modal-grade-set').classList.add('open');
@@ -13621,15 +13810,17 @@ function renderGradeSettings() {
   if(gradeOldServer(info)) h += '<div class="gr-warn">서버를 아직 업데이트하지 않았어요</div>';
   else if(!info.ok) h += '<div class="gr-dim">' + escHtml(info.error ? '확인하지 못했어요: ' + info.error : '확인 중…') + '</div>';
   else {
-    h += info.hasKey ? '<div class="gr-ok">✓ API 키 연결됨' + (info.usage && info.usage.m ? ' · 이번 달 $' + Number(info.usage.usd || 0).toFixed(2) + ' · ' + (info.usage.pages || 0) + '쪽' : '') + '</div>'
+    const bad = gradeKeyBad();
+    h += bad ? '<div class="gr-warn">API 키가 더 이상 맞지 않아요. 새 키를 만들어 아래 순서대로 바꿔 주세요. (채점은 새 키를 넣을 때까지 멈춰 있어요)</div>'
+      : info.hasKey ? '<div class="gr-ok">✓ API 키 연결됨' + (info.usage && info.usage.m ? ' · 이번 달 $' + Number(info.usage.usd || 0).toFixed(2) + ' · ' + (info.usage.pages || 0) + '쪽' : '') + '</div>'
       : '<div class="gr-warn">API 키가 아직 없어요 — 아래 순서대로 넣어 주세요</div>';
     h += '<div class="gs-acts"><button class="btn btn-ghost btn-sm" onclick="gradePing()">연결 확인</button><span class="gr-dim" id="gs-ping">' + escHtml(gs.ping) + '</span></div>';
   }
-  h += '<details class="gs-how"' + (info.hasKey ? '' : ' open') + '><summary>API 키 넣는 법 (처음 한 번)</summary><ol>'
+  h += '<details class="gs-how"' + (info.hasKey && !gradeKeyBad() ? '' : ' open') + '><summary>API 키 ' + (gradeKeyBad() ? '바꾸는 법' : '넣는 법 (처음 한 번)') + '</summary><ol>'
     + '<li>Claude Console(<b>platform.claude.com</b>)에 로그인 → <b>API Keys</b> → <b>Create Key</b> (이름 예: eMAX 채점)</li>'
     + '<li>Console <b>Settings → Spend limits</b>에서 월 한도를 걸어 두세요 (예: $30) — 한도에 닿으면 채점이 멈추고 알림이 와요</li>'
-    + '<li>PC에서 Apps Script 편집기 → 왼쪽 ⚙ <b>프로젝트 설정</b> → 맨 아래 <b>스크립트 속성 추가</b> → 속성 <code>ANTHROPIC_API_KEY</code>, 값에 만든 키 → <b>스크립트 속성 저장</b></li>'
-    + '<li>여기서 <b>연결 확인</b></li></ol><div class="gr-dim">키는 서버(스크립트 속성)에만 있고 앱·코드에는 들어가지 않아요.</div></details></div>';
+    + '<li>PC에서 Apps Script 편집기 → 왼쪽 ⚙ <b>프로젝트 설정</b> → 맨 아래 <b>스크립트 속성</b> → <code>ANTHROPIC_API_KEY</code> 값에 만든 키 (이미 있으면 <b>수정</b>을 눌러 값만 바꾸기) → <b>스크립트 속성 저장</b></li>'
+    + '<li>여기서 <b>연결 확인</b> → 멈춘 채점은 그 줄의 <b>다시 시도</b></li></ol><div class="gr-dim">키는 서버(스크립트 속성)에만 있고 앱·코드에는 들어가지 않아요.</div></details></div>';
   h += '<div class="gs-sec"><div class="gs-h">🤖 채점 모델</div><div class="gr-chips">' + GRADE_MODELS.map(function(m){ return gradeChip(m.name + ' <span>' + m.note + '</span>', m.id === gs.model, "gs.model='" + m.id + "';renderGradeSettings()"); }).join('') + '</div></div>';
   h += '<div class="gs-sec"><div class="gs-h">📏 기본 규칙</div><div class="gr-dim">철자는 정확해야 정답 · 대소문자와 끝 마침표는 따지지 않음 · 문장 답은 뜻과 그 문항이 보는 문법이 맞아야 정답 · (1)(2)로 나뉜 문항도 한 문항, 모두 맞아야 정답 (부분 점수 없음) · 선생님 채점 표시는 무시. 숙제마다 규칙을 적으면 그게 먼저예요.</div>'
     + (currentClass === 'KG6' ? '<div class="gr-dim" style="margin-top:6px"><b>총점</b> — 문법시험 n/15 · Reading Core n/8, 독해 쪽지시험이 있는 주는 n/13 · 내신기출은 그 회차 정답지의 문항 수</div>' : '') + '</div>';
@@ -15605,6 +15796,7 @@ function mixAct(el) {
   if((m = code.match(/^planToggle\('([^']*)',\s*(\d+),\s*'([^']*)'\)$/))) { wgToggleTodo(t, m[1], +m[2], m[3]); return; }
   if((m = code.match(/^planDetail\('(\w+)',\s*(\d+)\)$/))) { planDetail(m[1], +m[2]); return; }
   if((m = code.match(/^matOpen\('([\d-]+)'\)$/))) { matOpen(m[1]); return; }
+  if((m = code.match(/^gmOpen\('([\d-]+)'\)$/))) { gmOpen(m[1]); return; }
   if((m = code.match(/^openWeekly\('([\dW-]+)',\s*'([^']*)'\)$/))) { closeModal('modal-plan-day'); wgWeekly(t, m[1], m[2]); return; }
   if((m = code.match(/^planGo\('([^']*)',\s*'([^']*)'\)$/))) { const cls = m[1], ds = m[2]; dashGo(t, function(){ openClassDay(cls, ds); }); return; }
   if((m = code.match(/^planMemoOpen\('([^']*)'\)$/))) { const mon = m[1]; dashGo(t, function(){ planMemoOpen(mon); }); return; }
