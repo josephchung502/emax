@@ -500,6 +500,7 @@ tr.changed td{background:rgba(79,156,249,.08)}
 .grv-foot{display:flex;gap:8px;align-items:center;padding:10px 16px calc(10px + env(safe-area-inset-bottom));border-top:1px solid var(--border)}
 .grv-sum{font-size:14px;margin-bottom:4px}
 .grv-flag{color:var(--yellow);font-weight:700}
+.grv-omr{font-size:13px;background:rgba(59,130,246,.12);border:1px solid rgba(59,130,246,.35);border-radius:10px;padding:9px 12px;margin:6px 0 10px}
 .grv-legend{font-size:12px;color:var(--text3);margin-bottom:10px;display:flex;align-items:center;gap:6px}
 .gi-dot{width:12px;height:12px;border-radius:3px;background:rgba(251,191,36,.35);border:1px solid var(--yellow);display:inline-block;flex-shrink:0}
 .grv-card{border:1px solid var(--border);border-radius:12px;padding:10px 12px;margin-bottom:10px;font-size:13px;line-height:1.6}
@@ -2783,7 +2784,7 @@ html.wg-wall .wg-panel{padding:14px;border:1px solid var(--border);border-radius
 <div class="toast" id="toast"></div>
 
 <script>
-const APP_VERSION = '1.47.0';
+const APP_VERSION = '1.48.0';
 // v1.30~ 바탕화면 위젯 화면 — 주소에 ?widget=1 (맨 아래 「바탕화면 위젯」)
 const WG = /[?&]widget=1(&|$)/.test(location.search);
 const WG_ISSUB = WG && /[?&]sub=(KG6|G5TFS)(&|$)/.test(location.search);   // 앱·위젯이 다른 반을 받아 두는 보이지 않는 작은 창
@@ -13580,7 +13581,7 @@ function renderGradeNew() {
   h += '<div class="gr-hint">' + (sel.length > 1
     ? '학생마다 숙제·시험을 묶음으로 차례로 스캔하면 돼요 — 쪽마다 어느 숙제인지 AI가 머리글을 보고 골라요. 이름은 각 숙제 첫 쪽에만 있어도 되고, 거꾸로 스캔된 뒷장도 괜찮아요.'
     : '한 학생 숙제는 이름 쓴 쪽부터 순서대로 놓아 주세요. 이름이 없는 쪽은 바로 앞 학생 것으로 봐요.')
-    + ' 선생님 채점 표시(빨간 펜)는 무시하고 학생 글씨만 봐요.</div>';
+    + ' 선생님 채점 표시(빨간 펜)는 무시하고 학생 글씨만 봐요.' + (sel.some(omrIsPart) ? '<br><b>답안지의 번호는 앱이 칸의 진하기를 재서 읽어요.</b> 옆으로 누운 스캔도 바로 세워요. 칸을 꽉 칠한 답이 가장 정확해요.' : '') + '</div>';
   if(gn.pages) h += '<div class="gr-est">모두 <b>' + gn.pages + '쪽</b> · 예상 약 $' + (gn.pages * (GRADE_PER_PAGE[gradeModel()] || 0.015)).toFixed(2) + ' (' + gradeModelName(gradeModel()) + ')</div>';
   h += '<div class="gr-prog" id="gn-prog">' + escHtml(gn.prog || '') + '</div>';
   el.innerHTML = h;
@@ -13622,25 +13623,379 @@ async function gradePdfDoc(file) {
   return lib.getDocument({data: new Uint8Array(await file.arrayBuffer())}).promise;
 }
 function gradeJpeg(c) { const s = c.toDataURL('image/jpeg', 0.82); c.width = c.height = 0; return s.split(',')[1] || ''; }
-async function gradeRenderPdfPage(doc, n) {
+async function gradeRenderPdfPage(doc, n, i) {
   const page = await doc.getPage(n), v1 = page.getViewport({scale: 1});
   const v = page.getViewport({scale: Math.min(4, GRADE_PX / Math.max(v1.width, v1.height))});
   const c = document.createElement('canvas'); c.width = Math.round(v.width); c.height = Math.round(v.height);
   const ctx = c.getContext('2d'); ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, c.width, c.height);
   await page.render({canvasContext: ctx, viewport: v}).promise;
   try { page.cleanup(); } catch(e) { /* 무시 */ }
-  return gradeJpeg(c);
+  return gradeFinish(c, i);
 }
-async function gradeRenderImage(file) {
+async function gradeRenderImage(file, i) {
   const url = URL.createObjectURL(file);
   try {
     const img = await new Promise(function(res, rej){ const im = new Image(); im.onload = function(){ res(im); }; im.onerror = function(){ rej(new Error(file.name + ': 사진을 열지 못했어요 (HEIC면 JPG로 바꿔 주세요)')); }; im.src = url; });
     const sc = Math.min(1, GRADE_PX / Math.max(img.naturalWidth, img.naturalHeight));
     const c = document.createElement('canvas'); c.width = Math.round(img.naturalWidth * sc); c.height = Math.round(img.naturalHeight * sc);
     const ctx = c.getContext('2d'); ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, c.width, c.height); ctx.drawImage(img, 0, 0, c.width, c.height);
-    return gradeJpeg(c);
+    return gradeFinish(c, i);
   } finally { URL.revokeObjectURL(url); }
 }
+/* ── v1.48 답안지 칸 재기 (KG6 Reading Core · 내신기출 답안지) ──
+   객관식은 AI에게 맡기지 않고, 인쇄된 동그라미의 자리를 찾아 칸마다 연필 자국을 잰다. 누운 쪽도 이때 방향을 알게 되어 바로 세움.
+   12/30 네 반 스캔 94쪽 1,316칸에서 만들고 시험함: 또렷하다고 한 1,305칸은 눈으로 읽은 답과 모두 같고, 11칸은 「확인」으로 남음
+   omrFind(어느 양식이 어느 방향으로) → omrFit(자리 맞춤) → omrCells(자국 재기) → omrPick(고른 번호) · 한꺼번에 omrRead(canvas) */
+// 양식: 300dpi · 바로 세운 종이 기준, 원점 = 1번의 ①
+var OMR_F = {
+  rc: {name: 'Reading Core', bar: [-160, -300, 840, -205], sets: [
+    {r: 31.5, m: 'rc0', top: -106, bot: 83, x: [0, 110.5, 221, 332.5, 443.5], y: [0, 189, 378, 567, 756, 1037, 1226, 1415], q: ['1', '2', '3', '4', '5', '6', '7', '8']},
+    {r: 26.5, m: 'rc1', top: -72, bot: 35, x: [1051, 1153.6, 1255.2, 1356.3, 1458.4], y: [-127, 212.6, 551.8, 890.8, 1230.4], q: ['쪽지1', '쪽지2', '쪽지3', '쪽지4', '쪽지5']}]},
+  ns: {name: '내신기출', bar: [-120, -138, 330, -66], sets: [
+    {r: 22.5, m: 'ns0', top: -66, bot: 49, x: [0, 75, 150, 225, 300], y: [], q: []},
+    {r: 22.5, m: 'ns0', top: -66, bot: 49, x: [484, 559, 633.5, 708.5, 783.5], y: [], q: []}]}
+};
+for (var _k = 0; _k < 15; _k++) { OMR_F.ns.sets[0].y.push(_k * 115.33); OMR_F.ns.sets[0].q.push(String(_k + 1)); OMR_F.ns.sets[1].y.push(_k * 115.33); OMR_F.ns.sets[1].q.push(String(_k + 16)); }
+
+// 바로 세운 좌표(u 오른쪽, v 아래) → 그림 좌표 방향
+var OMR_R = [[1, 0, 0, 1], [0, -1, 1, 0], [-1, 0, 0, -1], [0, 1, -1, 0]];   // [xu, xv, yu, yv]
+
+function omrBlur(a, w, h) {
+  var o = new Uint8Array(w * h);
+  for (var y = 1; y < h - 1; y++) for (var x = 1, i = y * w + 1; x < w - 1; x++, i++)
+    o[i] = (a[i - w - 1] + a[i - w + 1] + a[i + w - 1] + a[i + w + 1] + 2 * (a[i - 1] + a[i + 1] + a[i - w] + a[i + w]) + 4 * a[i]) >> 4;
+  return o;
+}
+// 고리 지도: 반지름 r 고리의 진하기 − 그 바깥의 진하기
+function omrRing(a, w, h, r) {
+  var N = 16, d1 = [], d2 = [], k, m = Math.ceil(r * 1.55) + 2, o = new Uint8Array(w * h);
+  for (k = 0; k < N; k++) { var t = 2 * Math.PI * k / N; d1.push(Math.round(r * Math.sin(t)) * w + Math.round(r * Math.cos(t))); d2.push(Math.round(r * 1.5 * Math.sin(t)) * w + Math.round(r * 1.5 * Math.cos(t))); }
+  for (var y = m; y < h - m; y++) for (var x = m, i = y * w + m; x < w - m; x++, i++) {
+    var s = 0, q = 0, lo = 0;
+    for (k = 0; k < N; k++) { var v = a[i + d1[k * 5 & 15]]; s += v; if (v < 14 && ++lo > 4) break; }      // 고리가 이어져 있지 않으면 바로 넘어감 (흰 자리는 금방 끝남)
+    if (lo > 4) continue;
+    for (k = 0; k < N; k++) q += a[i + d2[k]];
+    s = (s - q) / N; o[i] = s < 0 ? 0 : s > 255 ? 255 : s;
+  }
+  return o;
+}
+function omrPool(a, w, h, f, grow) {   // f배로 줄이며 최댓값, grow = 둘레로 넓히기
+  var W = Math.ceil(w / f), H = Math.ceil(h / f), o = new Uint8Array(W * H), x, y;
+  for (y = 0; y < h; y++) for (x = 0; x < w; x++) { var j = ((y / f) | 0) * W + ((x / f) | 0), v = a[y * w + x]; if (v > o[j]) o[j] = v; }
+  for (var g = 0; g < (grow || 0); g++) { var p = new Uint8Array(o); for (y = 1; y < H - 1; y++) for (x = 1; x < W - 1; x++) { var i = y * W + x, m = o[i]; m = Math.max(m, o[i - 1], o[i + 1], o[i - W], o[i + W]); p[i] = m; } o = p; }
+  return {a: o, w: W, h: H};
+}
+function omrMean(a, w, h, x0, y0, x1, y1) {
+  if (x0 > x1) { var t = x0; x0 = x1; x1 = t; } if (y0 > y1) { t = y0; y0 = y1; y1 = t; }
+  x0 = Math.max(0, Math.round(x0)); y0 = Math.max(0, Math.round(y0)); x1 = Math.min(w - 1, Math.round(x1)); y1 = Math.min(h - 1, Math.round(y1));
+  var s = 0, n = 0; for (var y = y0; y <= y1; y += 2) for (var x = x0; x <= x1; x += 2) { s += a[y * w + x]; n++; } return n ? s / n : 0;
+}
+// 양식 찾기: 어떤 양식이 어느 방향·크기로 어디에 있나
+function omrFind(ink, w, h) {
+  var S = Math.max(w, h) / 3508, bl = omrBlur(ink, w, h), out = [], maps = {};
+  Object.keys(OMR_F).forEach(function (fk) {
+    var F = OMR_F[fk], st = F.sets, r = st[0].r * S, full = maps[fk] = omrRing(bl, w, h, r), f = 4, P = omrPool(full, w, h, f, 1), W = P.w, a = P.a;
+    var pts = [], no = [];
+    st.forEach(function (t, ti) {
+      if (fk === 'rc' && ti) return;      // 쪽지 시험 칸은 반지름이 달라 자리 찾기에 안 씀
+      var dy = t.y[1] - t.y[0];
+      t.x.forEach(function (x) { t.y.forEach(function (y) { pts.push([x, y]); }); no.push([x, t.y[0] - dy], [x, t.y[t.y.length - 1] + dy]); });
+    });
+    [0.955, 0.97, 0.985, 1, 1.015].forEach(function (k) {
+      OMR_R.forEach(function (R, rot) {
+        var g = S * k / f, to = function (p) { return [Math.round((R[0] * p[0] + R[1] * p[1]) * g), Math.round((R[2] * p[0] + R[3] * p[1]) * g)]; }, xy = pts.map(to), nx = no.map(to);
+        var x0 = 0, x1 = 0, y0 = 0, y1 = 0; xy.forEach(function (p) { x0 = Math.min(x0, p[0]); x1 = Math.max(x1, p[0]); y0 = Math.min(y0, p[1]); y1 = Math.max(y1, p[1]); });
+        var best = null, n = xy.length, off = xy.map(function (p) { return p[1] * W + p[0]; });
+        var score = function (tx, ty, cut) {
+          if (tx < 1 - x0 || ty < 1 - y0 || tx >= W - 1 - x1 || ty >= P.h - 1 - y1) return -1;
+          var s = 0, b = ty * W + tx, i, v;
+          for (i = 0; i < n; i++) { v = a[b + off[i]]; s += v > 40 ? 40 : v; if (cut && i === 11 && s < 180) return -1; }
+          s /= n; var z = 0;
+          for (i = 0; i < nx.length; i++) { var X = tx + nx[i][0], Y = ty + nx[i][1]; if (X >= 0 && X < W && Y >= 0 && Y < P.h) { v = a[Y * W + X]; z += v > 40 ? 40 : v; } }
+          return s - 0.6 * z / nx.length;
+        };
+        for (var ty = 1 - y0; ty < P.h - 1 - y1; ty++) for (var tx = 1 - x0; tx < W - 1 - x1; tx++) { var s = score(tx, ty, true); if (s >= 0 && (!best || s > best.s)) best = {s: s, tx: tx, ty: ty}; }
+        if (!best) return;
+        var dy = (st[0].y[1] - st[0].y[0]) * g;
+        (fk === 'ns' ? [0, -1, 1, -2, 2, -3, 3, -4, 4, -5, 5] : [0, -1, 1]).forEach(function (d) {   // 한 줄 위·아래로 밀린 자리도 같이 (머리띠로 가림)
+          var bx = Math.round(best.tx + R[1] * dy * d), by = Math.round(best.ty + R[3] * dy * d), m = null;
+          for (var ey = -2; ey <= 2; ey++) for (var ex = -2; ex <= 2; ex++) { var q = d ? score(bx + ex, by + ey) : ex || ey ? -1 : best.s; if (q >= 0 && (!m || q > m.s)) m = {s: q, tx: bx + ex, ty: by + ey}; }
+          if (m) out.push({f: fk, rot: rot, k: k, s: m.s, x: (m.tx + .5) * f, y: (m.ty + .5) * f, sh: d});
+        });
+      });
+    });
+  });
+  out.forEach(function (c) {   // 1번 바로 위의 검은 머리띠로 위아래(와 한 줄 밀림) 가리기 — 1번 줄 자체는 검지 않아야 함
+    var F = OMR_F[c.f], R = OMR_R[c.rot], g = S * c.k, b = F.bar, yy = F.sets[0].y, yl = yy[yy.length - 1], q = function (u, v) { return [c.x + (R[0] * u + R[1] * v) * g, c.y + (R[2] * u + R[3] * v) * g]; };
+    var bar = function (v0, v1) { var p = q(b[0], v0), e = q(b[2], v1); return omrMean(ink, w, h, p[0], p[1], e[0], e[1]); };
+    c.bar = bar(b[1], b[3]); c.bar2 = bar(yl - b[1], yl - b[3]); c.row = bar(-30, 30);
+    c.t = c.s + Math.max(-20, Math.min(20, (c.bar - c.bar2 - Math.max(0, c.row - 40)) / 5));
+  });
+  out.sort(function (a, b) { return b.t - a.t; });
+  return {S: S, maps: maps, list: out, blur: bl, w: w, h: h};
+}
+
+// 양식 자리를 정확히 맞추기: 인쇄된 동그라미를 하나씩 찾아 그 자리들에 맞는 변환을 구함
+function omrFit(P, c) {
+  var F = OMR_F[c.f], R = OMR_R[c.rot], g = P.S * c.k, w = P.w, h = P.h, A = [R[0] * g, R[1] * g, c.x, R[2] * g, R[3] * g, c.y], pts = [], n = 0, used = 0, rms = 0;
+  var ring2 = c.f === 'rc' ? omrRing(P.blur, w, h, F.sets[1].r * P.S * c.k) : null;
+  [9, 5, 4, 3].forEach(function (rad, pass) {
+    pts = [];
+    F.sets.forEach(function (t, ti) {
+      if (ti && c.f === 'rc' && pass < 1) return;
+      var m = ti && ring2 ? ring2 : P.maps[c.f];
+      t.x.forEach(function (u, xi) { t.y.forEach(function (v, yi) {
+        var x = A[0] * u + A[1] * v + A[2], y = A[3] * u + A[4] * v + A[5], bx = 0, by = 0, bv = 0, X0 = Math.round(x), Y0 = Math.round(y);
+        for (var dy = -rad; dy <= rad; dy++) for (var dx = -rad; dx <= rad; dx++) { var X = X0 + dx, Y = Y0 + dy; if (X < 1 || Y < 1 || X >= w - 1 || Y >= h - 1) continue; var z = m[Y * w + X]; if (z > 90) z = 90; z -= 1.2 * Math.hypot(X - x, Y - y); if (z > bv) { bv = z; bx = X; by = Y; } }
+        n++; if (bv > 14) {   // 봉우리의 무게중심 (한 점보다 곱게)
+          var sx = 0, sy = 0, sw = 0; for (dy = -1; dy <= 1; dy++) for (dx = -1; dx <= 1; dx++) { z = m[(by + dy) * w + bx + dx]; sw += z; sx += z * dx; sy += z * dy; }
+          pts.push({u: u, v: v, x: bx + (sw ? sx / sw : 0), y: by + (sw ? sy / sw : 0), t: ti, xi: xi, yi: yi});
+        }
+      }); });
+    });
+    for (var it = 0; it < 3; it++) {
+      var use = pts.filter(function (p) { return !it || Math.hypot(A[0] * p.u + A[1] * p.v + A[2] - p.x, A[3] * p.u + A[4] * p.v + A[5] - p.y) < (pass < 2 ? 3.2 : 1.8); });
+      if (use.length < 12) break;
+      A = omrAffine(use); used = use.length; rms = Math.sqrt(use.reduce(function (s, p) { return s + Math.pow(A[0] * p.u + A[1] * p.v + A[2] - p.x, 2) + Math.pow(A[3] * p.u + A[4] * p.v + A[5] - p.y, 2); }, 0) / use.length);
+    }
+  });
+  var tot = 0; F.sets.forEach(function (t) { tot += t.x.length * t.y.length; });
+  return {A: A, used: used, tot: tot, rms: rms, pts: pts, det: A[0] * A[4] - A[1] * A[3]};
+}
+function omrAffine(p) {   // 최소제곱 [x = a·u + b·v + c, y = d·u + e·v + f]
+  var n = p.length, su = 0, sv = 0, uu = 0, vv = 0, uv = 0, sx = 0, sy = 0, ux = 0, vx = 0, uy = 0, vy = 0;
+  p.forEach(function (q) { su += q.u; sv += q.v; }); var mu = su / n, mv = sv / n;
+  p.forEach(function (q) { var u = q.u - mu, v = q.v - mv; uu += u * u; vv += v * v; uv += u * v; sx += q.x; sy += q.y; ux += u * q.x; vx += v * q.x; uy += u * q.y; vy += v * q.y; });
+  var D = uu * vv - uv * uv, a = (ux * vv - vx * uv) / D, b = (vx * uu - ux * uv) / D, d = (uy * vv - vy * uv) / D, e = (vy * uu - uy * uv) / D;
+  return [a, b, sx / n - a * mu - b * mv, d, e, sy / n - d * mu - e * mv];
+}
+var OMR_ST = 2;     // 한 점 = 2/300인치
+// 한 줄(번호 5개)의 띠를 반듯하게 펴서 읽음
+function omrBand(ink, w, h, A, x0, y0, W, H, st) {
+  var o = new Uint8Array(W * H), k = 0;
+  for (var j = 0; j < H; j++) for (var i = 0; i < W; i++, k++) {
+    var u = x0 + i * st, v = y0 + j * st, x = A[0] * u + A[1] * v + A[2], y = A[3] * u + A[4] * v + A[5], X = x | 0, Y = y | 0;
+    if (X < 0 || Y < 0 || X >= w - 1 || Y >= h - 1) continue;
+    var fx = x - X, fy = y - Y, p = Y * w + X; o[k] = (ink[p] * (1 - fx) + ink[p + 1] * fx) * (1 - fy) + (ink[p + w] * (1 - fx) + ink[p + w + 1] * fx) * fy;
+  }
+  return o;
+}
+// 인쇄된 숫자·동그라미 자리 (선생님 답안지 94쪽의 빈칸에서 만든 고정 모양 — 칸마다 (2D+1)²비트)
+var OMR_M = {'rc0': [24, 'AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA+B8AAAAA/v8BAAAA//8PAACA//8/AACA/8H/AACAfwD8AwCAf/DgDwAAP/6DPwAAP/4HfgAAPvwP+AEAfvgf4AMAfPA/wA8A/MB/AB8A+AD8AD4A8AH4AXgA4APwA/AAwAPgB+ABgAfAD8ADAA+AH4AHAB4APwAPAHwAfgAeAPgA/AA8APAB+AF8AOAH8AP4AIAP/n/4AQA//P/4AQD8+P/xAwD48//zAwDg7//zBwCAPwD4BwAA/wP8BwAA+P//BwAA4P//AwAAgP//AwAAAPj/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA8D8AAAAA/P8DAAAA/v8fAAAA//9/AAAA/4P/AQAA/wD4BwAA//zDHwAAfv4ffwAAfv5//AAAfvz/8AMA/Pj/wwcA+PDxhx8A+ADADz4A8AGAH3wA4AOAP/AAwAOAP+ABgAcAf8ADAA8Af4AHAB4A/wAPADwA/wAeAPgA/wA8APAB/wB8AOAD/wD4AMAP/wDwAQAf/3/wAwB+/v/xAwD4/f/jBwDw///nBwDA///3BwAAfwDwDwAA/gf4DwAA+P//DwAAwP//BwAAAP//BwAAAPD/AQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA4H8AAAAA+P8HAAAA/P8/AAAA/P//AAAA/gf+BwAA/gHwHwAA/PmPPwAA/Pg//gAA/PD/+AMA+OD/4wcA+MH/hx8A8AHADz4A4AOAH3wA4AMAP/AAwAfAf+ADgA/wf8AHAA/g/4APAB7A/wEfADyA/wc+APgA/A98APABgD/4AOADAH7wAMAHAPzwAQAfPPzgAwA++P/hBwD88P/DBwDw4//DDwDgz//DDwCAP/7BHwAA/gHgHwAA+A/wHwAA4P//HwAAgP//DwAAAPz/DwAAAOD/AwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAwP8AAAAA8P8PAAAA+P9/AAAA+P//AwAA+B/8DwAA+AfAPwAA+AMe/wAA+AN++AEA8AP+4AcA8AP+gQ8A4AP+Az8A4AP8B3wAwAf8D/ABgA/8H+ADAA/8P8AHAB/4f4APAD74/wAeAHz4+wE8APj48wN4APDx/x/wAODj/z/wAYDH/3/gAwCf///ABwA+/v/ABwD8APyADwDwAfiBHwDgB/CDHwCAH+CHPwAAf4CHPwAA/APAPwAA8B/gPwAAwP//PwAAAP//PwAAAPj/HwAAAMD/DwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAgP8DAAAA4P8/AAAA4P//AAAA8P//BwAA8D/4HwAA8A+AfwAA8Pf//AEA8Of/8wcA4Mf/xw8A4If/Dz8AwAf/H3wAwA8+APgBgA98AOADAB/4AMAHAB7wP4APADzg/wEeAHjA/wc8APCA/w94AOAB/z/wAMADAH/gAYAHAPzAAwAfAPjBBwA+APCDDwB84PCHHwDw4f8HHwDgx/8PPwDAn/8PPwAAf/8PfwAA/PkHfwAA+AcAfwAA4D+A/wAAgP///wAAAPz/fwAAAPD/fwAAAAD/HwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=='], 'rc1': [20, 'AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADg/wEAAPD/DwAA+P9/AAD4//8BAPgH+AcA+OPHHwDw+w8/APDzH/wA4OM/8AHAx3/gA8AH+IAPgA/wAR8AD+ADPAAewAd4ADyAD/AAeAAf4AHwAD7AA+ADfMAHwAf4gA+AD/4HHwA+/h8fAPz8Pz8A8Pt/PwDg7/9/AIB/gH8AAP7nfwAA+P9/AADg/38AAAD/PwAAAMADAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADA/wMAAOD/HwAA8P9/AADw//8DAPDP8QcA8PffHwDg939+AOD3//kAwOf/8wPAx+fHB4APgA8PAA+AHz4AHgA/fAA8AD/wAHgAf+AB8AB/wAPgAX/AB8ADf4APgA9/AA8AH/8PHwB+/z8+APj/f34A8P//fgDA//9+AAB/AP8AAPzH/wAA8P//AADA/38AAAD+PwAAAMAHAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADA/wMAAOD/HwAA4P//AADw//8DAOAP8A8A4PefPwDg939+AMDn//kBwMf/4wOAD+eHDwAPgA8fAB/AHz4AHvA/eAA84D/wAHjA/+AB8ID/wQPgAfiHB8AHwA8PgA+AHx8APr4/PgB8/D8+APj5f34A4Pd/fADA33/+AAD/AP4AAPyP/wAA8P//AACA//8AAAD+fwAAAIAPAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACA/wcAAMD/PwAA4P//AADg//8DAOAf8A8A4A+fPwDADz/+AMAPfvgBgA/+4AeAD/6BDwAf/AMfAB78BzwAPPwP+AB4/B/wAfD4P+AD4Pn/wQfA8/+HD4Dn/w8PAN//Hx4APv8fPgD8gA98APABH3wA4Ac+/ACAP3j8AAD+AP4BAPyP/wEA8P//AQCA//8AAAD8fwAAAIAPAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACA/wcAAMD/PwAAwP//AQDA//8HAMAf4B8AwP//fwDAz//9AICP//MDgJ//xwcAHz+AHwAffgA+AD78B3wAfPg/8AB48P/gAfDA/8ED4IH/gwfAB8AHD4APgA8eAB8AHz4AfPw/fAD4+H98APDz//wAwO//+ACAv3/8AQD+AfwBAPgP/wEA4P//AQCA//8BAAD8/wAAAIAfAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=='], 'ns0': [17, 'AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD4PwAA8P8HAMD//wAA//gPAPx5/gDw++MHgM8ffgA+/uAD8PEHPoAHPPABPOABD+ABD3gAD3jAA3jAAx7AAx7wAB7wwAfwgQ8+gI//+QD4/M8HwO9/PwD8//8A4B/4AwD+/w8A4P8/AAD8fwAAAH8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADwfwAA4P8PAID//wEA/vEfAPj//QDg/98PAN///QB8/s8H4PN8PAAP4OMDeAAfHsAD/PAADvCDB3DAHzyAB3/gATz8gQ/g8Qc8AN//8wH4/58PgP//PgD8//8BwD/4BwD8/x8AwP9/AAD4/wAAAP4AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADg/wAAwP8fAAD//wMA/OM/APD/+wHA778fAD7/+wH4+J8PwAf8eAAe4McH8OA/PsAH/+ABHvgPD/DBf3iAD/jDA3gAHx/AA/h4AD7/5wPw+z8fAP//fAD4//sDgH/wDwD4/z8AgP//AADw/wEAAPwBAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADA/wEAgP8/AAD+/wcA+Md/AOCH8wOAHz4/AH748QPw4Q8fgId/8AA8/IMH8PEffIDH/8ADPP4HHuD5f/AA3/+HB/D+Px6A9//xAHzgwwfgBx8/AH74+ADwh/cHAP/gHwDw/38AAP//AQDg/wMAAPgDAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACA/wMAAP9/AAD8/w8A8I//AMD//wcAv/9+APj85wfg4z8+AB8f4AF4+AAfwMM/+AAf/oMHePA/PMCH/+EBPIAPD+ABfHwAH+DjAfj8nw/A7/98APz/8wHA/+8PAP7BPwDg//8AAP7/AwDA/wcAAPAHAAAAAAAAAAAAAAAAAAAAAAAAAA==']};
+function omrMask(id) {
+  var m = OMR_M[id]; if (m[2]) return m[2]; var s = atob(m[1]), N = 2 * m[0] + 1, o = [];
+  for (var c = 0; c < 5; c++) { var u = new Uint8Array(N * N); for (var i = 0; i < N * N; i++) { var k = c * N * N + i; u[i] = s.charCodeAt(k >> 3) >> (k & 7) & 1; } o.push(u); } return m[2] = o;
+}
+// 한 줄의 다섯 칸 재기 (o.on = 연필 자국)
+function omrMeasure(P, o) {
+  var W = P.W, CH = P.CH, CW = P.CW, cy = P.cy, R = P.R, on = o.on, x, y; o.a = []; o.n = []; o.e = [];
+  for (var c = 0; c < 5; c++) {
+    var cx = (c + .5) * CW - .25, m = 0, z = 0, rr = R * .86, near = 0, hit = 0, ray = 0;
+    for (y = Math.ceil(cy - rr); y <= cy + rr; y++) for (x = Math.ceil(cx - rr); x <= cx + rr; x++) { if ((x - cx) * (x - cx) + (y - cy) * (y - cy) > rr * rr || !P.free[y * W + x]) continue; z++; m += on[y * W + x]; }
+    for (y = 3; y < CH - 3; y++) for (x = Math.round(c * CW); x < Math.round((c + 1) * CW); x++) near += on[y * W + x];
+    for (var g = 0; g < 24; g++) {   // 가운데에서 24방향으로 나가며 선을 만나는지 (줄 끝에서 일찍 끊긴 방향은 세지 않음)
+      var C = Math.cos(g * Math.PI / 12), S = Math.sin(g * Math.PI / 12), f = 0, q = R * 1.14;
+      for (; q <= R * 2.7; q += .7) { x = Math.round(cx + q * C); y = Math.round(cy + q * S); if (y < 0 || y >= CH || x < 0 || x >= W) break; if (on[y * W + x]) { f = 1; break; } }
+      hit += f; if (f || q >= R * 1.9) ray++;
+    }
+    o.a.push(z ? m / z : 0); o.n.push(near / (R * R)); o.e.push(ray > 9 ? hit / ray : 0);
+  }
+}
+// 같은 모양의 줄들(sets)에서: 줄마다 다섯 칸의 연필 자국
+//   a = 동그라미 안쪽(인쇄된 숫자·선을 뺀 자리)이 칠해진 비율 · n = 칸 전체의 자국 양 · e = 동그라미로 둘러싼 정도
+function omrCells(ink, w, h, F, A, setIdx) {
+  var st = OMR_ST, sets = setIdx.map(function (i) { return F.sets[i]; }), t0 = sets[0], dx = t0.x[1] - t0.x[0], CW = dx / st, W = Math.round(CW * 5), CH = Math.round((t0.bot - t0.top) / st), N = W * CH, cy = -t0.top / st - .25, R = t0.r / st, rows = [], x, y;
+  sets.forEach(function (t) { t.y.forEach(function (v, yi) { rows.push({q: t.q[yi], last: yi === t.y.length - 1, b: omrBand(ink, w, h, A, t.x[0] - dx / 2, v + t.top, W, CH, st)}); }); });
+  var mk = omrMask(t0.m), D = OMR_M[t0.m][0], free = new Uint8Array(N);       // free = 인쇄도 칸 선도 아닌 자리
+  for (y = 3; y < CH - 3; y++) for (x = 0; x < W; x++) {
+    var c0 = Math.min(4, (x / CW) | 0), bx = x + .5 - c0 * CW; if (bx < 3 || bx > CW - 3) continue;
+    var mx = Math.round(x - ((c0 + .5) * CW - .25)), my = Math.round(y - cy); free[y * W + x] = Math.abs(mx) <= D && Math.abs(my) <= D && mk[c0][(my + D) * (2 * D + 1) + mx + D] ? 0 : 1;
+  }
+  var out = {W: W, CH: CH, CW: CW, cy: cy, R: R, rows: rows, free: free};
+  rows.forEach(function (o) { var on = o.on = new Uint8Array(N); for (var i = 0; i < N; i++) on[i] = free[i] && o.b[i] > 34 ? 1 : 0; omrMeasure(out, o); });
+  return out;
+}
+// 한 줄에서 이어진 자국끼리 묶기 (인쇄된 동그라미·숫자와 칸 선은 건너서 이어진 것으로 봄)
+function omrGroups(P, o) {
+  if (o.g) return o.g;
+  var W = P.W, H = P.CH, N = W * H, on = o.on, pass = new Uint8Array(N), id = new Uint8Array(N), q = new Int32Array(N), info = [], i, x, y, c, dx, dy;
+  var cell = function (x, y, f) { c = Math.min(4, (x / P.CW) | 0); dx = x - ((c + .5) * P.CW - .25); dy = y - P.cy; return dx * dx + dy * dy < P.R * P.R * f; };
+  for (y = 0; y < H; y++) for (x = 0; x < W; x++) { i = y * W + x; if (on[i]) { for (var j = Math.max(0, y - 2); j <= Math.min(H - 1, y + 2); j++) for (var k = Math.max(0, x - 2); k <= Math.min(W - 1, x + 2); k++) pass[j * W + k] = 1; } else if (o.b[i] > 34 && cell(x, y, 1.4)) pass[i] = 1; }
+  for (var s = 0; s < N && info.length < 250; s++) {
+    if (!on[s] || id[s]) continue;
+    var h = 0, t = 0, g = {top: [], bot: [], cell: [0, 0, 0, 0, 0], num: [0, 0, 0, 0, 0], px: [], two: 0}, L = {}; q[t++] = s; id[s] = 1;
+    while (h < t) {
+      i = q[h++]; x = i % W; y = (i / W) | 0;
+      if (on[i]) { g.px.push(i); g.num[Math.min(4, (x / P.CW) | 0)]++; (L[y] = L[y] || []).push(x); if (y < 6) g.top.push(x); if (y >= H - 6) g.bot.push(x); if (cell(x, y, .74)) g.cell[c]++; }
+      for (var ey = -1; ey <= 1; ey++) for (var ex = -1; ex <= 1; ex++) { var X = x + ex, Y = y + ey; if (X < 0 || Y < 0 || X >= W || Y >= H) continue; var z = Y * W + X; if (!id[z] && pass[z]) { id[z] = 1; q[t++] = z; } }
+    }
+    var ys = Object.keys(L), m2 = 0; ys.forEach(function (yy) { var v = L[yy].sort(function (p, z) { return p - z; }); for (var p = 1; p < v.length; p++) if (v[p] - v[p - 1] > 3) { m2++; break; } });
+    g.two = m2 / ys.length; info.push(g);     // two = 한 높이에 선이 두 가닥인 비율 (✓의 V 모양이면 크고, 꼬리만이면 0)
+  }
+  return o.g = info;
+}
+// 칸 자국 → 고른 번호. ok = 또렷함 (아니면 선생님이 확인)
+function omrPick(P) {
+  var rows = P.rows, max = function (z) { return Math.max.apply(null, z); };
+  // 아래 줄 ✓의 긴 꼬리가 이 줄로 올라온 것은 지우고 다시 재기: 외가닥 선이 아래 줄의 표시까지 이어진 경우
+  rows.forEach(function (o, r) {
+    var dn = rows[r + 1]; o.cut = 0; if (o.last || !dn || max(o.a) > .45 || max(o.n) < .06) return;
+    var low = omrGroups(P, o).filter(function (g) { return g.bot.length && g.two < .15; }); if (!low.length) return;
+    var up = omrGroups(P, dn).filter(function (g) { return g.top.length && max(g.cell) > 3; }); if (!up.length) return;
+    low = low.filter(function (g) { return up.some(function (u) { return u.top.some(function (x) { return g.bot.some(function (z) { return Math.abs(x - z) <= 6; }); }); }); }); if (!low.length) return;
+    o.a0 = o.a; o.n0 = o.n; o.e0 = o.e; o.on = new Uint8Array(o.on); low.forEach(function (g) { g.px.forEach(function (i) { o.on[i] = 0; }); }); omrMeasure(P, o); o.g = null; o.cut = 1;
+  });
+  return rows.map(function (o) {
+    var a = o.a, n = o.n, back = false;
+    if (o.cut && max(a) < .02 && max(n) < .1) { a = o.a0; n = o.n0; back = true; }   // 꼬리를 지우니 아무것도 없으면 원래대로 두고 확인
+    var by = function (z) { return [0, 1, 2, 3, 4].sort(function (p, q) { return z[q] - z[p]; }); }, A = by(a), N = by(n), a1 = a[A[0]], a2 = a[A[1]], c1 = A[0], pick = [], ok = false, why = '';
+    if (a1 >= .02) {
+      var k2 = a2 / a1, two = a2 >= .05;
+      if (two && k2 >= .6) { pick = [0, 1, 2, 3, 4].filter(function (c) { return a[c] >= a1 * .6; }); ok = true; }
+      else if (two && k2 >= .3) { pick = k2 >= .42 ? [A[0], A[1]] : [c1]; why = '두 칸'; }
+      else { pick = [c1]; ok = true; }
+      if (pick.length === 1 && a1 < .3) {
+        if (N[0] !== c1 && n[N[0]] > 1.6 * n[c1]) { if (a1 < .08 && o.e[N[0]] >= .7) { pick = [N[0]]; ok = a1 < .04; } else ok = false; if (!ok) why = '흐림'; }
+        else if (n[c1] < .12) { ok = false; why = '흐림'; }
+      }
+      if (ok && a1 < .45) {      // 안은 비었는데 자국이 많은 칸이 또 있음 (동그라미로 둘러쌌으면 그것도 고른 것)
+        var o2 = [0, 1, 2, 3, 4].filter(function (c) { return pick.indexOf(c) < 0 && n[c] >= .3 && n[c] >= .5 * n[pick[0]] && o.e[c] >= .38; });
+        if (o2.length) { pick = pick.concat(o2.filter(function (c) { return o.e[c] >= .6; })); ok = false; why = '두 칸'; }
+      }
+    } else if (n[N[0]] >= .25) {
+      pick = [N[0]]; var vg = omrGroups(P, o).slice().sort(function (p, q) { return q.num[N[0]] - p.num[N[0]]; })[0];      // 동그라미 안은 비었지만, 칸을 둘러싼 동그라미나 바로 위에 찍은 ✓
+      ok = n[N[1]] <= .45 * n[N[0]] && (o.e[N[0]] >= .7 || n[N[0]] >= .35 && !!vg && vg.two >= .3); if (!ok) why = '칸 밖';
+    } else if (n[N[0]] < .06) ok = true;      // 자국이 하나도 없음 = 빈칸
+    else { why = '흐림'; pick = [N[0]]; }
+    if (back) { ok = false; why = '꼬리'; }
+    return {q: o.q, p: pick.map(function (c) { return c + 1; }).sort().join(''), ok: ok, why: why, a: a, n: n, e: o.e, cut: o.cut};
+  });
+}
+// 캔버스 한 장 → {f: 양식, rot: 바로 세우려면 (1 = 왼쪽으로 90°, 2 = 180°, 3 = 오른쪽으로 90°), q: {문항: '3' · '45' · '' 빈칸 · '3?까닭' 확인}} · 이 답안지가 아니면 null
+function omrRead(c) {
+  const w = c.width, h = c.height, d = c.getContext('2d').getImageData(0, 0, w, h).data, n = w * h, ink = new Uint8Array(n), red = new Uint8Array(n), hist = new Int32Array(256);
+  let nr = 0, bg = 0;
+  for(let i = 0, j = 0; i < n; i++, j += 4) { const r = d[j], g = d[j + 1], b = d[j + 2], v = 255 - ((r * 77 + g * 150 + b * 29) >> 8); ink[i] = v; hist[v]++; if(r - (g > b ? g : b) > 55) { red[i] = 1; nr++; } }
+  for(let s = hist[0]; s < n / 2; s += hist[++bg]);      // 종이 바탕의 진하기 (사진처럼 바탕이 어두우면 그만큼 뺌)
+  if(bg > 100) return null;
+  if(bg > 2) for(let i = 0; i < n; i++) ink[i] = ink[i] > bg ? ink[i] - bg : 0;
+  const P = omrFind(ink, w, h), b = P.list[0]; if(!b || b.bar < 50) return null;
+  const f = omrFit(P, b); if(f.used / f.tot < .7 || f.rms > 1.2) return null;
+  const sets = b.f === 'ns' ? [[0, 1]] : [[0], [1]], read = function(a){ return sets.map(function(ix){ return omrPick(omrCells(a, w, h, OMR_F[b.f], f.A, ix)); }); };
+  let rows = read(ink);
+  if(nr > n * .0003) {      // 빨간 펜 채점 표시는 지우고 재기 — 지우니 빈칸이 된 줄은 학생이 빨간 펜으로 답했을 수 있어 확인으로
+    const a = new Uint8Array(ink), was = rows;
+    for(let y = 2; y < h - 2; y++) for(let x = 2; x < w - 2; x++) if(red[y * w + x]) for(let j = -2; j <= 2; j++) a.fill(0, (y + j) * w + x - 2, (y + j) * w + x + 3);
+    rows = read(a); rows.forEach(function(s, k){ s.forEach(function(r, i){ if(!r.p && was[k][i].p) { r.p = was[k][i].p; r.ok = false; r.why = '빨간 펜'; } }); });
+  }
+  const q = {}; let two = 0, any = 0;
+  rows.forEach(function(s, k){ s.forEach(function(r){ q[r.q] = r.ok ? r.p : r.p + '?' + r.why; if(!k) { if(r.p) any++; if(r.p.length > 1) two++; } }); });
+  if(two > rows[0].length * .4) return null;      // 여기저기 두 칸씩 칠한 것으로 나오면 잘못 잰 것 → 재지 않은 것으로
+  return {f: b.f, rot: b.rot, q: q, none: !any};
+}
+
+/* ── 숙제 채점에서 칸 재기 쓰기 ── */
+const OMR_SUBJ = {rc: '수능토플독해', ns: '내신기출'};      // 양식 → 그 답안지를 쓰는 성적 과목
+const OMR_WHY = {'두 칸': '두 칸에 자국이 있어요', '흐림': '표시가 흐려요', '칸 밖': '칸 밖에 표시했어요', '꼬리': '아랫줄 표시와 겹쳐 보여요', '빨간 펜': '빨간 펜으로만 표시했어요'};
+// 채점 규칙에 덧붙이는 말 (서버의 AI에게)
+const GRADE_STRIP = '쪽 맨 위에 「칸 판독」 줄이 있으면 앱이 칸의 진하기를 재서 적은 학생의 답: 객관식은 칸을 다시 읽지 말고 그 번호를 그대로 read에 적어 정답과 비교함. 「빈칸」은 답을 안 쓴 문항이라 오답. 「?」인 문항만 칸을 직접 보고 읽고, 확신 없음으로 표시함.';
+const GRADE_PRE = '서술형에서 문장의 앞부분이나 끝부분만 없고 나머지가 정답과 같으면, 그 말이 문제지에 인쇄되어 있었을 수 있으니 확신 없음으로 표시하고 note에 적음.';
+function omrPart(f, parts) { return (parts || []).find(function(p){ return p.subj === OMR_SUBJ[f]; }) || null; }
+function omrIsPart(p) { return !!p && (p.subj === OMR_SUBJ.rc || p.subj === OMR_SUBJ.ns); }
+function omrHas(parts) { return (parts || []).some(omrIsPart); }
+function omrCir(v) { return String(v || '').split('').map(function(x){ return '①②③④⑤'.charAt(+x - 1); }).join(', '); }
+function gradeTurn(c, rot) {
+  if(!rot) return c;
+  const o = document.createElement('canvas'), side = rot % 2, x = o.getContext('2d'); o.width = side ? c.height : c.width; o.height = side ? c.width : c.height;
+  x.translate(o.width / 2, o.height / 2); x.rotate(rot === 1 ? -Math.PI / 2 : rot === 2 ? Math.PI : Math.PI / 2); x.drawImage(c, -c.width / 2, -c.height / 2);
+  c.width = c.height = 0; return o;
+}
+// 잰 번호를 쪽 맨 위 흰 띠에 적음 — AI는 이 번호로 비교하고, 선생님은 사진에서 바로 맞춰 봄
+function gradeStrip(c, m, parts) {
+  const p = omrPart(m.f, parts), t = p ? gradeKeyItems_(p.key).filter(function(k){ return gradePicks_(k.a) && m.q[k.nq] !== undefined; }).map(function(k){ const v = m.q[k.nq]; return k.q + '번 ' + (v.indexOf('?') >= 0 ? '?' : v ? omrCir(v).replace(/, /g, '') : /^쪽지/.test(k.nq) ? '?' : '빈칸'); }) : [];
+  if(!t.length) return c;
+  const per = 10, fs = Math.round(c.width / 62), lh = Math.round(fs * 1.5), H = lh * Math.ceil(t.length / per) + Math.round(fs * .8), o = document.createElement('canvas'), x = o.getContext('2d'), w0 = fs * 5, cw = (c.width - w0 - fs) / per;
+  o.width = c.width; o.height = c.height + H; x.fillStyle = '#fff'; x.fillRect(0, 0, o.width, o.height); x.drawImage(c, 0, H);
+  x.fillStyle = '#e8f0fe'; x.fillRect(0, 0, o.width, H - 3); x.fillStyle = '#174ea6'; x.textBaseline = 'middle'; x.font = 'bold ' + fs + 'px "Malgun Gothic","Apple SD Gothic Neo","Noto Sans KR",sans-serif';
+  x.fillText('칸 판독', fs * .6, lh * .5 + fs * .4);
+  t.forEach(function(s, i){ x.fillText(s, w0 + (i % per) * cw, (Math.floor(i / per) + .5) * lh + fs * .4); });
+  c.width = c.height = 0; return o;
+}
+function gradeFinish(c, i) {
+  if(!gn || !gn.omr) return gradeJpeg(c);
+  let m = null; try { m = omrRead(c); } catch(e) { m = null; }
+  if(m) { c = gradeStrip(gradeTurn(c, m.rot), m, gn.parts); m.rot = 0; }
+  gn.omr[i] = m || 0;      // 0 = 이 답안지가 아님(또는 못 잼)
+  return gradeJpeg(c);
+}
+// 잰 값은 이 기기에 기억 (최근 15묶음) — 다른 기기에서는 확인 화면을 열 때 사진으로 다시 잼
+function gradeOmrKept(id, n) { try { const k = JSON.parse(localStorage.getItem('emax_omr|' + id) || 'null'); return k && k.v === 1 && k.n === n ? k.p : null; } catch(e) { return null; } }
+function gradeOmrKeep(id, map, n) {
+  try {
+    for(let i = 0; i < n; i++) if(map[i] === undefined) return;
+    localStorage.setItem('emax_omr|' + id, JSON.stringify({v: 1, n: n, p: map}));
+    const log = (JSON.parse(localStorage.getItem('emax_omr_list') || '[]') || []).filter(function(x){ return x !== id; }).concat(id);
+    log.splice(0, Math.max(0, log.length - 15)).forEach(function(x){ localStorage.removeItem('emax_omr|' + x); });
+    localStorage.setItem('emax_omr_list', JSON.stringify(log));
+  } catch(e) { /* 저장 공간이 없으면 다시 재면 됨 */ }
+}
+// 잰 번호를 그 쪽의 답에 넣음 — 정답이 번호인 문항만. 이름과 서술형은 AI가 읽은 대로
+function gradeOmrApply(job, map, passign) {
+  const parts = gradeParts_(job);
+  (job.pages || []).forEach(function(pg, i){
+    const r = pg && pg.st === 'ok' ? pg.res : null, m = map[i]; if(!r) return;
+    const p = m ? omrPart(m.f, parts) : parts.find(function(x){ return x.id === (passign[i] || (parts.length === 1 ? x.id : r.part)); });
+    if(m && !p) { if(!passign[i]) passign[i] = 'none'; return; }      // 이번에 채점하지 않는 답안지
+    if(!omrIsPart(p)) return;
+    if(m) { r.upside_down = false; if(!passign[i] && parts.length > 1 && r.part !== p.id) passign[i] = p.id; if(passign[i] && passign[i] !== p.id) return; }      // 양식을 보고 숙제를 바로잡음 (선생님이 고른 것이 먼저)
+    const had = {}, put = {}; (r.items || []).forEach(function(it){ had[gradeNormQ_(it.q)] = it; });
+    gradeKeyItems_(p.key).forEach(function(k){
+      const kp = gradePicks_(k.a), ai = had[k.nq], v = m ? m.q[k.nq] : undefined; if(!kp || (m && v === undefined)) return;
+      if(!m) { if(ai) put[k.nq] = Object.assign({}, ai, {sure: false, note: '칸을 재지 못해 AI가 읽은 번호예요'}); return; }
+      const cut = v.indexOf('?'), val = cut < 0 ? v : v.slice(0, cut), why = cut < 0 ? '' : v.slice(cut + 1), ap = ai ? gradePicks_(ai.read) : '', diff = ap && ap !== val.split('').join(',') ? ' · AI는 ' + omrCir(ap.replace(/,/g, '')) + '로 읽음' : '';
+      const it = {q: k.q, read: omrCir(val), correct: !!val && val.split('').join(',') === kp, sure: true, note: '', m: 1};
+      if(cut >= 0) { it.sure = false; it.note = (OMR_WHY[why] || '또렷하지 않아요') + diff; }
+      else if(!val) { if(m.none) { it.sure = false; it.note = '이 쪽에는 표시가 하나도 없어요'; } else if(ap) { it.sure = false; it.note = '칸은 비어 있어요' + diff; } }
+      else if(val.length > kp.split(',').length) { it.sure = false; it.note = '두 칸에 표시했어요 — 지운 자국인지 봐 주세요'; }
+      put[k.nq] = it;
+    });
+    r.items = (r.items || []).filter(function(it){ return !put[gradeNormQ_(it.q)]; }).concat(Object.keys(put).map(function(q){ return put[q]; }));
+  });
+}
+// 확인 화면을 열면: 쪽 사진을 받아 칸을 재고, 다 재면 점수를 바로잡음
+async function gradeOmrRun() {
+  const v = gv, n = (v.job.pages || []).length; if(!n || !omrHas(gradeParts_(v.job))) return;
+  const keep = gradeOmrKept(v.id, n); v.omr = {n: 0, total: n, done: false, map: keep || {}};
+  if(!keep) {
+    renderGradeReview();
+    let at = 0; const work = async function(){
+      while(at < n && gv === v) { const i = at++; try { await gradeRvImg(i); } catch(e) { /* 사진을 못 받은 쪽은 재지 못한 쪽으로 */ } v.omr.n++; const el = document.getElementById('grv-omr-n'), b = document.getElementById('grv-save'); if(el) el.textContent = v.omr.n + '/' + n; if(b && !v.omr.done) b.textContent = '칸 재는 중 ' + v.omr.n + '/' + n; }
+    };
+    await Promise.all([work(), work(), work(), work()]); if(gv !== v) return;
+    gradeOmrKeep(v.id, v.omr.map, n);
+  }
+  gradeOmrApply(v.job, v.omr.map, v.passign); v.omr.done = true;
+  const j = gradeJobs.find(function(x){ return x.id === v.id; }); if(j && j['상태'] === '확인 대기') { j['요약'] = gradeSummary_(v.job, v.assign, v.toggles, v.passign).text; gradeRefreshViews(); }
+  renderGradeReview();
+}
+function gradeCanvas(b64) {
+  return new Promise(function(res, rej){ const im = new Image(); im.onload = function(){ const c = document.createElement('canvas'), x = c.getContext('2d'); c.width = im.naturalWidth; c.height = im.naturalHeight; x.drawImage(im, 0, 0); res(c); }; im.onerror = function(){ rej(new Error('사진을 열지 못했어요')); }; im.src = 'data:image/jpeg;base64,' + b64; });
+}
+// 쪽 사진 하나 (한 번만 받음) — 답안지면 칸을 재고, 누워 있으면 바로 세워 보여 줌
+function gradeRvImg(i) {
+  const v = gv; v.imgP = v.imgP || {}; if(v.imgP[i]) return v.imgP[i];
+  return v.imgP[i] = jsonpFetch(gasUrl + '?action=gradeImg&id=' + encodeURIComponent(v.id) + '&p=' + i, 60000).then(async function(r){
+    if(!r || !r.ok) throw new Error('사진을 불러오지 못했어요');
+    let b64 = r.b64, m = v.omr ? v.omr.map[i] : 0;
+    if(m === undefined || m && m.rot) {
+      const c = await gradeCanvas(b64);
+      if(m === undefined) { try { m = omrRead(c); } catch(e) { m = null; } v.omr.map[i] = m || 0; }
+      if(m && m.rot) b64 = gradeJpeg(gradeTurn(c, m.rot)); else c.width = c.height = 0;
+    }
+    v.imgs[i] = b64; return b64;
+  }).catch(function(e){ delete v.imgP[i]; throw e; });
+}
+
 // 쪽을 차례로 만들어 3개씩 동시에 올림 (only: 이 쪽 번호들만 다시)
 async function gradeUploadPages(id, files, onProg, only) {
   let idx = 0;
@@ -13661,8 +14016,8 @@ async function gradeUploadPages(id, files, onProg, only) {
   for(const f of files) {
     if(f.kind === 'pdf') {
       const doc = f.doc || (f.doc = await gradePdfDoc(f.file));
-      for(let n = 1; n <= doc.numPages; n++) await queue(idx++, function(){ return gradeRenderPdfPage(doc, n); });
-    } else await queue(idx++, function(){ return gradeRenderImage(f.file); });
+      for(let n = 1; n <= doc.numPages; n++) { const i = idx++; await queue(i, function(){ return gradeRenderPdfPage(doc, n, i); }); }
+    } else { const i = idx++; await queue(i, function(){ return gradeRenderImage(f.file, i); }); }
   }
   await Promise.all(Array.from(inflight));
   return failed;
@@ -13693,7 +14048,8 @@ async function gradeGo() {
   gn.busy = true; gn.prog = '채점 준비 중…'; renderGradeNew();
   const id = newId('G'), al = gradeAliases(), total = gn.pages;
   const roster = getStudents(gn.cls).map(function(s){ return {sid: s.id, name: s.name, alias: al[s.id] || []}; });
-  const parts = sel.map(function(t){ return {id: t.k, k: t.k, name: t.name, label: lab, subj: t.subj || '', hw: t.hw || '', rules: GRADE_ONE + (t.rules ? ' ' + t.rules : '') + (gradeQzType(t) ? ' ' + (gradeQzOn(t, lab) ? GRADE_QZ_ON : GRADE_QZ_OFF) : ''), key: gradePartKey(t, lab)}; });
+  const parts = sel.map(function(t){ return {id: t.k, k: t.k, name: t.name, label: lab, subj: t.subj || '', hw: t.hw || '', rules: GRADE_ONE + (t.rules ? ' ' + t.rules : '') + (gradeQzType(t) ? ' ' + (gradeQzOn(t, lab) ? GRADE_QZ_ON : GRADE_QZ_OFF) : '') + (omrIsPart(t) ? ' ' + GRADE_STRIP : '') + (t.subj === OMR_SUBJ.ns ? ' ' + GRADE_PRE : ''), key: gradePartKey(t, lab)}; });
+  gn.parts = parts; gn.omr = omrHas(parts) ? {} : null;
   try {
     const c = await postJson({action: 'gradeCreate', job: {id: id, track: currentClass, cls: gn.cls, label: lab, date: gn.date, model: gradeModel(), scoring: gradeScoring(), parts: parts, roster: roster, n: total}});
     if(!c || !c.ok) throw new Error(c && c.error || '채점을 만들지 못했어요');
@@ -13706,6 +14062,7 @@ async function gradeGo() {
     let st = await postJson({action: 'gradeStart', id: id});
     if(st && !st.ok && st.missing && st.missing.length) { await gradeUploadPages(id, gn.files, prog, st.missing); st = await postJson({action: 'gradeStart', id: id}); }
     if(!st || !st.ok) throw new Error(st && st.error || '채점을 시작하지 못했어요');
+    if(gn.omr) gradeOmrKeep(id, gn.omr, total);
     gradeSetLast('ks', sel.map(function(t){ return t.k; }).join(',')); gradeSetLast('lab', lab);
     const j = gradeJobs.find(function(x){ return x.id === id; }); if(j) j['상태'] = '채점 대기';
     gn.busy = false;
@@ -13822,7 +14179,7 @@ function renderGradeSettings() {
     + '<li>PC에서 Apps Script 편집기 → 왼쪽 ⚙ <b>프로젝트 설정</b> → 맨 아래 <b>스크립트 속성</b> → <code>ANTHROPIC_API_KEY</code> 값에 만든 키 (이미 있으면 <b>수정</b>을 눌러 값만 바꾸기) → <b>스크립트 속성 저장</b></li>'
     + '<li>여기서 <b>연결 확인</b> → 멈춘 채점은 그 줄의 <b>다시 시도</b></li></ol><div class="gr-dim">키는 서버(스크립트 속성)에만 있고 앱·코드에는 들어가지 않아요.</div></details></div>';
   h += '<div class="gs-sec"><div class="gs-h">🤖 채점 모델</div><div class="gr-chips">' + GRADE_MODELS.map(function(m){ return gradeChip(m.name + ' <span>' + m.note + '</span>', m.id === gs.model, "gs.model='" + m.id + "';renderGradeSettings()"); }).join('') + '</div></div>';
-  h += '<div class="gs-sec"><div class="gs-h">📏 기본 규칙</div><div class="gr-dim">철자는 정확해야 정답 · 대소문자와 끝 마침표는 따지지 않음 · 문장 답은 뜻과 그 문항이 보는 문법이 맞아야 정답 · (1)(2)로 나뉜 문항도 한 문항, 모두 맞아야 정답 (부분 점수 없음) · 선생님 채점 표시는 무시. 숙제마다 규칙을 적으면 그게 먼저예요.</div>'
+  h += '<div class="gs-sec"><div class="gs-h">📏 기본 규칙</div><div class="gr-dim">' + (currentClass === 'KG6' ? '답안지(Reading Core · 내신기출)의 번호는 앱이 칸의 진하기를 재서 읽고, AI는 이름과 서술형을 읽어요 · ' : '') + '철자는 정확해야 정답 · 대소문자와 끝 마침표는 따지지 않음 · 문장 답은 뜻과 그 문항이 보는 문법이 맞아야 정답 · (1)(2)로 나뉜 문항도 한 문항, 모두 맞아야 정답 (부분 점수 없음) · 선생님 채점 표시는 무시. 숙제마다 규칙을 적으면 그게 먼저예요.</div>'
     + (currentClass === 'KG6' ? '<div class="gr-dim" style="margin-top:6px"><b>총점</b> — 문법시험 n/15 · Reading Core n/8, 독해 쪽지시험이 있는 주는 n/13 · 내신기출은 그 회차 정답지의 문항 수</div>' : '') + '</div>';
   h += '<div class="gs-sec"><div class="gs-h">🧮 100점 환산 <span class="gr-dim">' + cfg().label + '</span></div><div class="gr-chips">'
     + gradeChip('버림 <span>15문항 중 7개 → 46</span>', gs.scoring === 'floor', "gs.scoring='floor';renderGradeSettings()")
@@ -13867,7 +14224,7 @@ async function gradeSaveSettings() {
 let gv = null;
 async function openGradeReview(id) {
   closeModal('modal-grade');
-  gv = {id: id, job: null, assign: {}, passign: {}, toggles: {}, sel: '', imgs: {}, loading: {}, rot: {}, dirty: false, busy: false, zoom: false};
+  gv = {id: id, job: null, assign: {}, passign: {}, toggles: {}, sel: '', imgs: {}, imgP: {}, loading: {}, rot: {}, omr: null, dirty: false, busy: false, zoom: false};
   document.getElementById('modal-grade-rv').classList.add('open');
   document.getElementById('grv-title').textContent = '채점 결과 불러오는 중…';
   document.getElementById('grv-sub').textContent = '';
@@ -13878,7 +14235,8 @@ async function openGradeReview(id) {
     if(!r || !r.ok) throw new Error(gradeOldServer(r) ? '서버를 아직 업데이트하지 않았어요' : (r && r.error || '채점 결과를 불러오지 못했어요'));
     if(!gv || gv.id !== id) return;
     gv.job = r.job; gv.assign = Object.assign({}, r.job.assign || {}); gv.toggles = Object.assign({}, r.job.toggles || {}); gv.passign = Object.assign({}, r.job.passign || {});
-    renderGradeReview();
+    if(omrHas(gradeParts_(gv.job))) gradeOmrRun().catch(function(e){ if(gv && gv.id === id) { if(gv.omr) gv.omr.done = true; renderGradeReview(); showToast('칸을 재지 못했어요: ' + e.message, 'e'); } });
+    else renderGradeReview();
   } catch(e) {
     document.getElementById('grv-title').textContent = '채점 결과';
     document.getElementById('grv-body').innerHTML = '<div class="aiv-msg">' + escHtml(e.message) + '</div>';
@@ -13914,9 +14272,20 @@ function gradeRvAcceptAll(owner) {
   g.list.forEach(function(x){ x.rows.forEach(function(r){ if(r.flag || (r.read == null && !r.set)) gv.toggles[owner + '|' + x.pid + '|' + r.nq] = r.ok; }); });
   gv.dirty = true; renderGradeReview();
 }
+// 쪽을 다른 학생에게 옮길 때, 그 쪽에서 이미 고친 ○×도 같이 옮김 (예전에는 옮기면 사라졌음)
+function gradeRvMove(pages, change) {
+  const had = {}, one = gradeParts_(gv.job).length === 1;
+  gradeRvGroups().forEach(function(g){ g.list.forEach(function(x){ x.rows.forEach(function(r){
+    if(!r.set || !(r.p >= 0 ? pages.indexOf(r.p) >= 0 : x.pages.every(function(i){ return pages.indexOf(i) >= 0; }))) return;
+    had[x.pid + '|' + r.nq] = r.ok; delete gv.toggles[g.owner + '|' + x.pid + '|' + r.nq]; if(one) delete gv.toggles[g.owner + '|' + r.nq];
+  }); }); });
+  change();
+  const to = Object.keys(had).length ? gradeRvGroups().find(function(g){ return g.owner !== 'skip' && g.pages.indexOf(pages[0]) >= 0; }) : null;
+  if(to) Object.keys(had).forEach(function(k){ const t = to.owner + '|' + k; if(gv.toggles[t] === undefined) gv.toggles[t] = had[k]; });
+}
 function gradeRvAssign(i, sid) {
   if(!gv) return;
-  if(sid) gv.assign[i] = sid; else delete gv.assign[i];
+  gradeRvMove([i], function(){ if(sid) gv.assign[i] = sid; else delete gv.assign[i]; });
   gv.dirty = true; renderGradeReview();
 }
 function gradeRvPart(i, pid) {
@@ -13944,7 +14313,7 @@ async function gradeRvRepage(i) {
 function gradeRvAssignGroup(owner, sid) {
   if(!gv || !sid) return;
   const g = gradeRvGroups().find(function(x){ return x.owner === owner; }); if(!g) return;
-  g.pages.forEach(function(i){ gv.assign[i] = sid; });
+  gradeRvMove(g.pages.slice(), function(){ g.pages.forEach(function(i){ gv.assign[i] = sid; }); });
   gv.sel = sid === 'skip' ? '' : 'sid:' + sid;
   gv.dirty = true; renderGradeReview();
 }
@@ -13979,7 +14348,7 @@ function gradeRvRowsHtml(g, x) {
 }
 function gradeRvDetailHtml(g, inline) {
   const job = gv.job, unk = !g.sid && g.owner !== 'skip', multi = gradeParts_(job).length > 1, one = g.list.length === 1 && !multi ? g.list[0] : null;
-  const accept = g.unsure || g.missing ? '<button class="btn btn-ghost btn-sm" onclick="gradeRvAcceptAll(decodeURIComponent(\'' + gradeRvEnc(g.owner) + '\'))">노란 칸 AI대로 확인</button>' : '';
+  const accept = g.unsure || g.missing ? '<button class="btn btn-ghost btn-sm" onclick="gradeRvAcceptAll(decodeURIComponent(\'' + gradeRvEnc(g.owner) + '\'))">노란 칸 이대로 확인</button>' : '';
   let h = inline ? (accept ? '<div class="grv-dh">' + accept + '</div>' : '')
     : '<div class="grv-dh"><b>' + escHtml(g.owner === 'skip' ? '채점 안 하는 쪽' : unk ? '이름 못 찾음' + (g.name ? ' — “' + g.name + '”' : '') : g.name) + '</b>'
     + (one ? '<span class="grv-big">' + one.score + '점</span><span class="gr-dim">' + one.right + '/' + one.total + '</span>' : '') + accept + '</div>';
@@ -14011,10 +14380,10 @@ function gradeRvLoadImgs(pages) {
     if(!gv || gv.imgs[i] || gv.loading[i]) return;
     gv.loading[i] = true;
     const id = gv.id;
-    jsonpFetch(gasUrl + '?action=gradeImg&id=' + encodeURIComponent(id) + '&p=' + i, 60000).then(function(r){
+    gradeRvImg(i).then(function(b64){
       if(!gv || gv.id !== id) return;
       gv.loading[i] = false;
-      if(r && r.ok) { gv.imgs[i] = r.b64; const el = document.getElementById('grv-img-' + i); if(el) el.innerHTML = '<img src="data:image/jpeg;base64,' + r.b64 + '" alt="' + (i + 1) + '쪽">'; }
+      const el = document.getElementById('grv-img-' + i); if(el) el.innerHTML = '<img src="data:image/jpeg;base64,' + b64 + '" alt="' + (i + 1) + '쪽">';
     }).catch(function(){ if(gv) gv.loading[i] = false; });
   });
 }
@@ -14034,12 +14403,18 @@ function renderGradeReview() {
     : '평균 <b>' + sum.avg + '점</b>';
   let h = '<div class="grv-sum"><b>' + named.length + '명</b> 채점 · ' + (multi ? '' : avgHtml + ' · ') + (check ? '<span class="grv-flag">확인할 칸 ' + check + '</span>' : '확인할 칸 없음 ✓')
     + (multi && avgHtml ? '<div class="grv-chips" style="display:flex;margin-top:6px">' + avgHtml + '</div>' : '') + '</div>'
-    + '<div class="grv-legend"><span class="gi-dot"></span>노란 칸 = AI가 확신하지 못한 답 · 칸을 누르면 ✓/✗가 바뀌어요</div>';
+    + (gv.omr && !gv.omr.done ? '<div class="grv-omr">📏 객관식 칸의 진하기를 재는 중… <b id="grv-omr-n">' + gv.omr.n + '/' + gv.omr.total + '</b>쪽 — 끝나면 점수가 바로잡혀요</div>' : '')
+    + '<div class="grv-legend"><span class="gi-dot"></span>노란 칸 = 또렷하지 않아 확인이 필요한 답 · 칸을 누르면 ✓/✗가 바뀌어요</div>'
+    + (gv.omr && gv.omr.done ? '<div class="grv-legend">📏 객관식은 앱이 칸을 재서 읽었어요. 서술형은 AI가 채점한 것이라 글씨와 한 번 맞춰 보시면 더 정확해요.</div>' : '');
+  const noOmr = gv.omr && gv.omr.done ? groups.reduce(function(a, g){ return g.owner === 'skip' ? a : a.concat(g.pages.filter(function(i){ return !gv.omr.map[i] && omrIsPart(parts.find(function(p){ return p.id === g.pp[i]; })); })); }, []).sort(function(a, b){ return a - b; }) : [];
+  if(noOmr.length) h += '<div class="grv-card warn">📏 칸을 재지 못한 쪽 ' + noOmr.length + '개 (' + noOmr.map(function(i){ return i + 1; }).join(', ') + '쪽) — 번호를 AI가 읽은 쪽이라 노란 칸을 사진과 맞춰 주세요</div>';
   unk.forEach(function(g){
     const one = !multi && g.list[0];
+    const lack = multi && g.list.length ? named.filter(function(x){ return g.list.every(function(l){ return !x.list.some(function(y){ return y.pid === l.pid; }); }); }) : [];   // 이 쪽의 숙제가 아직 없는 학생
     h += '<div class="grv-card unk' + (gv.sel === g.owner ? ' on' : '') + '"><div><b>🔎 이름을 못 찾은 쪽</b> — ' + (g.name ? '“' + escHtml(g.name) + '”' : '이름 없음') + ' · ' + g.pages.map(function(i){ return i + 1; }).join(', ') + '쪽'
       + (one ? ' · <b>' + one.score + '점</b> <span class="gr-dim">(' + one.right + '/' + one.total + (one.unsure ? ' · 확인 ' + one.unsure : '') + ')</span>' : '') + '</div>'
       + (multi && (g.list.length || g.unpart.length) ? '<div style="margin-top:4px">' + gradeRvChips(g) + '</div>' : '')
+      + (lack.length && lack.length < 4 ? '<div class="gr-dim">이 숙제가 아직 없는 학생: ' + lack.map(function(x){ return '<button class="btn btn-ghost btn-sm" onclick="gradeRvAssignGroup(decodeURIComponent(\'' + gradeRvEnc(g.owner) + '\'),decodeURIComponent(\'' + gradeRvEnc(x.sid) + '\'))">' + escHtml(x.name) + ' 것으로</button>'; }).join(' ') + '</div>' : '')
       + '<div class="gr-dim">누구 숙제인지 고르면 그 학생 점수로 들어가요' + (g.name ? ' — 다음부터 “' + escHtml(g.name) + '”은 이 학생으로 알아봐요' : '') + '</div>'
       + '<div class="grv-unk-acts"><select class="fi fi-sm" onchange="gradeRvAssignGroup(decodeURIComponent(\'' + gradeRvEnc(g.owner) + '\'),this.value)">' + gradeRvOwnerOptions('') + '</select>'
       + '<button class="btn btn-ghost btn-sm" onclick="gradeRvSel(decodeURIComponent(\'' + gradeRvEnc(g.owner) + '\'))">쪽 보기</button></div>'
@@ -14067,7 +14442,7 @@ function renderGradeReview() {
   body.scrollTop = st;
   document.getElementById('grv-foot').innerHTML = '<span class="gr-dim" style="flex:1">' + (gv.dirty ? '고친 내용 있음' : '') + '</span>'
     + (job.saved ? '' : '<button class="btn btn-ghost btn-sm" onclick="gradeDeleteFromReview()">지우기</button>')
-    + '<button class="btn btn-primary" id="grv-save" onclick="gradeRvCommit()"' + (gv.busy ? ' disabled' : '') + '>' + (gv.busy ? '저장 중…' : (job.saved ? '다시 저장' : '성적에 저장') + ' (' + named.length + '명)') + '</button>';
+    + '<button class="btn btn-primary" id="grv-save" onclick="gradeRvCommit()"' + (gv.busy || gv.omr && !gv.omr.done ? ' disabled' : '') + '>' + (gv.busy ? '저장 중…' : gv.omr && !gv.omr.done ? '칸 재는 중 ' + gv.omr.n + '/' + gv.omr.total : (job.saved ? '다시 저장' : '성적에 저장') + ' (' + named.length + '명)') + '</button>';
   if(sel) gradeRvLoadImgs(sel.pages);
 }
 function gradeDeleteFromReview() { if(!gv) return; const id = gv.id; gv.dirty = false; gradeRvClose(); gradeDelete(id); }
@@ -14108,6 +14483,7 @@ function gradeCardHtml(s) {
 }
 async function gradeRvCommit() {
   if(!gv || !gv.job || gv.busy) return;
+  if(gv.omr && !gv.omr.done) { showToast('객관식 칸을 재는 중이에요 — 끝나면 저장할 수 있어요', 'e'); return; }
   const job = gv.job, parts = gradeParts_(job), pmap = {}, sw = scoreWeekFor(job.cls, job.date);
   parts.forEach(function(p){ pmap[p.id] = p; });
   if(sw.block) { showToast(sw.block, 'e'); return; }
@@ -14127,7 +14503,7 @@ async function gradeRvCommit() {
     return '· ' + p.name + ' → ' + [p.subj ? '성적 ' + gradeSubjLabel(p.subj) : '', p.hw ? '숙제 ' + gradeHwLabel(p.hw) : ''].filter(Boolean).join(' · ') + ' (' + n + '명)';
   }).filter(Boolean);
   const msg = [];
-  if(left) msg.push('아직 확인하지 않은 칸이 ' + left + '개 있어요 (AI가 읽은 대로 들어가요)');
+  if(left) msg.push('아직 확인하지 않은 칸이 ' + left + '개 있어요 (지금 보이는 대로 들어가요)');
   if(unk.length) msg.push('이름을 못 찾은 쪽 ' + unk.length + '묶음은 빠져요');
   if(over.length) msg.push('이미 점수가 있는 ' + over.length + '개는 새 점수로 바뀌어요: ' + over.slice(0, 6).join(', '));
   if(!confirm((msg.length ? msg.join('\n') + '\n\n' : '') + named.length + '명의 점수를 저장할까요?\n' + dests.join('\n'))) return;
@@ -14158,7 +14534,8 @@ async function gradeRvCommit() {
     }
     Object.keys(sent).forEach(function(c){ scoreSave(c, week, true); });   // 채점한 과목만 보내면 시트에서 다른 과목 점수가 지워짐 → 그 반·주 점수를 모두 같이
     gradeLearnAliases();
-    const r = await postJson({action: 'gradeSave', id: gv.id, final: true, assign: gv.assign, toggles: gv.toggles, passign: gv.passign,
+    const tg = Object.assign({}, gv.toggles); named.forEach(function(g){ g.list.forEach(function(x){ x.rows.forEach(function(r){ const k = g.owner + '|' + x.pid + '|' + r.nq; if(r.m && tg[k] === undefined) tg[k] = r.ok; }); }); });
+    const r = await postJson({action: 'gradeSave', id: gv.id, final: true, assign: gv.assign, toggles: tg, passign: gv.passign,
       scores: named.map(function(g){ return {sid: g.sid, name: g.name, parts: g.list.map(function(x){ return {pid: x.pid, score: x.score}; })}; })});
     if(!r || !r.ok) throw new Error(r && r.error || '채점 기록 저장 실패');
     const j = gradeJobs.find(function(x){ return x.id === gv.id; }); if(j) j['상태'] = '저장됨';
@@ -14272,6 +14649,14 @@ function gradeFindSid_(roster, name) {
 // 쪽들을 학생별로 묶고, 학생 안에서 숙제별로 점수 계산
 // assign: {쪽: 학생id|'skip'} · passign: {쪽: 숙제id|'none'} · toggles: {'주인|숙제id|문항': true/false}
 // 숙제는 AI가 쪽마다 고름 → 못 고른 쪽은 같은 학생의 바로 앞 쪽 숙제를 이어받음 (머리글 없는 뒷장)
+// 번호로만 답하는 문항 ('③' · '3번' · '①, ④') → '3' · '1,4' ('' = 번호만은 아님)
+function gradePicks_(s) {
+  var t = String(s == null ? '' : s).replace(/[①-⑨]/g, function (c) { return ' ' + ('①②③④⑤⑥⑦⑧⑨'.indexOf(c) + 1) + ' '; }).replace(/번/g, ' ').trim();
+  return /^[1-9](?:[\s,.·]+[1-9])*$/.test(t) ? t.split(/[\s,.·]+/).sort().join(',') : '';
+}
+// v1.48 (12/30 첫 실제 채점에서 찾음 · 서버의 같은 함수에는 아직 없음 → 서버가 적는 요약 글의 평균만 조금 다를 수 있음)
+//   ① 번호를 맞게 읽고도 ×라고 한 칸이 있어서, 번호 문항은 AI의 ○× 대신 읽은 번호와 정답을 비교
+//   ② 이름 없는 쪽은 앞 학생에게 붙이지만, 그 학생의 같은 문항이 이미 있으면 다른 학생 것 → 「이름 없음」으로 따로 (두 학생 답이 섞이지 않게)
 function gradeGroups_(job, assign, toggles, passign) {
   assign = assign || {};
   toggles = toggles || {};
@@ -14279,19 +14664,25 @@ function gradeGroups_(job, assign, toggles, passign) {
   var parts = gradeParts_(job), single = parts.length === 1 ? parts[0].id : '', pmap = {}, keys = {};
   var roster = job.roster || [], mode = job.scoring || 'floor';
   parts.forEach(function (p) {
-    var ks = gradeKeyItems_(p.key), inKey = {};
-    ks.forEach(function (k) { inKey[k.nq] = 1; });
+    var ks = gradeKeyItems_(p.key), inKey = {}, pick = {};
+    ks.forEach(function (k) { inKey[k.nq] = 1; pick[k.nq] = gradePicks_(k.a); });
     pmap[p.id] = p;
-    keys[p.id] = {items: ks, inKey: inKey, totalW: ks.reduce(function (s, k) { return s + k.w; }, 0) || 1};
+    keys[p.id] = {items: ks, inKey: inKey, pick: pick, totalW: ks.reduce(function (s, k) { return s + k.w; }, 0) || 1};
   });
   var groups = [], idx = {}, cur = null, curPart = '';
+  var again = function (r, i) {   // 이름 없는 쪽인데, 앞 학생에게 같은 숙제의 같은 문항이 이미 있나
+    if (!cur) return false;
+    var pid = passign[i] && pmap[passign[i]] ? passign[i] : single || (pmap[r.part] ? r.part : ''), gp = pid && cur.parts[pid]; if (!gp) return false;
+    var qs = (r.items || []).map(function (it) { return gradeNormQ_(it.q); }).filter(function (q) { return keys[pid].inKey[q]; });
+    return qs.length > 0 && qs.filter(function (q) { return gp.items[q]; }).length * 2 > qs.length;
+  };
   (job.pages || []).forEach(function (pg, i) {
     var r = pg && pg.st === 'ok' ? pg.res : null, owner;
     if (assign[i]) owner = assign[i] === 'skip' ? 'skip' : 'sid:' + assign[i];
     else if (r) {
       var sid = gradeFindSid_(roster, r.roster_name) || gradeFindSid_(roster, r.name_on_page);
       var nm = String(r.name_on_page || '').trim();
-      owner = sid ? 'sid:' + sid : nm ? 'unk:' + nm : (cur ? cur.owner : 'unk:');
+      owner = sid ? 'sid:' + sid : nm ? 'unk:' + nm : again(r, i) ? 'unk:#' + i : (cur ? cur.owner : 'unk:');
     } else owner = cur ? cur.owner : 'unk:';
     var g = idx[owner];
     if (!g) { g = idx[owner] = {owner: owner, pages: [], parts: {}, unpart: [], pp: {}}; groups.push(g); }
@@ -14315,15 +14706,15 @@ function gradeGroups_(job, assign, toggles, passign) {
     if (r) (r.items || []).forEach(function (it) {
       var nq = gradeNormQ_(it.q);
       if (!keys[pid].inKey[nq]) return;
-      var ex = gp.items[nq];
-      if (!ex || (!ex.sure && it.sure)) gp.items[nq] = {read: String(it.read == null ? '' : it.read), correct: !!it.correct, sure: !!it.sure, note: String(it.note || ''), p: i};
+      var ex = gp.items[nq], kp = keys[pid].pick[nq], rp = kp && gradePicks_(it.read), good = rp ? rp === kp : !!it.correct;
+      if (!ex || (!ex.sure && it.sure)) gp.items[nq] = {read: String(it.read == null ? '' : it.read), correct: good, sure: !!it.sure, note: good !== !!it.correct && it.sure ? '' : String(it.note || ''), p: i, m: !!it.m};
     });
   });
   groups.forEach(function (g) {
     var sid = g.owner.indexOf('sid:') === 0 ? g.owner.slice(4) : '';
     var st = sid ? roster.filter(function (r) { return r.sid === sid; })[0] : null;
     g.sid = st ? sid : '';
-    g.name = st ? st.name : g.owner.indexOf('unk:') === 0 ? g.owner.slice(4) : '';
+    g.name = st ? st.name : g.owner.indexOf('unk:') === 0 && g.owner.charAt(4) !== '#' ? g.owner.slice(4) : '';
     g.list = [];
     parts.forEach(function (p) {
       var gp = g.parts[p.id];
@@ -14338,7 +14729,7 @@ function gradeGroups_(job, assign, toggles, passign) {
         if (ok) { got += k.w; right++; }
         if (flag) unsure++;
         if (!it && !set) missing++;
-        return {q: k.q, nq: k.nq, a: k.a, w: k.w, read: it ? it.read : null, ok: ok, flag: flag, note: it ? it.note : '', p: it ? it.p : -1, set: set};
+        return {q: k.q, nq: k.nq, a: k.a, w: k.w, read: it ? it.read : null, ok: ok, flag: flag, note: it ? it.note : '', p: it ? it.p : -1, set: set, m: !!(it && it.m)};
       });
       g.list.push({pid: p.id, name: p.name, label: p.label, pages: gp.pages, rows: rows, right: right, total: K.items.length,
         unsure: unsure, missing: missing, score: gradeScoreOf_(got, K.totalW, mode)});
