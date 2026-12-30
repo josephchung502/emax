@@ -2784,7 +2784,7 @@ html.wg-wall .wg-panel{padding:14px;border:1px solid var(--border);border-radius
 <div class="toast" id="toast"></div>
 
 <script>
-const APP_VERSION = '1.48.0';
+const APP_VERSION = '1.48.1';
 // v1.30~ 바탕화면 위젯 화면 — 주소에 ?widget=1 (맨 아래 「바탕화면 위젯」)
 const WG = /[?&]widget=1(&|$)/.test(location.search);
 const WG_ISSUB = WG && /[?&]sub=(KG6|G5TFS)(&|$)/.test(location.search);   // 앱·위젯이 다른 반을 받아 두는 보이지 않는 작은 창
@@ -13899,6 +13899,8 @@ const OMR_SUBJ = {rc: '수능토플독해', ns: '내신기출'};      // 양식 
 const OMR_WHY = {'두 칸': '두 칸에 자국이 있어요', '흐림': '표시가 흐려요', '칸 밖': '칸 밖에 표시했어요', '꼬리': '아랫줄 표시와 겹쳐 보여요', '빨간 펜': '빨간 펜으로만 표시했어요'};
 // 채점 규칙에 덧붙이는 말 (서버의 AI에게)
 const GRADE_STRIP = '쪽 맨 위에 「칸 판독」 줄이 있으면 앱이 칸의 진하기를 재서 적은 학생의 답: 객관식은 칸을 다시 읽지 말고 그 번호를 그대로 read에 적어 정답과 비교함. 「빈칸」은 답을 안 쓴 문항이라 오답. 「?」인 문항만 칸을 직접 보고 읽고, 확신 없음으로 표시함.';
+// 12/30 첫 채점에서 AI가 dosn't → doesn't, play → plays처럼 정답에 맞춰 고쳐 읽고 맞음으로 한 칸이 있었음
+const GRADE_ASIS = '손으로 쓴 답은 학생이 쓴 글자를 그대로 read에 옮겨 적음: 틀린 철자, 빠진 s나 단어도 고치지 않고, 정답을 보고 짐작해서 채우지 않음. 옮겨 적은 것을 정답과 한 단어씩 비교하고, 한 단어라도 글씨가 확실하지 않으면 확신 없음으로 표시함.';
 const GRADE_PRE = '서술형에서 문장의 앞부분이나 끝부분만 없고 나머지가 정답과 같으면, 그 말이 문제지에 인쇄되어 있었을 수 있으니 확신 없음으로 표시하고 note에 적음.';
 function omrPart(f, parts) { return (parts || []).find(function(p){ return p.subj === OMR_SUBJ[f]; }) || null; }
 function omrIsPart(p) { return !!p && (p.subj === OMR_SUBJ.rc || p.subj === OMR_SUBJ.ns); }
@@ -14048,7 +14050,7 @@ async function gradeGo() {
   gn.busy = true; gn.prog = '채점 준비 중…'; renderGradeNew();
   const id = newId('G'), al = gradeAliases(), total = gn.pages;
   const roster = getStudents(gn.cls).map(function(s){ return {sid: s.id, name: s.name, alias: al[s.id] || []}; });
-  const parts = sel.map(function(t){ return {id: t.k, k: t.k, name: t.name, label: lab, subj: t.subj || '', hw: t.hw || '', rules: GRADE_ONE + (t.rules ? ' ' + t.rules : '') + (gradeQzType(t) ? ' ' + (gradeQzOn(t, lab) ? GRADE_QZ_ON : GRADE_QZ_OFF) : '') + (omrIsPart(t) ? ' ' + GRADE_STRIP : '') + (t.subj === OMR_SUBJ.ns ? ' ' + GRADE_PRE : ''), key: gradePartKey(t, lab)}; });
+  const parts = sel.map(function(t){ return {id: t.k, k: t.k, name: t.name, label: lab, subj: t.subj || '', hw: t.hw || '', rules: GRADE_ONE + ' ' + GRADE_ASIS + (t.rules ? ' ' + t.rules : '') + (gradeQzType(t) ? ' ' + (gradeQzOn(t, lab) ? GRADE_QZ_ON : GRADE_QZ_OFF) : '') + (omrIsPart(t) ? ' ' + GRADE_STRIP : '') + (t.subj === OMR_SUBJ.ns ? ' ' + GRADE_PRE : ''), key: gradePartKey(t, lab)}; });
   gn.parts = parts; gn.omr = omrHas(parts) ? {} : null;
   try {
     const c = await postJson({action: 'gradeCreate', job: {id: id, track: currentClass, cls: gn.cls, label: lab, date: gn.date, model: gradeModel(), scoring: gradeScoring(), parts: parts, roster: roster, n: total}});
