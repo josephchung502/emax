@@ -542,6 +542,10 @@ tr.changed td{background:rgba(79,156,249,.08)}
 .gr-kl.ok{border-color:rgba(52,211,153,.4)}
 .gr-kl-m{flex:1;min-width:0;line-height:1.5}
 .gr-okt{color:var(--green);font-weight:600}
+.gr-qz{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:7px}
+.gr-qz .gr-chip{padding:4px 11px;font-size:12.5px;min-height:32px}
+.gr-qz .btn{min-height:32px}
+@media(max-width:640px){.gr-qz>.gr-dim{flex-basis:100%}}
 .grv-chips{display:inline-flex;flex-wrap:wrap;gap:4px;vertical-align:middle}
 .grv-pc{font-size:12px;border:1px solid var(--border);border-radius:999px;padding:2px 8px;background:var(--surface2);color:var(--text2);white-space:nowrap}
 .grv-pc b{color:var(--text);font-weight:800}
@@ -2583,7 +2587,8 @@ html.wg-wall .wg-panel{padding:14px;border:1px solid var(--border);border-radius
 <div class="modal-overlay" id="modal-grade-key" onclick="if(event.target===this)closeModal('modal-grade-key')">
   <div class="modal" style="max-width:560px">
     <div class="modal-title" id="gk-title">정답지</div>
-    <div class="gr-dim" style="margin-bottom:8px">한 줄에 한 문항: <b>번호 정답</b>. 정답이 여러 개면 <b>/</b>로 (예: <code>3 has been / 's been</code>), 배점이 다르면 <code>(2점)</code>을 붙여요. 번호는 겹치지 않게 (<code>A-1</code>, <code>B-1</code>). (1)(2)로 나뉜 문항도 한 줄에 적어요 (모두 맞아야 정답, 부분 점수 없음). 표 한 줄을 통째로 채점하면 <code>표1 set - set - set - 두다</code>처럼. 맨 위 <code># 제목: …</code> 줄은 묶음에서 어느 숙제인지 알아보는 데 써요. <code># 묻는 것 3: after의 품사</code>처럼 문항이 묻는 것을 적어 두면 틀린 학생의 주별 피드백에 그 말이 들어가요.</div>
+    <div class="gr-dim" id="gk-help" style="margin-bottom:8px">한 줄에 한 문항: <b>번호 정답</b>. 정답이 여러 개면 <b>/</b>로 (예: <code>3 has been / 's been</code>), 배점이 다르면 <code>(2점)</code>을 붙여요. 번호는 겹치지 않게 (<code>A-1</code>, <code>B-1</code>). (1)(2)로 나뉜 문항도 한 줄에 적어요 (모두 맞아야 정답, 부분 점수 없음). 표 한 줄을 통째로 채점하면 <code>표1 set - set - set - 두다</code>처럼. 맨 위 <code># 제목: …</code> 줄은 묶음에서 어느 숙제인지 알아보는 데 써요. <code># 묻는 것 3: after의 품사</code>처럼 문항이 묻는 것을 적어 두면 틀린 학생의 주별 피드백에 그 말이 들어가요.</div>
+    <div class="gr-dim" id="gk-help-qz" style="margin-bottom:8px;display:none">쪽지시험 답을 1번부터 5번까지 한 줄에 하나씩 적어요 (예: <code>1 ③</code>). 서술형은 답을 그대로 적고, 답이 여러 개면 <b>/</b>로 나눠요. 저장하면 그 주 Reading Core 정답지에 쪽지1~쪽지5로 들어가서 8 + 5 = <b>13문항</b>으로 채점해요.</div>
     <label class="gr-drop sm"><input type="file" accept="image/*,application/pdf" multiple hidden onchange="gradeKeyFromFiles(this.files);this.value=''">📷 정답지·문제지 사진·PDF로 만들기<span>정답지면 옮겨 적고, 문제지면 AI가 풀어서 만들어요 (8장까지)</span></label>
     <div class="gr-prog" id="gk-note"></div>
     <textarea class="fi" id="gk-ta" rows="12" style="font-family:ui-monospace,Menlo,monospace;font-size:13px;line-height:1.6;margin-top:8px" placeholder="1 b&#10;2 went&#10;3 has been / 's been" oninput="gradeKeyCount()"></textarea>
@@ -2739,7 +2744,7 @@ html.wg-wall .wg-panel{padding:14px;border:1px solid var(--border);border-radius
 <div class="toast" id="toast"></div>
 
 <script>
-const APP_VERSION = '1.45.3';
+const APP_VERSION = '1.45.4';
 // v1.30~ 바탕화면 위젯 화면 — 주소에 ?widget=1 (맨 아래 「바탕화면 위젯」)
 const WG = /[?&]widget=1(&|$)/.test(location.search);
 const WG_ISSUB = WG && /[?&]sub=(KG6|G5TFS)(&|$)/.test(location.search);   // 앱·위젯이 다른 반을 받아 두는 보이지 않는 작은 창
@@ -11535,7 +11540,7 @@ function weeklyRules() {
   return '- 너는 대치동 eMAX 어학원 ' + (currentClass === 'KG6' ? '정요셉' : 'Joseph') + ' 선생님이다. 학부모 카톡 주별 피드백에서 아이마다 다른 부분만 쓴다. 인사, 여는 말, 금주 수업 개요, 단어시험 범위, 맺음말은 앱이 붙이므로 쓰지 않는다.\n'
   + '- 모양은 아래 그대로, 줄마다 하나씩 쓴다. \'주별피드백법\'이나 기준 문서에 적힌 예전 모양과 다르면 이 규칙을 따른다.\n• 강점: …\n• 보완이 필요한 부분: …\n' + WK_HOME + '\n• …\n>> …\n'
   + '- 선생님이 확인한 [확정 내용]과 [선생님 답]이 글의 중심이다. 거기 없는 장면·칭찬·원인·계획을 더하지 않는다. 그 밖의 기록은 사실을 확인하고 겹침을 피할 때만 본다. [학생 소개]와 [학생 기록]은 글에 그대로 옮기지 않는다.\n'
-  + '- [채점 상세]에 문법 시험이 있으면 맨 앞에 "•" 없이 한 줄을 먼저 쓴다. 예: "이번 주 문법 시험지(8품사)에서 ○○이는 10문항 중 7문항을 맞혔습니다." 다른 점수는 늘어놓지 않는다.\n'
+  + '- [채점 상세]에 문법 시험이 있으면 맨 앞에 "•" 없이 한 줄을 먼저 쓴다. 예: "이번 주 문법 시험지(8품사)에서 ○○이는 15문항 중 12문항을 맞혔습니다." 다른 점수는 늘어놓지 않는다.\n'
   + '- 강점과 보완은 개념의 이름으로 정확하게 쓴다. 보완에는 무엇을 무엇으로 헷갈렸는지까지 적는다. 예: "friendly처럼 -ly로 끝나는 형용사를 부사로 보았고, after가 전치사인지 접속사인지 구별하는 문제를 놓쳤습니다." 개념 기록이 없으면 선생님이 본 수업 모습으로 쓰고 개념 이름을 지어내지 않는다.\n'
   + '- 크게 보완할 것이 없는 학생은 "보완이 필요한 부분" 대신 "• 다음 목표: …"를 쓴다.\n'
   + '- 수업 태도가 아쉬웠다는 말(집중 부족, 산만함, 참여가 적음)은 쓰지 않는다. 필요한 연습이나 습관으로 바꿔 쓴다. 예: "문법 개념을 배울 때 설명을 듣고 바로 답해 보는 연습이 더 필요합니다."\n'
@@ -13180,6 +13185,63 @@ function gradeOneEach(text) {
   });
   return out.join('\n');
 }
+/* v1.45.4 총점 — 선생님 기준 (12/30): 문법시험 n/15 · Reading Core는 독해 쪽지시험이 없는 주 n/8, 있는 주 n/13 · 내신기출은 회차마다 달라서 그 회차 정답지의 문항 수
+   쪽지시험 정답은 그 주 Reading Core 정답지에 「쪽지1 …」 줄로 같이 둠 → 줄이 있으면 있는 주로 봄. 맡길 때 「없는 주」를 고르면 그 줄은 빼고 보냄 (안 본 반) */
+const GRADE_QZ_N = 5;
+const GRADE_QZ_ON = '이번에는 독해 쪽지 시험도 채점: 답안지 가운데 「독해 쪽지 시험」 칸(쪽지 시험지를 따로 냈으면 그 시험지)의 1~5번이 정답지의 쪽지1~쪽지5. 왼쪽 객관식 1~8번과 섞지 말고 번호를 쪽지1처럼 적음.';
+const GRADE_QZ_OFF = '답안지 가운데 「독해 쪽지 시험」 칸은 채점하지 않음 (이번에는 쪽지 시험이 없음).';
+function gradeQzType(t) { return currentClass === 'KG6' && !!t && t.subj === '수능토플독해'; }
+function gradeQzNorm(text) { return String(text || '').replace(/^(\s*(?:#\s*(?:묻는\s*것|개념)\s+)?쪽지)\s+(?=\d)/gm, '$1'); }   // 「쪽지 1 ③」 → 「쪽지1 ③」
+// 정답지 → {rc 본문 줄, qz 쪽지시험 줄, n 본문 문항 수, q 쪽지시험 문항 수}
+function gradeQzSplit(text) {
+  const a = [], b = [];
+  gradeQzNorm(text).split(/\r?\n/).forEach(function(l){ (/^\s*(?:#\s*(?:묻는\s*것|개념)\s+)?쪽지\d/.test(l) ? b : a).push(l); });
+  const rc = a.join('\n').trim(), qz = b.join('\n').trim();
+  return {rc: rc, qz: qz, n: gradeKeyItems_(rc).length, q: gradeKeyItems_(qz).length};
+}
+// 쪽지시험 창에 적은 「1 ③」 → 정답지에 넣을 「쪽지1 ③」 (답만 차례로 적어도 되고, 서술형 번호가 1부터 다시 시작하면 남은 번호로 이어 붙임)
+function gradeQzLines(text) {
+  const RE = /^(?:쪽지)?\s*(서술형|주관식)?\s*(\d+)\s*(?:번|[.):])?\s+(.+)$/, AK = /^#\s*(?:묻는\s*것|개념)\s+(?:쪽지)?\s*(서술형|주관식)?\s*(\d+)\s*[:：]\s*(.+)$/;
+  const L = gradeQzNorm(text).split(/\r?\n/).map(function(l){ return l.trim(); }).filter(Boolean), rows = L.filter(function(l){ return l.charAt(0) !== '#'; });
+  const bare = !rows.some(function(l){ return RE.test(l); }), used = {}, ess = {}, out = [];
+  rows.forEach(function(l, i){
+    const m = bare ? ['', '', i + 1, l] : l.match(RE);
+    if(!m) { if(out.length) out[out.length - 1] += ' ' + l; else out.push('쪽지1 ' + l); return; }   // 줄이 바뀐 긴 답
+    let n = +m[2];
+    if(m[1]) { while(used[n]) n++; ess[m[2]] = n; }
+    used[n] = 1; out.push('쪽지' + n + ' ' + m[3]);
+  });
+  L.forEach(function(l){ const m = l.match(AK); if(m) out.push('# 묻는 것 쪽지' + (m[1] && ess[m[2]] || +m[2]) + ': ' + m[3]); });
+  return out.join('\n');
+}
+function gradeQzShow(text) { return gradeQzNorm(text).replace(/^(\s*(?:#\s*(?:묻는\s*것|개념)\s+)?)쪽지(?=\d)/gm, '$1'); }
+function gradeQzOn(t, lab) { return gradeQzType(t) && !!gn && (gn.qz === undefined ? gradeQzSplit(gradeKeyText(t.k, lab)).q > 0 : gn.qz); }
+// 이번에 채점에 쓸 정답지 — 없는 주는 쪽지시험 줄을 빼고, 있는 주는 제목에도 적음 (따로 낸 쪽지 시험지도 이 숙제로 알아보게)
+function gradePartKey(t, lab) {
+  const v = gradeKeyText(t.k, lab); if(!gradeQzType(t)) return v;
+  if(!gradeQzOn(t, lab)) return gradeQzSplit(v).rc;
+  return gradeQzSplit(v).q ? v.replace(/^(\s*#\s*제목\s*[:：].*\S)\s*$/m, '$1 + 독해 쪽지 시험') : v;
+}
+// 문항 수가 기준과 다르면 알려 줌 (단어 · 내신기출 · 숙제는 정답지의 문항 수 그대로)
+function gradeNWarn(t, text) {
+  if(currentClass !== 'KG6' || !t || !gradeKeyItems_(text).length) return '';
+  const say = function(nm, want, n){ return n === want ? '' : nm + ' ' + want + '문항인데 정답지는 ' + n + '문항이에요'; };
+  if(gradeQzType(t)) { const x = gradeQzSplit(text); return [say('Reading Core 문제는', 8, x.n), x.q ? say('쪽지시험은', GRADE_QZ_N, x.q) : ''].filter(Boolean).join(' · '); }
+  return t.subj === '문법시험' ? say('문법시험은', 15, gradeKeyItems_(text).length) : '';
+}
+function gradeQzHtml(t, lab) {
+  if(!gradeQzType(t)) return '';
+  const x = gradeQzSplit(gradeKeyText(t.k, lab)); if(!x.n) return '';
+  const on = gradeQzOn(t, lab), b = gn.busy;
+  return '<div class="gr-qz" role="group" aria-label="독해 쪽지시험"><span class="gr-dim">독해 쪽지시험</span>' + gradeChip('없는 주 <span>n/' + x.n + '</span>', !on, b ? '' : 'gradeQzSet(false)') + gradeChip('있는 주 <span>n/' + (x.n + (x.q || GRADE_QZ_N)) + '</span>', on, b ? '' : 'gradeQzSet(true)')
+    + (on ? '<button type="button" class="btn btn-' + (x.q ? 'ghost' : 'primary') + ' btn-sm" onclick="openGradeKey(\'' + t.k + '\',true)">쪽지시험 정답 ' + (x.q ? '보기' : '넣기') + '</button>' : '') + '</div>';
+}
+function gradeQzSet(on) {
+  if(!gn || gn.busy) return;
+  gn.qz = on; renderGradeKeyLine();
+  const t = gradeSelTypes().find(gradeQzType), lab = String(gn.label || '').trim();
+  if(on && t && lab && !gradeQzSplit(gradeKeyText(t.k, lab)).q) openGradeKey(t.k, true);
+}
 function gradeLast(k) { try { return localStorage.getItem('emax_grade_last|' + currentClass + '|' + (k || '')) || ''; } catch(e) { return ''; } }
 function gradeSetLast(k, v) { try { localStorage.setItem('emax_grade_last|' + currentClass + '|' + (k || ''), v); } catch(e) { /* 무시 */ } }
 function openGradeNew(preset) {
@@ -13205,7 +13267,7 @@ function gradeWkLabel(date) {
 function gradeAutoLabel() {
   if(!gn || !gn.auto || gn.busy) return;
   const l = gradeWkLabel(gn.date); if(!l || l === gn.label) return;   // 지난번과 같은 주면 그때 고른 숙제 묶음도 그대로
-  gn.label = l;
+  gn.label = l; gn.qz = undefined;
   gn.ks = gradeTypes().filter(function(t){ return gradeHasKey(t.k, l); }).map(function(t){ return t.k; });
 }
 function gradeSetDate(v) { if(!gn || gn.busy) return; gn.date = v; gradeAutoLabel(); renderGradeNew(); }
@@ -13219,7 +13281,7 @@ function gradeToggleType(k) {
 // 범위 이름을 고르면 그 범위의 정답지가 있는 숙제들을 바로 골라 줌
 function gradePickLabel(l) {
   if(!gn || gn.busy) return;
-  gn.label = l; gn.auto = false;
+  gn.label = l; gn.auto = false; gn.qz = undefined;
   const have = gradeTypes().filter(function(t){ return gradeHasKey(t.k, l); }).map(function(t){ return t.k; });
   if(have.length) gn.ks = have;
   renderGradeNew();
@@ -13236,7 +13298,7 @@ function renderGradeNew() {
   h += '<div class="gr-lbl">숙제 <span class="gr-dim" style="font-weight:400">여러 개 고르면 묶음으로 채점</span><a href="#" class="gr-link" onclick="openGradeSettings();return false">⚙ 종류·규칙</a></div><div class="gr-chips">'
     + types.map(function(x){ return gradeChip(escHtml(x.name), gn.ks.indexOf(x.k) >= 0, gn.busy ? '' : "gradeToggleType('" + x.k + "')"); }).join('') + '</div>';
   const labs = gradeAllLabels();
-  h += '<div class="gr-lbl">범위 (정답지 이름)</div><input class="fi" id="gn-label"' + dis + ' placeholder="예: WK11" value="' + escHtml(gn.label) + '" oninput="gn.label=this.value;gn.auto=false;renderGradeKeyLine()">'
+  h += '<div class="gr-lbl">범위 (정답지 이름)</div><input class="fi" id="gn-label"' + dis + ' placeholder="예: WK11" value="' + escHtml(gn.label) + '" oninput="gn.label=this.value;gn.auto=false;gn.qz=undefined;renderGradeKeyLine()">'
     + (labs.length ? '<div class="gr-chips sm">' + labs.slice(0, 12).map(function(l){ return gradeChip(escHtml(l), l === String(gn.label).trim(), gn.busy ? '' : "gradePickLabel(decodeURIComponent('" + encodeURIComponent(l) + "'))"); }).join('') + '</div>' : '');
   h += '<div id="gn-keyline"></div>';
   h += '<div class="gr-lbl">숙제 사진·PDF</div>'
@@ -13261,10 +13323,10 @@ function renderGradeKeyLine() {
   if(!sel.length) { el.innerHTML = '<div class="gr-key none">채점할 숙제를 하나 이상 골라 주세요</div>'; return; }
   if(!lab) { el.innerHTML = '<div class="gr-key none">범위를 적으면 숙제마다 그 범위의 정답지를 찾아요</div>'; return; }
   el.innerHTML = '<div class="gr-kls">' + sel.map(function(t){
-    const txt = gradeKeyText(t.k, lab), n = gradeKeyItems_(txt).length, dups = gradeKeyDups_(txt), title = gradeKeyTitle_(txt);
+    const txt = gradePartKey(t, lab), n = gradeKeyItems_(txt).length, dups = gradeKeyDups_(txt), title = gradeKeyTitle_(txt), odd = gradeNWarn(t, txt), noQz = n && gradeQzOn(t, lab) && !gradeQzSplit(txt).q;
     return '<div class="gr-kl' + (n ? ' ok' : '') + '"><div class="gr-kl-m"><div><b>' + escHtml(t.name) + '</b> <span class="' + (n ? 'gr-okt' : 'gr-dim') + '">' + (n ? '✓ 정답지 ' + n + '문항' : '정답지 없음') + '</span>'
-      + (dups.length ? ' <span class="gr-bad">⚠ 번호 겹침 ' + escHtml(dups.slice(0, 3).join(', ')) + '</span>' : '') + '</div>'
-      + '<div class="gr-dim">' + (title ? escHtml(title) + ' · ' : '') + escHtml(gradeDestShort(t)) + '</div></div>'
+      + (dups.length ? ' <span class="gr-bad">⚠ 번호 겹침 ' + escHtml(dups.slice(0, 3).join(', ')) + '</span>' : '') + (noQz ? ' <span class="gr-bad">+ 쪽지시험 정답 없음</span>' : '') + (odd ? ' <span class="gr-bad">⚠ ' + escHtml(odd) + '</span>' : '') + '</div>'
+      + '<div class="gr-dim">' + (title ? escHtml(title) + ' · ' : '') + escHtml(gradeDestShort(t)) + '</div>' + gradeQzHtml(t, lab) + '</div>'
       + '<button class="btn btn-' + (n ? 'ghost' : 'primary') + ' btn-sm" onclick="openGradeKey(\'' + t.k + '\')">' + (n ? '보기·고치기' : '정답지 넣기') + '</button></div>';
   }).join('') + '</div>';
 }
@@ -13343,13 +13405,17 @@ async function gradeGo() {
   const nowhere = sel.filter(function(t){ return !gradeSubjOk(t.subj) && !(t.hw && hwKnownKey(t.hw)); });   // 뺀 과목·숙제만 가리키면 넣을 곳 없음
   if(nowhere.length) { showToast('점수를 넣을 곳이 없는 숙제가 있어요: ' + nowhere.map(function(t){ return t.name; }).join(', ') + ' — ⚙ 종류·규칙에서 골라주세요', 'e'); return; }
   if(!lab) { showToast('범위(정답지 이름)를 적어주세요', 'e'); const i = document.getElementById('gn-label'); if(i) i.focus(); return; }
-  const noKey = sel.filter(function(t){ return !gradeHasKey(t.k, lab); });
+  const noKey = sel.filter(function(t){ return !gradeKeyItems_(gradePartKey(t, lab)).length; });
   if(noKey.length) { showToast('정답지를 먼저 넣어주세요: ' + noKey.map(function(t){ return t.name; }).join(', '), 'e'); openGradeKey(noKey[0].k); return; }
+  const noQz = sel.find(function(t){ return gradeQzOn(t, lab) && !gradeQzSplit(gradeKeyText(t.k, lab)).q; });
+  if(noQz) { showToast('독해 쪽지시험 정답을 먼저 넣어주세요', 'e'); openGradeKey(noQz.k, true); return; }
   if(!gn.files.length) { showToast('숙제 사진이나 PDF를 골라주세요', 'e'); return; }
   const sw = scoreWeekFor(gn.cls, gn.date); if(sw.block) { showToast(sw.block, 'e'); return; }
   if(gn.files.some(function(f){ return f.n == null; })) await gradeCountPages();
   if(!gn.pages) { showToast('올릴 쪽이 없어요', 'e'); return; }
   if(gn.pages > 400) { showToast('한 번에 400쪽까지예요 — 나눠서 맡겨 주세요', 'e'); return; }
+  const odd = sel.map(function(t){ return gradeNWarn(t, gradePartKey(t, lab)); }).filter(Boolean);
+  if(odd.length && !confirm(odd.join('\n') + '\n\n총점은 정답지의 문항 수로 나눠요. 이대로 맡길까요?')) return;
   const info = await gradeLoadInfo(true);
   if(gradeOldServer(info)) { showToast('서버를 아직 업데이트하지 않았어요', 'e'); renderGradeNew(); return; }
   if(!info || !info.ok) { showToast('서버에 연결하지 못했어요 — 잠시 뒤 다시 해 주세요', 'e'); return; }
@@ -13357,7 +13423,7 @@ async function gradeGo() {
   gn.busy = true; gn.prog = '채점 준비 중…'; renderGradeNew();
   const id = newId('G'), al = gradeAliases(), total = gn.pages;
   const roster = getStudents(gn.cls).map(function(s){ return {sid: s.id, name: s.name, alias: al[s.id] || []}; });
-  const parts = sel.map(function(t){ return {id: t.k, k: t.k, name: t.name, label: lab, subj: t.subj || '', hw: t.hw || '', rules: GRADE_ONE + (t.rules ? ' ' + t.rules : ''), key: gradeKeyText(t.k, lab)}; });
+  const parts = sel.map(function(t){ return {id: t.k, k: t.k, name: t.name, label: lab, subj: t.subj || '', hw: t.hw || '', rules: GRADE_ONE + (t.rules ? ' ' + t.rules : '') + (gradeQzType(t) ? ' ' + (gradeQzOn(t, lab) ? GRADE_QZ_ON : GRADE_QZ_OFF) : ''), key: gradePartKey(t, lab)}; });
   try {
     const c = await postJson({action: 'gradeCreate', job: {id: id, track: currentClass, cls: gn.cls, label: lab, date: gn.date, model: gradeModel(), scoring: gradeScoring(), parts: parts, roster: roster, n: total}});
     if(!c || !c.ok) throw new Error(c && c.error || '채점을 만들지 못했어요');
@@ -13385,24 +13451,33 @@ async function gradeGo() {
 
 /* ── 정답지 ── */
 let gk = null;
-function openGradeKey(k) {
+function openGradeKey(k, qz) {   // qz = 그 주 독해 쪽지시험 정답 5개만
   if(!gn) return;
   const t = gradeType(k || gn.ks[0]), lab = String(gn.label || '').trim();
   if(!t) return;
   if(!lab) { showToast('범위(정답지 이름)를 먼저 적어주세요', 'e'); const i = document.getElementById('gn-label'); if(i) i.focus(); return; }
-  gk = {k: t.k, name: t.name, label: lab, busy: false};
-  document.getElementById('gk-title').textContent = '정답지 — ' + t.name + ' · ' + lab;
-  document.getElementById('gk-ta').value = gradeKeyText(t.k, lab);
+  qz = !!qz && gradeQzType(t);
+  gk = {k: t.k, name: t.name, label: lab, busy: false, qz: qz};
+  document.getElementById('gk-title').textContent = qz ? '독해 쪽지시험 정답 — ' + lab : '정답지 — ' + t.name + ' · ' + lab;
+  document.getElementById('gk-help').style.display = qz ? 'none' : '';
+  document.getElementById('gk-help-qz').style.display = qz ? '' : 'none';
+  const ta = document.getElementById('gk-ta');
+  ta.rows = qz ? 6 : 12;
+  ta.placeholder = qz ? '1 ③\n2 ①\n3 ⑤\n4 ②\n5 서술형 답' : "1 b\n2 went\n3 has been / 's been";
+  ta.value = qz ? gradeQzShow(gradeQzSplit(gradeKeyText(t.k, lab)).qz) : gradeKeyText(t.k, lab);
   document.getElementById('gk-note').textContent = '';
   gradeKeyCount();
   document.getElementById('modal-grade-key').classList.add('open');
 }
+function gradeKeyVal() { const v = (document.getElementById('gk-ta') || {}).value || ''; return gk && gk.qz ? gradeQzLines(v) : gk && gradeQzType(gradeType(gk.k)) ? gradeQzNorm(v) : v; }   // 창에 적힌 것을 정답지에 넣을 모양으로
 function gradeKeyCount() {
-  const v = (document.getElementById('gk-ta') || {}).value || '', items = gradeKeyItems_(v), dups = gradeKeyDups_(v), el = document.getElementById('gk-count'); if(!el) return;
+  const v = gradeKeyVal(), items = gradeKeyItems_(v), dups = gradeKeyDups_(v), el = document.getElementById('gk-count'); if(!el) return;
+  const t = gk && gradeType(gk.k), odd = !gk ? '' : gk.qz ? (items.length && items.length !== GRADE_QZ_N ? '쪽지시험은 ' + GRADE_QZ_N + '문항이에요' : '') : gradeNWarn(t, v), x = gk && !gk.qz && gradeQzType(t) ? gradeQzSplit(v) : null;
   const w = items.reduce(function(s, x){ return s + x.w; }, 0);
   const ask = Object.keys(gradeAsks_(v)).filter(function(k){ return items.some(function(x){ return x.nq === k; }); }).length;
-  el.innerHTML = (items.length ? items.length + '문항' + (w !== items.length ? ' · 배점 합 ' + w : '') + (ask ? ' · 묻는 것 ' + ask + '개' : '') : '0문항')
-    + (dups.length ? ' <span class="gr-bad">⚠ 같은 번호 ' + escHtml(dups.join(', ')) + ' — A-1, B-1처럼 나눠 주세요 (뒤의 줄은 안 쓰여요)</span>' : '');
+  el.innerHTML = (items.length ? items.length + '문항' + (x && x.q ? ' (' + x.n + ' + 쪽지시험 ' + x.q + ')' : '') + (w !== items.length ? ' · 배점 합 ' + w : '') + (ask ? ' · 묻는 것 ' + ask + '개' : '') : '0문항')
+    + (dups.length ? ' <span class="gr-bad">⚠ 같은 번호 ' + escHtml(gk && gk.qz ? gradeQzShow(dups.join(', ')) : dups.join(', ')) + (gk && gk.qz ? '' : ' — A-1, B-1처럼 나눠 주세요') + ' (뒤의 줄은 안 쓰여요)</span>' : '')
+    + (odd ? ' <span class="gr-bad">⚠ ' + escHtml(odd) + '</span>' : '');
 }
 async function gradeKeyFromFiles(list) {
   if(!gk || gk.busy) return;
@@ -13417,9 +13492,9 @@ async function gradeKeyFromFiles(list) {
       else imgs.push(await gradeRenderImage(f));
     }
     note.textContent = 'AI가 정답지를 만드는 중… (보통 20~60초)';
-    const r = await postJson({action: 'gradeKeyRead', images: imgs, name: gk.name, label: gk.label, model: gradeModel()});
+    const r = await postJson({action: 'gradeKeyRead', images: imgs, name: gk.qz ? '독해 쪽지시험' : gk.name, label: gk.label, model: gradeModel()});
     if(!r || !r.ok) throw new Error(r && r.error || '정답지를 읽지 못했어요');
-    const ta = document.getElementById('gk-ta'), text = gradeOneEach(r.text);
+    const ta = document.getElementById('gk-ta'), text = gk.qz ? gradeQzShow(gradeQzLines(gradeOneEach(r.text))) : gradeOneEach(r.text);
     if(ta.value.trim() && !confirm('지금 적힌 정답지를 읽은 내용으로 바꿀까요?\n(취소하면 아래에 덧붙여요)')) ta.value = ta.value.trim() + '\n' + text; else ta.value = text;
     gradeKeyCount();
     note.textContent = '✓ ' + gradeKeyItems_(text).length + '문항을 읽었어요 — 번호와 답이 맞는지 한 번 봐 주세요'
@@ -13430,16 +13505,17 @@ async function gradeKeyFromFiles(list) {
 }
 async function gradeKeySave() {
   if(!gk) return;
-  const text = document.getElementById('gk-ta').value.trim(), n = gradeKeyItems_(text).length;
+  const val = gradeKeyVal().trim(), n = gradeKeyItems_(val).length;
+  const text = gk.qz ? [gradeQzSplit(gradeKeyText(gk.k, gk.label)).rc, val].filter(Boolean).join('\n') : val;
   if(!n) { showToast('한 줄에 "번호 정답"으로 적어주세요 (예: 1 b)', 'e'); return; }
   const dups = gradeKeyDups_(text);
   if(dups.length && !confirm('같은 번호가 또 나와요: ' + dups.join(', ') + '\n뒤의 줄은 채점에 쓰이지 않아요. 그래도 저장할까요?')) return;
   const id = gradeKeyId(gk.k, gk.label);
   appSettings[id] = text;
   closeModal('modal-grade-key');
-  if(gn) { gn.label = gk.label; if(gn.ks.indexOf(gk.k) < 0) gn.ks.push(gk.k); renderGradeNew(); }
+  if(gn) { gn.label = gk.label; gn.qz = undefined; if(gn.ks.indexOf(gk.k) < 0) gn.ks.push(gk.k); renderGradeNew(); }
   const res = await saveRecord('appSettings', {id: id, '반구분': '', '값': text, '수정': nowStamp()});
-  if(res && res.ok !== false) showToast('정답지 저장 — ' + gk.name + ' ' + n + '문항', 's');
+  if(res && res.ok !== false) showToast(gk.qz ? '쪽지시험 정답 저장 — ' + gk.label + ' Reading Core는 ' + gradeKeyItems_(text).length + '문항으로 채점해요' : '정답지 저장 — ' + gk.name + ' ' + n + '문항', 's');
 }
 
 /* ── ⚙ 채점 설정 ── */
@@ -13467,7 +13543,8 @@ function renderGradeSettings() {
     + '<li>PC에서 Apps Script 편집기 → 왼쪽 ⚙ <b>프로젝트 설정</b> → 맨 아래 <b>스크립트 속성 추가</b> → 속성 <code>ANTHROPIC_API_KEY</code>, 값에 만든 키 → <b>스크립트 속성 저장</b></li>'
     + '<li>여기서 <b>연결 확인</b></li></ol><div class="gr-dim">키는 서버(스크립트 속성)에만 있고 앱·코드에는 들어가지 않아요.</div></details></div>';
   h += '<div class="gs-sec"><div class="gs-h">🤖 채점 모델</div><div class="gr-chips">' + GRADE_MODELS.map(function(m){ return gradeChip(m.name + ' <span>' + m.note + '</span>', m.id === gs.model, "gs.model='" + m.id + "';renderGradeSettings()"); }).join('') + '</div></div>';
-  h += '<div class="gs-sec"><div class="gs-h">📏 기본 규칙</div><div class="gr-dim">철자는 정확해야 정답 · 대소문자와 끝 마침표는 따지지 않음 · 문장 답은 뜻과 그 문항이 보는 문법이 맞아야 정답 · (1)(2)로 나뉜 문항도 한 문항, 모두 맞아야 정답 (부분 점수 없음) · 선생님 채점 표시는 무시. 숙제마다 규칙을 적으면 그게 먼저예요.</div></div>';
+  h += '<div class="gs-sec"><div class="gs-h">📏 기본 규칙</div><div class="gr-dim">철자는 정확해야 정답 · 대소문자와 끝 마침표는 따지지 않음 · 문장 답은 뜻과 그 문항이 보는 문법이 맞아야 정답 · (1)(2)로 나뉜 문항도 한 문항, 모두 맞아야 정답 (부분 점수 없음) · 선생님 채점 표시는 무시. 숙제마다 규칙을 적으면 그게 먼저예요.</div>'
+    + (currentClass === 'KG6' ? '<div class="gr-dim" style="margin-top:6px"><b>총점</b> — 문법시험 n/15 · Reading Core n/8, 독해 쪽지시험이 있는 주는 n/13 · 내신기출은 그 회차 정답지의 문항 수</div>' : '') + '</div>';
   h += '<div class="gs-sec"><div class="gs-h">🧮 100점 환산 <span class="gr-dim">' + cfg().label + '</span></div><div class="gr-chips">'
     + gradeChip('버림 <span>15문항 중 7개 → 46</span>', gs.scoring === 'floor', "gs.scoring='floor';renderGradeSettings()")
     + gradeChip('반올림 <span>→ 47</span>', gs.scoring === 'round', "gs.scoring='round';renderGradeSettings()") + '</div></div>';
