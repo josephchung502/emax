@@ -2011,6 +2011,40 @@ html.wg-wall .wg-panel{padding:14px;border:1px solid var(--border);border-radius
 .wk-wait{display:flex;align-items:center;gap:8px;padding:10px 0;color:var(--text3);font-size:13px}
 #cw-list .wk-wait{padding:12px 16px}
 @media(max-width:640px){#tab-work.mx .sc-t{min-width:88px}#tab-work.mx .sc-item{gap:6px}#tab-work.mx .sc-cls .wg-tb{margin-right:4px}}
+/* ── v1.46 업무 현황 접기 — 칸(.wf)은 머리줄을, 일 한 건(.fx)은 제목 줄을 누르면 펼쳐짐 ── */
+.wf-sum,.wf-chev{display:none}
+.wf-acts{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px}
+#tab-work .wf .card-header{flex-wrap:nowrap;justify-content:flex-start;min-height:58px;padding:7px 8px 7px 18px;cursor:pointer;-webkit-tap-highlight-color:transparent}
+#tab-work .wf .card-title{flex-shrink:0;user-select:none}
+#tab-work .wf .wf-sum{display:block;flex:1 1 0;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:right;font-size:13px;color:var(--text2)}
+#tab-work .wf .wf-sum.on{font-weight:700;color:#8cc0ff}#tab-work .wf .wf-sum.late{font-weight:700;color:var(--red)}
+#tab-work .wf .wf-chev{display:flex;align-items:center;justify-content:center;flex-shrink:0;width:40px;height:44px;margin-left:-4px;border:none;border-radius:10px;background:none;color:var(--text2);cursor:pointer}
+.wf-chev svg,.fx-h>svg{transition:transform .15s}
+#tab-work .wf.open .wf-chev svg,.fx.open>.fx-h>svg{transform:rotate(180deg)}
+#tab-work .wf.open .card-header{flex-wrap:wrap}
+#tab-work .wf.open .wf-sum:not(.keep){display:none}
+#tab-work .wf .wf-acts{margin-left:auto}
+#tab-work .wf:not(.open) .card-header{border-bottom:none}
+#tab-work .wf:not(.open) .wf-acts,#tab-work .wf:not(.open) .card-header~*{display:none!important}
+#tab-work .wf.card:not(.open),#tab-work .wf:not(.open)>.card{height:auto!important}
+.fx-h{display:flex;align-items:center;gap:10px;width:100%;margin:0;border:none;background:none;color:inherit;font-family:inherit;text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.fx-h>svg{flex-shrink:0;color:var(--text2)}
+.fx-m{display:flex;flex-direction:column;gap:5px;flex:1;min-width:0}
+.fx-b{display:flex;flex-direction:column;gap:7px}
+.fx:not(.open)>.fx-b{display:none}
+.fx:not(.open) .cw-title{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+.cw-card.fx{padding:0;gap:0}
+.cw-card.fx>.fx-h{min-height:64px;padding:12px 18px 12px 16px}.cw-card.fx>.fx-b{padding:0 16px 16px}
+.wk-item.fx{padding:0}
+.wk-item.fx>.fx-h{min-height:60px;padding:10px 12px}.wk-item.fx>.fx-b{padding:0 12px 12px}
+.wk-item.fx .fx-b>*{margin-top:0}
+.cw-tag{font-size:12px;font-weight:700;color:var(--yellow)}
+.ib-own{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--text2)}.ib-own .fi{width:auto}
+@media(max-width:640px){
+  #tab-work .wf.open .card-title{flex:1 1 0;min-width:0}
+  #tab-work .wf.open .wf-sum.keep{flex:0 0 auto}
+  #tab-work .wf.open .wf-acts{order:3;flex:1 1 100%;margin:0;padding:2px 10px 8px 0}
+}
 </style>
 </head>
 <body>
@@ -2139,32 +2173,34 @@ html.wg-wall .wg-panel{padding:14px;border:1px solid var(--border);border-radius
       <!-- ══════════ WORK (보고서 현황 + 전달함) ══════════ -->
       <div class="tab-page" id="tab-work">
        <div class="work-cols"><div class="work-col">
-        <div class="card wk-o3">
-          <div class="card-header"><div class="card-title">✅ 확인 대기함 <span class="wk-sub" id="cw-count" style="font-weight:400"></span></div><span class="wk-sub">마감 빠른 순</span></div>
-          <div class="cw-help">선생님이 보고 OK해야 다음으로 넘어가는 것들이에요. 항목마다 <b>내용을 열어 보고</b> ✓ 확인 완료(또는 ✏️ 고칠 점 보내기)를 누르면 목록에서 빠져요.</div>
+        <div class="card wk-o3 wf" data-wf="cw">
+          <div class="card-header"><div class="card-title">✅ 확인 대기함</div><span class="wf-sum keep" id="cw-count"></span><button type="button" class="wf-chev" aria-expanded="false" aria-label="확인 대기함 펼치기"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button></div>
+          <div class="cw-help">한 줄을 누르면 내용이 펼쳐져요. 보고 <b>✓ 확인 완료</b>를 누르면 목록에서 빠져요 (마감 빠른 순).</div>
           <div id="cw-list"></div>
         </div>
-          <div class="card wk-o5">
-            <div class="card-header"><div class="card-title">📥 전달함</div></div>
-            <div class="cw-help">메인 비서에게 보낸 일 목록이에요. <b>AI 비서 일은 상태가 저절로 바뀌어요</b> (접수 → 진행 중 → 확인 대기). 결과가 오면 ✅ 확인 대기함에 올라오니 거기서 확인하면 돼요. 선생님이 직접 할 일(개인·반 담당)만 상태 버튼을 눌러 관리해요.</div>
+          <div class="card wk-o5 wf" data-wf="ib">
+            <div class="card-header"><div class="card-title">📥 전달함</div><span class="wf-sum keep" id="ib-count"></span><button type="button" class="wf-chev" aria-expanded="false" aria-label="전달함 펼치기"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button></div>
+            <div class="cw-help">메인 비서에게 보낸 일이에요. <b>AI 비서 일은 상태가 저절로 바뀌고</b>, 결과가 오면 ✅ 확인 대기함으로 옮겨 가요. 선생님이 직접 할 일(개인·반 담당)은 펼쳐서 상태를 눌러 바꿔요.</div>
             <div class="card-body">
               <button class="btn btn-primary" style="width:100%;padding:12px" onclick="openCompose()">📥 메인 비서에게 전달 (글·음성·사진)</button>
               <div id="ib-list" style="margin-top:4px"></div>
             </div>
           </div>
        </div><div class="work-col">
-        <div id="sched-card" class="wk-o1"></div>
-        <div id="mnm-card" class="wk-o2"></div>
-        <div id="mat-card" class="wk-o2"></div>
-          <div class="card wk-o4">
+        <div id="sched-card" class="wk-o1 wf" data-wf="sched"></div>
+        <div id="mnm-card" class="wk-o2 wf" data-wf="mnm"></div>
+        <div id="mat-card" class="wk-o2 wf" data-wf="mat"></div>
+          <div class="card wk-o4 wf" data-wf="rp">
             <div class="card-header">
               <div class="card-title">📊 보고서·발송 현황</div>
-              <div class="rp-acts">
+              <span class="wf-sum" id="rp-sum"></span>
+              <div class="rp-acts wf-acts">
                 <button class="btn btn-primary btn-sm rp-one" onclick="openRetestSender()">📨 재시험 안내</button>
                 <button class="btn btn-ghost btn-sm rp-one" onclick="openClassSettings()">🏫 반 설정</button>
                 <span class="rp-two" role="group" aria-label="단어 재시험 안내를 보낼 반"><span class="l">📨 재시험 안내</span><button type="button" class="btn btn-ghost btn-sm k" onclick="workOpen('KG6','retest')">KG6</button><button type="button" class="btn btn-ghost btn-sm g" onclick="workOpen('G5TFS','retest')">G5 TFS</button></span>
                 <span class="rp-two" role="group" aria-label="반 설정을 열 반"><span class="l">🏫 반 설정</span><button type="button" class="btn btn-ghost btn-sm k" onclick="workOpen('KG6','cls')">KG6</button><button type="button" class="btn btn-ghost btn-sm g" onclick="workOpen('G5TFS','cls')">G5 TFS</button></span>
               </div>
+              <button type="button" class="wf-chev" aria-expanded="false" aria-label="보고서·발송 현황 펼치기"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
             </div>
             <div class="card-body">
               <div class="rp-form">
@@ -2744,7 +2780,7 @@ html.wg-wall .wg-panel{padding:14px;border:1px solid var(--border);border-radius
 <div class="toast" id="toast"></div>
 
 <script>
-const APP_VERSION = '1.45.4';
+const APP_VERSION = '1.46.0';
 // v1.30~ 바탕화면 위젯 화면 — 주소에 ?widget=1 (맨 아래 「바탕화면 위젯」)
 const WG = /[?&]widget=1(&|$)/.test(location.search);
 const WG_ISSUB = WG && /[?&]sub=(KG6|G5TFS)(&|$)/.test(location.search);   // 앱·위젯이 다른 반을 받아 두는 보이지 않는 작은 창
@@ -3557,7 +3593,7 @@ function goTab(id, el) {
   }
   if(id==='attendance') { initAttSelects(); cvRender(); renderGradeStrip(); }
   if(id==='report') initReport();
-  if(id==='work') renderWork();
+  if(id==='work') { if(!sameTab) { fxOn = {}; wfNow = {}; } renderWork(); wfSync(); }
   if(id==='org') { orgView = ''; renderOrg(); }
   if(id==='message') initMessage();
   if(id==='more') renderMore();
@@ -7806,12 +7842,12 @@ function matRowHtml(w) {
     + '<div class="mt-r">' + r + '</div></div>';
 }
 function matCardHtml() {
-  const head = '<div class="card"><div class="card-header"><div class="card-title">📚 KG6 수업자료</div>';
-  if(!planData()) { planLoad(function(){ renderMatCard(); if(orgActive()) renderOrg(); }); return head + '</div><div class="card-body"><div class="wk-empty">수업 플랜 불러오는 중…</div></div></div>'; }
+  const head = function(sum, acts){ return '<div class="card">' + wfHead('📚 KG6 수업자료', '', sum, acts); };
+  if(!planData()) { planLoad(function(){ renderMatCard(); if(orgActive()) renderOrg(); }); return head('불러오는 중…', '') + '<div class="card-body"><div class="wk-empty">수업 플랜 불러오는 중…</div></div></div>'; }
   const ms = matMonths(); if(!ms.some(function(g){ return g.ym === matYm; })) matYm = matNowYm();
   const i = ms.map(function(g){ return g.ym; }).indexOf(matYm), g = ms[i], left = matLeft(g), done = g.weeks.filter(function(w){ return matState(w).st === '완료'; }).length, pf = matPicFrom();
   const nav = function(d, ok){ return '<button type="button" class="pv-arrow" aria-label="' + (d < 0 ? '이전 달' : '다음 달') + '"' + (ok ? '' : ' disabled') + ' onclick="matNav(' + d + ')">' + (d < 0 ? PV_SVG.l : PV_SVG.r) + '</button>'; };
-  return head + '<div class="mt-nav">' + nav(-1, i > 0) + '<b>' + g.m + '월</b>' + nav(1, i < ms.length - 1) + '</div></div>'
+  return head(g.m + '월 · 완성 ' + done + '/' + g.weeks.length, '<div class="mt-nav">' + nav(-1, i > 0) + '<b>' + g.m + '월</b>' + nav(1, i < ms.length - 1) + '</div>')
     + '<div class="card-body" style="padding:8px 16px 14px">'
     + '<div class="mt-help">' + (done === g.weeks.length ? '한 달치 완성 ✓' : '만드는 때 — <b>' + (g.m === 1 ? 12 : g.m - 1) + '월 마지막 주</b> (' + mdLabel(g.m === 1 ? '2026-12-28' : g.from) + '~' + mdLabel(g.to) + ') · 완성 ' + done + '/' + g.weeks.length) + '<br>숙제 점검표대로 주마다 수업자료 + 답지 PDF. 끝난 주부터 확인 대기함에 올라오고, 드라이브 <b>2027(KG6) &gt; ' + matDir(g.ym) + '</b> 폴더에도 저장돼요.' + (g.weeks.some(function(w){ return matKind(w) && addDays(w.mon, 6) >= todayYmd(); }) ? '<br>★ 시험 주는 시험지 PDF를 올리면 수업자료와 답지에 들어가요.' : '') + '</div>'
     + g.weeks.map(matRowHtml).join('')
@@ -7829,7 +7865,7 @@ function matNav(d) { const ms = matMonths().map(function(g){ return g.ym; }), i 
 function matOpen(ym) {
   const w = String(ym).length > 7 ? matWeeks().filter(function(z){ return z.mon === ym; })[0] : null; if(w) ym = w.ym;
   if(matMonth(ym)) matYm = ym;
-  closeModal('modal-plan-day'); goTab('work'); renderMatCard(); if(w) mexOpen(w.mon);
+  closeModal('modal-plan-day'); goTab('work'); renderMatCard(); wfShow('mat'); if(w) mexOpen(w.mon);
   setTimeout(function(){ const e = document.getElementById('mat-card'); if(!e) return; e.scrollIntoView({behavior: 'smooth', block: 'start'}); e.classList.add('nav-flash'); setTimeout(function(){ e.classList.remove('nav-flash'); }, 2600); }, 150);
 }
 function matPicSet(n) { if(matPicFrom() === n) return; saveAgentSetting('agent|kg6Pic', String(n), n === 28 ? '7/12 주부터 그림 게임으로 바꿨어요' : '9/27 주(MASTERY)부터 그림 게임으로 바꿨어요'); matRedraw(); }
@@ -8120,10 +8156,10 @@ function aivRender() {
     .catch(function(e){ if(aiv !== my) return;
       body.innerHTML = '<div class="aiv-msg">앱에서 열지 못했어요 (' + escHtml(/unknown action/.test(e.message) ? '서버 업데이트 전' : e.message) + ')<br><a class="btn btn-ghost btn-sm" href="' + escHtml(cur.u) + '" target="_blank" rel="noopener">드라이브에서 열기</a></div>'; });
 }
-// 확인 대기함 카드 안 미리보기·비서 질문 글을 채움 (렌더 뒤에 불러옴)
-function cwFillPreviews() {
+// 확인할 일 안의 미리보기·비서 질문 글을 채움 (그 일을 펼칠 때 불러옴)
+function cwFillPreviews(root) {
   let n = 0;
-  document.querySelectorAll('#cw-list [data-prev]').forEach(function(el){
+  root.querySelectorAll('[data-prev]').forEach(function(el){
     if(n++ >= 4) return;
     const fid = el.getAttribute('data-prev'), q = el.hasAttribute('data-q');
     const run = function(d){
@@ -8369,6 +8405,7 @@ function renderReportList() {
       + '</div></div>';
   };
   const item = function(r){ return mix ? workWrap(one(r), CLASS_CONFIG[r['반구분']] ? r['반구분'] : currentClass) : one(r); };
+  wfSum('rp-sum', [late.length ? '밀린 일 ' + late.length : '', cur.length ? '진행 중 ' + cur.length : ''].filter(Boolean).join(' · ') || '진행 중 없음', late.length ? 'late' : cur.length ? 'on' : '');
   let html = mix ? workWaitHtml('보고서') : '';
   if(late.length) html += '<div class="wk-sec late">⏰ 밀린 일 ' + late.length + '</div>' + late.map(item).join('');
   html += '<div class="wk-sec">진행 중 ' + cur.length + '</div>' + (cur.length ? cur.map(item).join('') : '<div class="wk-empty">진행 중인 보고서가 없습니다</div>');
@@ -8404,37 +8441,38 @@ async function deleteReportItem(id) {
 }
 
 /* ── 업무 현황: 전달함 (음성·파일·자동 분류는 4단계에서 추가) ── */
+// v1.46 결과가 와서 「확인 대기」인 일은 확인 대기함에만 보임 (여기서는 뺌)
 function renderInboxList() {
-  const open = inboxItems.filter(function(r){ return r['상태'] !== '완료'; })
+  const open = inboxItems.filter(function(r){ return r['상태'] !== '완료' && r['상태'] !== '확인 대기'; })
     .sort(function(a,b){ return String(b['시각']).localeCompare(String(a['시각'])); });
   const done = inboxItems.filter(function(r){ return r['상태'] === '완료'; })
     .sort(function(a,b){ return String(b['시각']).localeCompare(String(a['시각'])); }).slice(0,10);
   const item = function(r){
-    return '<div class="wk-item" data-iid="' + escHtml(r.id) + '"><div class="wk-head">'
-      + '<select class="fi fi-sm" style="width:auto" onchange="setInboxField(\'' + r.id + '\',\'담당\',this.value)">'
-      +   INBOX_OWNERS.map(function(x){ return '<option' + (x === (r['담당']||'미분류') ? ' selected' : '') + '>' + x + '</option>'; }).join('')
-      + '</select>'
-      + '<span class="wk-sub">' + escHtml(String(r['시각']).slice(5)) + '</span>'
-      + (r['마감'] ? '<span class="wk-due">마감 ' + escHtml(String(r['마감']).slice(5).replace('-','/')) + '</span>' : '')
-      + '</div><div class="ib-text">' + escHtml(r['내용']) + '</div>'
-      + (r['메모'] ? '<div class="log-next">할 일: ' + escHtml(r['메모']) + '</div>' : '')
+    const st = r['상태'] || '접수', ai = isAiTask(r);
+    return fxHtml('wk-item', 'ib|' + r.id, r.id, '<span class="cw-chip">' + escHtml(r['담당'] || '미분류') + '</span><span class="wk-sub">' + escHtml(st) + ' · ' + escHtml(String(r['시각']).slice(5)) + '</span>'
+      + (r['마감'] ? '<span class="wk-due">마감 ' + escHtml(String(r['마감']).slice(5).replace('-','/')) + '</span>' : ''), r['메모'] || summarizeTask(r['내용']) || '(내용 없음)',
+      '<div class="ib-text">' + escHtml(r['내용']) + '</div>'
       + String(r['첨부']||'').split(/\s+/).filter(Boolean).map(function(u, i){ return '<a class="ib-att" href="' + escHtml(u) + '" target="_blank" rel="noopener">📎 ' + attName(u, i) + '</a>'; }).join('')
-      + (isAiTask(r) && r['상태'] === '확인 대기' ? '<div class="ai-st">✅ 결과 도착 — 위 <b>확인 대기함</b>에서 열어 보고 확인해 주세요</div>' + aiResultLinks(r) : aiStatusHtml(r))
+      + aiStatusHtml(r)
+      + '<label class="ib-own">담당<select class="fi fi-sm" onchange="setInboxField(\'' + r.id + '\',\'담당\',this.value)">'
+      +   INBOX_OWNERS.map(function(x){ return '<option' + (x === (r['담당']||'미분류') ? ' selected' : '') + '>' + x + '</option>'; }).join('')
+      + '</select></label>'
       + '<div class="wk-stages">'
-      + (isAiTask(r)
-          ? '<span class="ib-auto">상태: <b>' + escHtml(r['상태'] || '접수') + '</b> (자동)</span>'
-          : INBOX_STATES.map(function(st){ return '<button class="stage' + (st === (r['상태']||'접수') ? ' on' : '') + '" onclick="setInboxField(\'' + r.id + '\',\'상태\',\'' + st + '\')">' + st + '</button>'; }).join(''))
+      + (ai ? '<span class="ib-auto">상태: <b>' + escHtml(st) + '</b> (자동)</span>'
+          : INBOX_STATES.map(function(x){ return '<button class="stage' + (x === st ? ' on' : '') + '" onclick="setInboxField(\'' + r.id + '\',\'상태\',\'' + x + '\')">' + x + '</button>'; }).join(''))
       + '<button class="btn btn-ghost btn-sm wk-del" onclick="deleteInboxItem(\'' + r.id + '\')">삭제</button>'
-      + '</div></div>';
+      + '</div>');
   };
-  let html = '<div class="wk-sec">처리 중 ' + open.length + '</div>' + (open.length ? open.map(item).join('') : '<div class="wk-empty">전달한 내용이 없습니다</div>');
+  wfSum('ib-count', open.length ? '처리 중 ' + open.length + '건' : '처리 중인 일 없음', open.length ? 'on' : '');
+  let html = '<div class="wk-sec">처리 중 ' + open.length + '</div>' + (open.length ? open.map(item).join('') : '<div class="wk-empty">처리 중인 일이 없어요</div>');
   if(done.length) html += '<details><summary class="wk-sec">✓ 완료 (최근 ' + done.length + ')</summary>' + done.map(item).join('') + '</details>';
   workPut(document.getElementById('ib-list'), html);
 }
 function setInboxField(id, field, val) {
   const r = inboxItems.find(function(x){ return x.id === id; }); if(!r) return;
-  r[field] = val;
+  const was = r[field]; r[field] = val;
   renderInboxList();
+  if(field === '상태' && (val === '확인 대기' || was === '확인 대기')) { if(curTab === 'work') renderConfirmBox(); if(val === '확인 대기') showToast('확인 대기함으로 옮겼어요', 's'); }
   const rec = {id:id}; rec[field] = val;
   if(orgActive()) renderOrg();
   renderBriefCard();
@@ -8443,7 +8481,7 @@ function setInboxField(id, field, val) {
 async function deleteInboxItem(id) {
   if(!confirm('이 전달 내용을 삭제할까요?')) return;
   inboxItems = inboxItems.filter(function(x){ return x.id !== id; });
-  renderInboxList();
+  renderInboxList(); if(curTab === 'work') renderConfirmBox();
   if(orgActive()) renderOrg();
   await removeRecord('inbox', id);
 }
@@ -9343,9 +9381,10 @@ function renderSchedCard() {
     if(schedCat(r.k) === 'stu') return r.g === '공통' ? '반 미정' : mix && CLASS_CONFIG[r.g] ? wgLabel(r.g) : '전체';
     return r.g === '공통' ? '전체 (두 트랙)' : mix && CLASS_CONFIG[r.g] ? wgLabel(r.g) + ' 전체' : '전체';
   };
-  let h = '<div class="card"><div class="card-header"><div class="card-title">📅 일정 <span class="wk-sub" style="font-weight:400">학원 · 학생 · 내 일정</span></div>'
-    + '<div style="display:flex;gap:6px;flex-wrap:wrap"><button class="btn btn-ghost btn-sm" onclick="schedShowAll=!schedShowAll;renderSchedCard()">' + (schedShowAll ? '45일만' : '1년 전체') + '</button>'
-    + '<button class="btn btn-primary btn-sm" onclick="openSchedEdit()">＋ 일정 추가</button></div></div>'
+  const soon = rows.filter(function(r){ return (r.e || r.d) >= today && r.d <= addDays(today, 45); }), nx = soon.filter(function(r){ return r.d >= today; })[0];
+  let h = '<div class="card">' + wfHead('📅 일정', '학원 · 학생 · 내 일정', soon.length ? soon.length + '건' + (nx ? ' · 다음 ' + mdLabel(nx.d, true) : '') : '45일 안에 없음',
+      '<button class="btn btn-ghost btn-sm" onclick="schedShowAll=!schedShowAll;renderSchedCard()">' + (schedShowAll ? '45일만' : '1년 전체') + '</button>'
+    + '<button class="btn btn-primary btn-sm" onclick="openSchedEdit()">＋ 일정 추가</button>')
     + '<div class="card-body" style="padding:10px 16px 12px"><div class="rts-help" style="margin:0 0 8px">숙제장·휴원 공지는 📥 메인 비서에게 파일로 보내면 AI가 읽어서 여기에 자동 등록해요 (5분 안). 상담·재시험·개인 일정은 메인 비서에게 날짜·시간과 함께 말하면 달력에도 들어가요. 휴원인 반은 그날 점수를 넣을 수 없고, 단어 재시험은 한 주 뒤로 계산돼요.</div>';
   if(!rows.length) h += '<div class="wk-empty">등록된 일정이 없어요</div>';
   let last = '';
@@ -11249,7 +11288,8 @@ function renderMnmCard() {
 function mnmCardHtml() {
   const list = mnmList(), linked = list.map(function(o){ return o.exam; });
   const fromSched = schedRows.filter(function(r){ return r.k === '월내문' && schedMine(r) && !linked.includes(r.d) && r.d >= addDays(todayYmd(), -30); });
-  let h = '<div class="card"><div class="card-header"><div class="card-title">📝 월내문 · 클리닉</div><button class="btn btn-primary btn-sm" onclick="newMnm()">＋ 새 회차</button></div>'
+  const o0 = list[0], r0 = fromSched[0];
+  let h = '<div class="card">' + wfHead('📝 월내문 · 클리닉', '', o0 ? (o0.name || '월내문') + (o0.exam ? ' · 시험 ' + mdLabel(o0.exam, true) : '') : r0 ? '시험 ' + mdLabel(r0.d, true) : '회차 없음', '<button class="btn btn-primary btn-sm" onclick="newMnm()">＋ 새 회차</button>')
     + '<div class="card-body" style="padding:10px 16px 12px"><div class="rts-help" style="margin:0 0 8px">회차 → 클리닉 대상(기준 점수 이하, 경계 표시) → 전날 밤 안내 → 참석 체크 → 불참자 숙제 안내 → 제출 체크. 시험지 검수·성적분석리포트·클리닉 자료는 회차 안에서 AI 비서에게 맡겨요.</div>';
   fromSched.forEach(function(r){ h += '<div class="sc-item"><span class="badge b-purple">일정</span><span class="sc-t">' + mdLabel(r.d, true) + ' ' + escHtml(r.t || '월내문') + '</span><span class="sc-act"><button class="btn btn-ghost btn-sm" onclick="newMnm(\'' + r.d + '\',\'' + escHtml(String(r.t||'').replace(/'/g,'')) + '\')">회차 만들기</button></span></div>'; });
   if(!list.length && !fromSched.length) h += '<div class="wk-empty">아직 회차가 없어요</div>';
@@ -11974,6 +12014,51 @@ function hwfbSyncReport(create) {
   if(r['단계'] !== stage || String(r['대상수']) !== String(n)) { r['단계'] = stage; r['대상수'] = String(n); saveRecord('reports', {id:id, '단계':stage, '대상수':String(n)}); }
 }
 
+/* ── v1.46 업무 현황 접기 ──
+   칸 = 머리줄(이름 · 요약)만 보이고 누르면 펼쳐짐. 펼친 칸은 이 기기에 기억 (처음에는 확인할 것이 있을 때 확인 대기함만)
+   일 한 건 = 제목 줄만 보이고 누르면 내용. 이 화면을 새로 열면 다시 접힌 채로 · 결과물 미리보기는 펼칠 때 불러옴 */
+const WF_CHEV = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>';
+let wfSt = null, wfNow = {}, fxOn = {};   // wfNow = 다른 화면에서 와서 잠깐 펼친 칸
+function wfState() { if(!wfSt) { try { wfSt = JSON.parse(localStorage.getItem('emax_work_open') || '{}') || {}; } catch(e) { wfSt = {}; } } return wfSt; }
+function wfIsOpen(k) { if(wfNow[k]) return true; const v = wfState()[k]; return v === undefined ? k === 'cw' && !!document.querySelector('#cw-list .fx') : !!v; }
+function wfSync(w) {
+  (w ? [w] : [].slice.call(document.querySelectorAll('#tab-work .wf'))).forEach(function(x){
+    const on = wfIsOpen(x.dataset.wf), b = x.querySelector('.wf-chev'), t = x.querySelector('.card-title');
+    x.classList.toggle('open', on);
+    if(b) { b.setAttribute('aria-expanded', on ? 'true' : 'false'); b.setAttribute('aria-label', (t ? t.textContent.replace(/[^\w가-힣 ·]+/g, ' ').replace(/\s+/g, ' ').trim() + ' ' : '') + (on ? '접기' : '펼치기')); }
+  });
+}
+function wfToggle(k) {
+  const st = wfState(); st[k] = wfIsOpen(k) ? 0 : 1; delete wfNow[k];
+  try { localStorage.setItem('emax_work_open', JSON.stringify(st)); } catch(e) { /* 기억만 못 함 */ }
+  wfSync();
+}
+// 다른 화면에서 그 칸으로 (펼쳐서 보여 줌 — 기억해 둔 상태는 그대로)
+function wfShow(k) { wfNow[k] = 1; wfSync(); }
+function wfGo(k) { wfShow(k); setTimeout(function(){ const e = document.querySelector('#tab-work .wf[data-wf="' + k + '"]'); if(e) e.scrollIntoView({behavior: 'smooth', block: 'start'}); }, 60); }
+function wfHead(title, sub, sum, acts) {
+  return '<div class="card-header"><div class="card-title">' + title + (sub ? ' <span class="wk-sub" style="font-weight:400">' + sub + '</span>' : '') + '</div><span class="wf-sum">' + escHtml(sum || '') + '</span>'
+    + (acts ? '<div class="wf-acts">' + acts + '</div>' : '') + '<button type="button" class="wf-chev" aria-expanded="false">' + WF_CHEV + '</button></div>';
+}
+function wfSum(id, text, cls) { const e = document.getElementById(id); if(!e) return; e.textContent = text; e.classList.toggle('on', cls === 'on'); e.classList.toggle('late', cls === 'late'); }
+// 일 한 건: k 열쇠 · top 윗줄(이름표·마감) · title 제목 · body 펼치면 보이는 내용
+function fxHtml(cls, k, iid, top, title, body) {
+  return '<div class="' + cls + ' fx" data-fk="' + escHtml(k) + '"' + (iid ? ' data-iid="' + escHtml(iid) + '"' : '') + '><button type="button" class="fx-h" aria-expanded="false"><span class="fx-m"><span class="cw-top">' + top + '</span><span class="cw-title">' + escHtml(title) + '</span></span>' + WF_CHEV + '</button>'
+    + '<div class="fx-b">' + body + '</div></div>';
+}
+function fxSet(x, on) {
+  x.classList.toggle('open', on); fxOn[x.getAttribute('data-fk')] = on;
+  const h = x.querySelector('.fx-h'); if(h) h.setAttribute('aria-expanded', on ? 'true' : 'false');
+  if(on) { cwFillPreviews(x); chatAiFill(x); actFill(x); }   // 결과물·비서가 한 말은 펼친 것만 불러옴
+}
+function fxSync(root) { if(root) root.querySelectorAll('.fx').forEach(function(x){ if(fxOn[x.getAttribute('data-fk')]) fxSet(x, true); }); }
+document.addEventListener('click', function(e){
+  const t = e.target; if(!t || !t.closest) return;
+  const h = t.closest('.fx-h'); if(h) { fxSet(h.parentNode, !h.parentNode.classList.contains('open')); return; }
+  const hd = t.closest('#tab-work .wf .card-header'); if(!hd || t.closest('.wf-acts,a,select,input,label') || (t.closest('button') && !t.closest('.wf-chev'))) return;
+  wfToggle(hd.closest('.wf').dataset.wf);
+});
+
 /* ── 확인 대기함: 선생님 확인이 필요한 것 (마감 빠른 순) ── */
 function confirmWaitingItems() {
   const out = [];
@@ -12000,7 +12085,7 @@ function cwAppView(r) {
   const t = [r['메모'], r['내용'], r['AI']].join(' ');
   if(/공통\s*안내/.test(t)) return {label: '이번 주 공통 글 보기', go: "goTab('message')"};
   if(/주별\s*피드백/.test(t)) return {label: '💬 학생별 문안 보기 (주별 피드백 탭)', go: "goTab('message')"};
-  if(/일정\s*등록|숙제장|휴원/.test(t)) return {label: '📅 등록된 일정 보기', go: "goTab('work');setTimeout(function(){var e=document.getElementById('sched-card');if(e)e.scrollIntoView({behavior:'smooth',block:'start'})},60)"};
+  if(/일정\s*등록|숙제장|휴원/.test(t)) return {label: '📅 등록된 일정 보기', go: "goTab('work');wfGo('sched')"};
   if(/리포트|분석/.test(t) && /학생|📊/.test(t)) return {label: '📁 학생별 리포트 보기 (리포트 탭)', go: "goTab('report')"};
   return null;
 }
@@ -12008,44 +12093,43 @@ function cwReportOpen(id) {
   const m = String(id).match(/^(rt|hw)\|[^|]+\|(.+)$/);
   if(m && m[1] === 'rt') return "openRetestSender('" + m[2] + "')";
   if(m && m[1] === 'hw') return "openHwFeedback('" + m[2] + "')";
-  return "goTab('work');setTimeout(function(){var e=document.getElementById('rp-list');if(e)e.scrollIntoView({behavior:'smooth',block:'start'})},60)";
+  return "goTab('work');wfGo('rp')";
 }
 function cwItemHtml(x) {
   const due = x.due ? '<span class="wk-due" style="margin-left:0">마감 ' + mdLabel(x.due, true) + '</span>' : '';
-  const head = function(chip, title){ return '<div class="cw-top"><span class="cw-chip">' + chip + '</span>' + due + '</div><div class="cw-title">' + escHtml(title) + '</div>'; };
+  const card = function(chip, title, tag, body){ return fxHtml('cw-card', x.kind + '|' + x.id, x.kind === 'inbox' ? x.id : '', '<span class="cw-chip">' + chip + '</span>' + due + (tag ? '<span class="cw-tag">' + tag + '</span>' : ''), title, body); };
   if(x.kind === 'grade') {
     const j = x.j, err = j['상태'] === '오류', jid = escHtml(j.id);
-    return '<div class="cw-card">' + head('📝 채점 비서', j['반'] + ' · ' + j['숙제'] + (j['범위'] ? ' ' + j['범위'] : '') + ' (' + mdLabel(j['날짜'], true) + ' 수업)')
-      + '<div class="cw-what">' + (err ? '채점을 하다가 멈췄어요. 아래 이유를 보고 고친 뒤 <b>다시 시도</b>를 눌러 주세요.' : 'AI가 숙제 채점을 끝냈어요. <b>노란 칸</b>(AI가 확신하지 못한 답)만 사진과 비교해 고치고 <b>성적에 저장</b>을 누르면 점수가 들어가요.') + '</div>'
+    return card('📝 채점 비서', j['반'] + ' · ' + j['숙제'] + (j['범위'] ? ' ' + j['범위'] : '') + ' (' + mdLabel(j['날짜'], true) + ' 수업)', err ? '멈춤' : '',
+      '<div class="cw-what">' + (err ? '채점을 하다가 멈췄어요. 아래 이유를 보고 고친 뒤 <b>다시 시도</b>를 눌러 주세요.' : 'AI가 숙제 채점을 끝냈어요. <b>노란 칸</b>(AI가 확신하지 못한 답)만 사진과 비교해 고치고 <b>성적에 저장</b>을 누르면 점수가 들어가요.') + '</div>'
       + '<div class="cw-box">' + escHtml(j['요약'] || '') + '</div>'
       + '<div class="cw-acts">' + (err ? '<button class="btn btn-primary btn-sm" onclick="gradeRetry(\'' + jid + '\')">다시 시도</button><button class="btn btn-ghost btn-sm" onclick="gradeDelete(\'' + jid + '\')">지우기</button>'
-        : '<button class="btn btn-primary btn-sm" onclick="openGradeReview(\'' + jid + '\')">📝 채점 확인하기</button>') + '</div></div>';
+        : '<button class="btn btn-primary btn-sm" onclick="openGradeReview(\'' + jid + '\')">📝 채점 확인하기</button>') + '</div>');
   }
   if(x.kind === 'retest') {
     const ts = retestTargets(x.id), names = ts.map(function(t){ return t.s.name; });
-    return '<div class="cw-card">' + head('📨 학부모 안내 문구', '단어 재시험 안내 — ' + weekRangeLabel(x.id))
-      + '<div class="cw-what">단어시험을 통과하지 못한 학생의 학부모님께 보낼 재시험 안내예요. [문구 보기]를 누르면 실제 문구와 날짜·시간이 보여요. 맞으면 <b>문구 확인</b>을 누른 뒤 학생별로 카톡을 보내요 (문구 확인을 누르면 여기서 빠져요).</div>'
+    return card('📨 학부모 안내 문구', '단어 재시험 안내 — ' + weekRangeLabel(x.id) + ' · ' + names.length + '명', '',
+      '<div class="cw-what">단어시험을 통과하지 못한 학생의 학부모님께 보낼 재시험 안내예요. [문구 보기]를 누르면 실제 문구와 날짜·시간이 보여요. 맞으면 <b>문구 확인</b>을 누른 뒤 학생별로 카톡을 보내요 (문구 확인을 누르면 여기서 빠져요).</div>'
       + '<div class="cw-box">대상 ' + names.length + '명: ' + escHtml(names.slice(0, 10).join(', ')) + (names.length > 10 ? ' 외 ' + (names.length - 10) + '명' : '') + '</div>'
-      + '<div class="cw-acts"><button class="btn btn-primary btn-sm" onclick="openRetestSender(\'' + x.id + '\')">📨 문구 보기 · 보내기</button></div></div>';
+      + '<div class="cw-acts"><button class="btn btn-primary btn-sm" onclick="openRetestSender(\'' + x.id + '\')">📨 문구 보기 · 보내기</button></div>');
   }
   if(x.kind === 'report') {
     const r = reportItems.find(function(z){ return z.id === x.id; }) || {};
-    return '<div class="cw-card">' + head('📊 보고서·발송 현황', r['보고서'] + (r['대상'] ? ' · ' + r['대상'] : ''))
-      + '<div class="cw-what">보고서 현황에서 \'작성\' 단계에 올려 둔 일이에요. 열어서 다 만들어졌는지 보고, 됐으면 ✓ 확인 완료를 눌러 다음 단계(발송)로 넘겨요.</div>'
+    return card('📊 보고서·발송 현황', r['보고서'] + (r['대상'] ? ' · ' + r['대상'] : ''), '',
+      '<div class="cw-what">보고서 현황에서 \'작성\' 단계에 올려 둔 일이에요. 열어서 다 만들어졌는지 보고, 됐으면 ✓ 확인 완료를 눌러 다음 단계(발송)로 넘겨요.</div>'
       + (r['대상수'] || r['메모'] ? '<div class="cw-box">' + escHtml([r['대상수'] ? '대상 ' + r['대상수'] + '명' : '', r['메모'] || ''].filter(Boolean).join(' · ')) + '</div>' : '')
-      + '<div class="cw-acts"><button class="btn btn-ghost btn-sm" onclick="' + cwReportOpen(x.id) + '">열기</button><button class="btn btn-primary btn-sm" onclick="setReportStage(\'' + x.id + '\',\'확인\');aiRerender()">✓ 확인 완료</button></div></div>';
+      + '<div class="cw-acts"><button class="btn btn-ghost btn-sm" onclick="' + cwReportOpen(x.id) + '">열기</button><button class="btn btn-primary btn-sm" onclick="setReportStage(\'' + x.id + '\',\'확인\');aiRerender()">✓ 확인 완료</button></div>');
   }
   // 전달함 → 확인 대기 (AI 비서 결과물 또는 선생님이 '확인 대기'로 둔 일)
   if(wtInfo(x.r)) {   // 주별 피드백 — 그 반 화면에서 이야기 · 확인
     const k = wtKind(x.r).k;
-    return '<div class="cw-card" data-iid="' + escHtml(x.id) + '">' + head('💬 주별 피드백', wtTitle(x.r).replace(/^💬 주별 피드백 /, ''))
-      + '<div class="cw-what">' + (k === 'ready' ? '글을 보고 학부모에게 보내 주세요. 그 반을 다 보내면 저절로 끝나요.' : '비서가 정리한 내용을 보고 고치거나 답한 다음, 「이대로 글 쓰기」를 누르면 글을 써요.') + '</div>'
-      + '<div class="cw-acts"><button class="btn btn-primary btn-sm" onclick="wtOpenTask(\'' + x.id + '\')">' + (k === 'ready' ? '글 보기' : '내용 확인하기') + '</button><button class="btn btn-ghost btn-sm" onclick="setInboxField(\'' + x.id + '\',\'상태\',\'완료\');renderConfirmBox()">✓ 그냥 끝내기</button></div></div>';
+    return card('💬 주별 피드백', wtTitle(x.r).replace(/^💬 주별 피드백 /, ''), '',
+      '<div class="cw-what">' + (k === 'ready' ? '글을 보고 학부모에게 보내 주세요. 그 반을 다 보내면 저절로 끝나요.' : '비서가 정리한 내용을 보고 고치거나 답한 다음, 「이대로 글 쓰기」를 누르면 글을 써요.') + '</div>'
+      + '<div class="cw-acts"><button class="btn btn-primary btn-sm" onclick="wtOpenTask(\'' + x.id + '\')">' + (k === 'ready' ? '글 보기' : '내용 확인하기') + '</button><button class="btn btn-ghost btn-sm" onclick="setInboxField(\'' + x.id + '\',\'상태\',\'완료\');renderConfirmBox()">✓ 그냥 끝내기</button></div>');
   }
   const r = x.r, ai = isAiTask(r), res = aiResults(r), af = actAiFile(r), view = af ? null : cwAppView(r), note = String(r['AI'] || '');
   const ask = /^❓/.test(note);
-  let h = '<div class="cw-card" data-iid="' + escHtml(x.id) + '">' + head(ai ? '🤖 AI 결과물 · ' + escHtml(r['담당']) + ' 비서' : '📥 전달함', r['메모'] || summarizeTask(r['내용']) || '(내용 없음)');
-  h += '<div class="cw-lbl">맡긴 일</div><div class="cw-box">' + escHtml(cwShort(r['내용'], 400)) + '</div>';
+  let h = '<div class="cw-lbl">맡긴 일</div><div class="cw-box">' + escHtml(cwShort(r['내용'], 400)) + '</div>';
   const qs = res.filter(isChatFile), outs = res.filter(function(z){ return !isChatFile(z) && !isFolderRes(z) && !isActFile(z); });
   const lastQ = qs.length ? qs[qs.length - 1] : null, lastQi = lastQ ? res.indexOf(lastQ) : -1;
   const answered = chatTeacherMsgs(r).some(function(m){ return m.at > lastQi; });
@@ -12072,10 +12156,12 @@ function cwItemHtml(x) {
       : '내용을 보고 처리했으면 ✓ 확인 완료를 눌러요.') + '</div>';
   const done = '<button class="btn ' + (needAns || af ? 'btn-ghost' : 'btn-primary') + ' btn-sm" onclick="setInboxField(\'' + r.id + '\',\'상태\',\'완료\');renderConfirmBox()">✓ 확인 완료</button>';
   const fb = ai ? '<button class="btn ' + (needAns ? 'btn-primary' : 'btn-ghost') + ' btn-sm" onclick="openChat(\'' + r.id + '\')">💬 대화' + (needAns ? '로 답하기' : '') + '</button>' : '';
-  h += '<div class="cw-acts">' + (needAns ? fb + done : done + fb) + '</div>';
+  // 전달함에는 이 일이 더 보이지 않으므로 지우기 · (직접 하는 일) 되돌리기도 여기서
+  h += '<div class="cw-acts">' + (needAns ? fb + done : done + fb) + (ai ? '' : '<button class="btn btn-ghost btn-sm" onclick="setInboxField(\'' + r.id + '\',\'상태\',\'진행 중\');renderConfirmBox()">↩ 전달함으로 되돌리기</button>')
+    + '<button class="btn btn-ghost btn-sm wk-del" onclick="deleteInboxItem(\'' + r.id + '\')">삭제</button></div>';
   if(ai && aiFbOpen === r.id) h += '<div class="ai-fb"><textarea class="fi" id="aifb-' + r.id + '" rows="3" placeholder="' + (ask ? '비서 질문에 대한 답을 적어 주세요' : '무엇을 고칠지 적어 주세요 (예: 3번 슬라이드 그림 크게, 퀴즈 5문제로)') + '"></textarea>'
     + '<button class="btn btn-primary btn-sm" onclick="sendAiFeedback(\'' + r.id + '\')">보내기</button></div>';
-  return h + '</div>';
+  return card(ai ? '🤖 AI 결과물 · ' + escHtml(r['담당']) + ' 비서' : '📥 전달함', r['메모'] || summarizeTask(r['내용']) || '(내용 없음)', needAns && (ask || (lastQ && aiIsQuestion(lastQ))) ? '답 필요' : '', h);
 }
 // 이 창의 반 것인지 (반구분이 비어 있으면 두 반 공통)
 function ownRow(r) { return !!r && (r['반구분'] === currentClass || (!!r['반'] && getAllClasses().indexOf(r['반']) >= 0)); }
@@ -12083,10 +12169,8 @@ function cwOwn(x) { return x.kind === 'retest' || ownRow(x.kind === 'inbox' ? x.
 function renderConfirmBox() {
   const box = document.getElementById('cw-list'), items = confirmWaitingItems();
   const M = workMix() ? workConfirm(items) : {n: items.length, html: items.map(cwItemHtml).join(''), wait: ''};
-  document.getElementById('cw-count').textContent = M.n ? M.n + '건' : '';
+  wfSum('cw-count', M.n ? M.n + '건' : M.wait ? '불러오는 중…' : '없음 ✓', M.n ? 'on' : '');
   if(!workPut(box, M.html + (M.wait || (M.n ? '' : '<div class="wk-empty" style="padding:12px 16px">확인할 것이 없습니다 ✓</div>')))) return;
-  cwFillPreviews();
-  chatAiFill(box); actFill(box);
   if(chatv) chatRender(false);
 }
 
@@ -12581,7 +12665,7 @@ function buildBriefing(own, ex) {
   // 1) 확인 대기
   const cw = confirmWaitingItems().filter(function(x){ return !own || cwOwn(x); });
   const cwT = cw.map(function(x){ return x.t + (x.due ? ' (마감 ' + mdLabel(x.due, true) + ')' : ''); }).filter(notSeen);
-  sec.push({k:'확인 대기', n:cwT.length, items:cwT, go:"goTab('work')"});
+  sec.push({k:'확인 대기', n:cwT.length, items:cwT, go:"goTab('work');wfGo('cw')"});
   // 2) 오늘 — 수업, 마감, 밀린 일
   const due = reportItems.filter(function(r){ return r['단계'] !== '발송 완료' && r['마감'] && mine(r); }).map(function(r){ return {t:r['보고서'] + (r['대상'] ? ' · ' + r['대상'] : ''), d:r['마감']}; })
     .concat(inboxItems.filter(function(r){ return r['상태'] !== '완료' && r['마감'] && mine(r); }).map(function(r){ return {t:short(r), d:r['마감']}; }));
@@ -12622,7 +12706,7 @@ function buildBriefing(own, ex) {
   return {title: (now.getMonth()+1) + '/' + now.getDate() + ' (' + DOW_KO[dow] + ') 브리핑 · ' + cfg().label, sec: sec};
 }
 // v1.20: 브리핑 → 「확인할 것」 — 숫자가 0인 줄은 빼고, 한 줄씩 누르면 그 화면으로
-const BRIEF_GO = {'확인 대기': "goTab('work')", '오늘': "goTab('work')", '학생': "goTab('students');setTimeout(function(){var e=document.getElementById('d-judge');if(e)e.scrollIntoView({behavior:'smooth',block:'start'})},120)", 'R&D': "goTab('work')", '회의': "goTab('work')", '개인': "goTab('work')"};
+const BRIEF_GO = {'확인 대기': "goTab('work');wfGo('cw')", '오늘': "goTab('work')", '학생': "goTab('students');setTimeout(function(){var e=document.getElementById('d-judge');if(e)e.scrollIntoView({behavior:'smooth',block:'start'})},120)", 'R&D': "goTab('work')", '회의': "goTab('work')", '개인': "goTab('work')"};
 function renderBriefCard() {
   const el = document.getElementById('d-brief'); if(!el) return;
   const b = buildBriefing();
@@ -12738,8 +12822,11 @@ function openChatWhenReady(id, n) {
 function focusWorkItem(id) {
   let el = null;
   if(id) document.querySelectorAll('[data-iid]').forEach(function(x){ if(!el && x.getAttribute('data-iid') === id) el = x; });
+  if(!el) wfShow('cw');
   el = el || document.getElementById('cw-list');
   if(!el) return;
+  const w = el.closest('.wf'), x = el.closest('.fx'), dt = el.closest('details');
+  if(w) wfShow(w.dataset.wf); if(dt) dt.open = true; if(x) fxSet(x, true);
   el.scrollIntoView({behavior:'smooth', block:'center'});
   el.classList.add('nav-flash'); setTimeout(function(){ el.classList.remove('nav-flash'); }, 2600);
 }
@@ -12856,9 +12943,10 @@ function renderOrg() {
     const tree = orgTreeHtml(nodes, J), cut = tree.indexOf('<div class="card"><div class="card-header"><div class="card-title">🏢');
     el.innerHTML = '<div class="org-split"><div>' + tree.slice(cut) + '</div><div class="org-side">' + (n ? orgDetailHtml(n, J) : tree.slice(0, cut)) + '</div></div>';
     if(n) { const row = el.querySelector('.org-row[data-id="' + CSS.escape(n.id) + '"]'); if(row) row.classList.add('on'); }
-    return;
+    fxSync(el); return;
   }
   el.innerHTML = n ? orgDetailHtml(n, J) : orgTreeHtml(nodes, J);
+  fxSync(el);
 }
 function orgTreeHtml(nodes, J) {
   const guide = '<div class="card"><div class="card-header"><div class="card-title">🧭 일 맡기는 법</div></div><div class="card-body org-guide">'
@@ -15622,7 +15710,7 @@ function wgRender() {
 }
 /* ── (앱) 확인할 것 — 지금 반 줄(공통 포함) + 다른 반에만 있는 줄 (반 이름표) ── */
 const MIX_BRIEF_FN = {
-  '확인 대기': function(){ goTab('work'); },
+  '확인 대기': function(){ goTab('work'); wfGo('cw'); },
   '오늘': function(){ goTab('work'); },
   '학생': function(){ goTab('students'); setTimeout(function(){ const e = document.getElementById('d-judge'); if(e) e.scrollIntoView({behavior: 'smooth', block: 'start'}); }, 120); },
   'R&D': function(){ goTab('work'); }, '회의': function(){ goTab('work'); }, '개인': function(){ goTab('work'); }
@@ -15729,6 +15817,7 @@ function workPut(el, html) {
   const op = workQuiet && el.querySelector('details[open]');
   el.innerHTML = html; el._h = html;
   if(op) { const d = el.querySelector('details'); if(d) d.open = true; }
+  fxSync(el); wfSync(el.closest('.wf'));
   return true;
 }
 function workTagHtml(t) { return '<span class="mx-tk ' + wgTk(t) + '">' + escHtml(wgLabel(t)) + '</span>'; }
@@ -15776,14 +15865,14 @@ function workConfirm(items) {
   items.forEach(function(x){ if(!have[x.kind + '|' + x.id]) out.push({k: x.kind, due: x.due || '', h: cwItemHtml(x), t: cwOwn(x) ? currentClass : ''}); });
   out.sort(function(a, b){ return String(a.due || '9999').localeCompare(String(b.due || '9999')) || K[a.k] - K[b.k] || String(b.t).localeCompare(String(a.t)); });
   return {n: out.length, wait: workWaitHtml('확인할 것'), html: out.map(function(x){
-    return x.t ? workWrap(x.h.replace('<div class="cw-top">', '<div class="cw-top">' + workTagHtml(x.t)), x.t) : x.h;
+    return x.t ? workWrap(x.h.replace('<span class="cw-top">', '<span class="cw-top">' + workTagHtml(x.t)), x.t) : x.h;
   }).join('')};
 }
 // 월내문(KG6만) — 지금 반이 G5 TFS여도 작은 창의 KG6 것을 보임
 function workMnmHtml() {
   const s = workWin();
   if(s) return workWrap(s.mnmCardHtml(), 'KG6');
-  return '<div class="card"><div class="card-header"><div class="card-title">📝 월내문 · 클리닉</div></div><div class="card-body" style="padding:10px 16px 12px"><div class="wk-wait">' + workTagHtml('KG6') + '회차 불러오는 중…</div></div></div>';
+  return '<div class="card">' + wfHead('📝 월내문 · 클리닉', '', '불러오는 중…', '') + '<div class="card-body" style="padding:10px 16px 12px"><div class="wk-wait">' + workTagHtml('KG6') + '회차 불러오는 중…</div></div></div>';
 }
 function workRun(code) { const b = document.createElement('button'); b.type = 'button'; b.setAttribute('onclick', code); b.click(); }
 function workAct(el) {
