@@ -2799,7 +2799,7 @@ html.wg-wall .wg-panel{padding:14px;border:1px solid var(--border);border-radius
 <div class="toast" id="toast"></div>
 
 <script>
-const APP_VERSION = '1.50.0';
+const APP_VERSION = '1.50.1';
 // v1.30~ 바탕화면 위젯 화면 — 주소에 ?widget=1 (맨 아래 「바탕화면 위젯」)
 const WG = /[?&]widget=1(&|$)/.test(location.search);
 const WG_ISSUB = WG && /[?&]sub=(KG6|G5TFS)(&|$)/.test(location.search);   // 앱·위젯이 다른 반을 받아 두는 보이지 않는 작은 창
@@ -8021,6 +8021,7 @@ function matTodoExam(t, mon) {
 /* ── v1.47 G5 TFS 수업자료 한 달치 — 그달 숙제표를 올리면 주마다 PPT 하나 + 답지 두 개 ──
    - 12/30 선생님 결정: 1월 다섯 주와 같은 방식으로 앱에서 맡겨 만들고, 드라이브 2027(TFS)의 그달 폴더에 저장 (12/27 「새로 만들지 않음」을 바꿈)
    - 만드는 규칙 = 드라이브 「G5 TFS 주간 수업자료 제작 기준 v1 (최우선)」. 여기서는 그 주가 무엇인지와 숙제표만 보냄 — 숙제표가 플랜보다 우선
+   - v1.50.1 (2027-01-01): 맡기는 글에 Grammar 영역 표지와 문법 시험지 리뷰(Grammar Quiz B형)를 더함
    - v1.50.0 (2027-01-01 선생님 결정): v5 방식 — TOEFL Reading은 지문 위 필기와 오답 이유, Grammar(교재 개념 쪽 + 선생님 필기, Advanced Questions 답과 해설)를 화면에. 주마다 문법 필기를 앱에서 보냄 (gg…)
    - v1.49.1 (2027-01-01 선생님 결정): 앞으로 모든 주를 v4 방식으로 — Reading(Advanced Day 1~3 · TOEFL Reading · 10단어 요약 숙제)을 화면에 넣고, 화면 글은 모두 영어. 맡기는 글에 그대로 적어 보냄
    - 저장: 작업 = 전달함 'Igm' + 월요일(yyyymmdd) · 직접 만든 주 = 앱설정 gmat|월요일 · 숙제표 = 앱설정 gmhw|2027-02 ('링크 ⇥ 파일 이름')
@@ -8073,6 +8074,7 @@ function gmText(w) {
     + '- Reading (v4 방식): 숙제표의 Advanced Reading Day 1~3과 그 주 TOEFL Reading Test를 화면에 넣기 — 지문과 선지, 문제 유형(M/I · F.I · INF · R/P), 지문 속 근거 형광, 지문마다 10단어 요약, TOEFL은 문제마다 뜻과 이유, 끝에 10단어 요약 선택 숙제. 자리는 발표 다음 · Writing 앞 (제작 기준 2장, 키트 rules.md 6.8)\n'
     + '- TOEFL Reading 필기 (v5 방식): 지문 위에 학생 필기처럼 — 근거(동그라미 · 화살표 · 형광), 이유 메모, 답을 넣은 문장, 선지마다 오답 이유. 누를 때마다 써지게 (키트 rules.md 6.8)\n'
     + '- Grammar (v5 방식): 그 주 문법 레슨의 교재 개념 쪽을 화면에 띄우고, Advanced Questions(레슨에 Extra Questions가 있으면 그것도)를 문제마다 한 장씩 — 교재 위에 답(빨강) → 해설(파랑) 필기. 1회차 홀수 · 2회차 짝수. 자리는 VOC · Root 다음 (키트 rules.md 6.9)\n'
+    + '- Grammar 영역의 첫 장은 다른 과목처럼 영역 표지, 마지막은 문법 시험지 리뷰: 그 주 레슨의 Grammar Quiz B형 시험지 위에 답(빨강) → 이유(파랑), 불규칙동사 표는 한 줄씩 (rules.md 6.9)\n'
     + ggLine(w)
     + '- 화면의 글은 모두 영어로 (오답노트 → Error notes, 문법 교재와 필기만 한국어) · 수업용 답지 문법은 1회차 홀수만, Advanced Reading은 답과 유형 · 10단어 요약까지\n'
     + (w.k === 1 && p ? '- 앞 주(' + gmFile(p) + ') 수업자료의 「다음 숙제」 장도 이 숙제표로 채워서 새 버전으로 (제작 기준 5장)\n' : '')
