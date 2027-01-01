@@ -2002,8 +2002,8 @@ html.wg-wall .wg-panel{padding:14px;border:1px solid var(--border);border-radius
 .mex-f a{color:#8cc0ff;font-weight:700;text-decoration:none}.mex-f button{width:40px;height:40px;flex-shrink:0;border:none;border-radius:10px;background:transparent;color:var(--text2);font-family:inherit;font-size:14px;cursor:pointer}
 .mex-memo{margin-top:12px;padding-top:12px;border-top:1px solid var(--border)}.mex-memo label{display:block;margin-bottom:6px;font-size:13px;font-weight:700}
 .mex-msg{margin-top:12px;font-size:13px;line-height:1.6;color:var(--text2)}.mex-msg:empty{display:none}.mex-msg.e{color:#fca5a5}
-#modal-matx .modal{width:520px}#modal-matx .modal-title{margin-bottom:4px}
-@media(max-width:640px){#modal-matx .modal{width:100vw}#modal-matx .modal-footer .btn{min-height:44px}#modal-matx .modal-footer .btn-primary{flex:1 1 auto}}
+#modal-matx .modal,#modal-gg .modal{width:520px}#modal-matx .modal-title,#modal-gg .modal-title{margin-bottom:4px}
+@media(max-width:640px){#modal-matx .modal,#modal-gg .modal{width:100vw}#modal-matx .modal-footer .btn,#modal-gg .modal-footer .btn{min-height:44px}#modal-matx .modal-footer .btn-primary,#modal-gg .modal-footer .btn-primary{flex:1 1 auto}}
 .mt-how{margin-top:12px;border-top:1px solid var(--border)}.mt-how summary{min-height:44px;display:flex;align-items:center;font-size:13px;font-weight:700;color:var(--text2);cursor:pointer}
 .mt-how summary::-webkit-details-marker{display:none}.mt-how summary::after{content:'▾';margin-left:auto;font-size:15px}.mt-how[open] summary::after{content:'▴'}
 .mt-h{padding:7px 0;font-size:12.5px;line-height:1.65;color:var(--text2)}.mt-h b{color:var(--text)}.mt-h .stage{min-height:40px}
@@ -2719,6 +2719,19 @@ html.wg-wall .wg-panel{padding:14px;border:1px solid var(--border);border-radius
   </div>
 </div>
 
+<!-- G5 TFS 문법 필기 (v1.50) -->
+<div class="modal-overlay" id="modal-gg" onclick="if(event.target===this)closeModal('modal-gg')">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="gg-title">
+    <div class="modal-title" id="gg-title">문법 필기 넣기</div>
+    <div class="mt-help" id="gg-sub"></div>
+    <div id="gg-file"></div>
+    <div class="mex-memo"><label for="gg-memo">필기 방향 (안 적어도 돼요)</label>
+    <textarea class="fi" id="gg-memo" rows="3" placeholder="예: 05 보어에서 ‘보충’에 형광, apples에 동그라미하고 ‘보어’라고 적기"></textarea></div>
+    <div class="mex-msg" id="gg-msg" role="status"></div>
+    <div class="modal-footer"><button type="button" class="btn btn-ghost" onclick="closeModal('modal-gg')">닫기</button><button type="button" class="btn btn-primary" id="gg-go" onclick="ggSend()">보내기</button></div>
+  </div>
+</div>
+
 <!-- CLASS SETTINGS (반 설정) -->
 <div class="modal-overlay" id="modal-class-settings">
   <div class="modal wide">
@@ -2786,7 +2799,7 @@ html.wg-wall .wg-panel{padding:14px;border:1px solid var(--border);border-radius
 <div class="toast" id="toast"></div>
 
 <script>
-const APP_VERSION = '1.49.2';
+const APP_VERSION = '1.50.0';
 // v1.30~ 바탕화면 위젯 화면 — 주소에 ?widget=1 (맨 아래 「바탕화면 위젯」)
 const WG = /[?&]widget=1(&|$)/.test(location.search);
 const WG_ISSUB = WG && /[?&]sub=(KG6|G5TFS)(&|$)/.test(location.search);   // 앱·위젯이 다른 반을 받아 두는 보이지 않는 작은 창
@@ -7892,7 +7905,7 @@ const MEX = [['시험지', '문제 쪽만 수업자료에 들어가요. 뒤쪽�
 const MEX_MAX = 10 * 1024 * 1024;   // 비서가 드라이브에서 내려받을 수 있는 크기
 let mex = null;   // {mon, f: [{k, file, url, st}], busy}
 function mexLabel(k) { return k === '복습자료' ? '복습 자료' : k; }
-function attName(u, i) { const m = String(u).match(/#(시험지|답지|복습자료|숙제표)$/); return m ? mexLabel(m[1]) : '첨부 ' + (i + 1); }
+function attName(u, i) { const m = String(u).match(/#(시험지|답지|복습자료|숙제표|문법필기)$/); return m ? (m[1] === '문법필기' ? '문법 필기' : mexLabel(m[1])) : '첨부 ' + (i + 1); }
 function mexFiles(r) { return String((r && r['첨부']) || '').split(/\s+/).filter(Boolean).map(function(u){ const m = u.match(/#(시험지|답지|복습자료)$/); return {k: m ? m[1] : '', url: u}; }); }
 function mexHas(r) { return mexFiles(r).some(function(x){ return !!x.k; }); }
 function mexLate(r) { return mexHas(r) && matBusy(r['상태'] || '접수') && aiResults(r).length > 0; }   // 다 만든 자료에 월내문만 넣는 중
@@ -8008,6 +8021,7 @@ function matTodoExam(t, mon) {
 /* ── v1.47 G5 TFS 수업자료 한 달치 — 그달 숙제표를 올리면 주마다 PPT 하나 + 답지 두 개 ──
    - 12/30 선생님 결정: 1월 다섯 주와 같은 방식으로 앱에서 맡겨 만들고, 드라이브 2027(TFS)의 그달 폴더에 저장 (12/27 「새로 만들지 않음」을 바꿈)
    - 만드는 규칙 = 드라이브 「G5 TFS 주간 수업자료 제작 기준 v1 (최우선)」. 여기서는 그 주가 무엇인지와 숙제표만 보냄 — 숙제표가 플랜보다 우선
+   - v1.50.0 (2027-01-01 선생님 결정): v5 방식 — TOEFL Reading은 지문 위 필기와 오답 이유, Grammar(교재 개념 쪽 + 선생님 필기, Advanced Questions 답과 해설)를 화면에. 주마다 문법 필기를 앱에서 보냄 (gg…)
    - v1.49.1 (2027-01-01 선생님 결정): 앞으로 모든 주를 v4 방식으로 — Reading(Advanced Day 1~3 · TOEFL Reading · 10단어 요약 숙제)을 화면에 넣고, 화면 글은 모두 영어. 맡기는 글에 그대로 적어 보냄
    - 저장: 작업 = 전달함 'Igm' + 월요일(yyyymmdd) · 직접 만든 주 = 앱설정 gmat|월요일 · 숙제표 = 앱설정 gmhw|2027-02 ('링크 ⇥ 파일 이름')
    - KG6 화면에서도 같은 내용이 나오게 currentClass를 쓰지 않음 */
@@ -8057,7 +8071,10 @@ function gmText(w) {
     + '- 과학: ' + (gmSci(w) || '숙제표대로') + '\n'
     + '- 발표: ' + w.x.t + (more ? ' (' + more + ')' : '') + '\n'
     + '- Reading (v4 방식): 숙제표의 Advanced Reading Day 1~3과 그 주 TOEFL Reading Test를 화면에 넣기 — 지문과 선지, 문제 유형(M/I · F.I · INF · R/P), 지문 속 근거 형광, 지문마다 10단어 요약, TOEFL은 문제마다 뜻과 이유, 끝에 10단어 요약 선택 숙제. 자리는 발표 다음 · Writing 앞 (제작 기준 2장, 키트 rules.md 6.8)\n'
-    + '- 화면의 글은 모두 영어로 (오답노트 → Error notes) · 수업용 답지 문법은 1회차 홀수만, Advanced Reading은 답과 유형 · 10단어 요약까지\n'
+    + '- TOEFL Reading 필기 (v5 방식): 지문 위에 학생 필기처럼 — 근거(동그라미 · 화살표 · 형광), 이유 메모, 답을 넣은 문장, 선지마다 오답 이유. 누를 때마다 써지게 (키트 rules.md 6.8)\n'
+    + '- Grammar (v5 방식): 그 주 문법 레슨의 교재 개념 쪽을 화면에 띄우고, Advanced Questions(레슨에 Extra Questions가 있으면 그것도)를 문제마다 한 장씩 — 교재 위에 답(빨강) → 해설(파랑) 필기. 1회차 홀수 · 2회차 짝수. 자리는 VOC · Root 다음 (키트 rules.md 6.9)\n'
+    + ggLine(w)
+    + '- 화면의 글은 모두 영어로 (오답노트 → Error notes, 문법 교재와 필기만 한국어) · 수업용 답지 문법은 1회차 홀수만, Advanced Reading은 답과 유형 · 10단어 요약까지\n'
     + (w.k === 1 && p ? '- 앞 주(' + gmFile(p) + ') 수업자료의 「다음 숙제」 장도 이 숙제표로 채워서 새 버전으로 (제작 기준 5장)\n' : '')
     + (last ? '- 이 주의 「다음 숙제」 장: 다음 달 숙제표가 아직 없으면 비워 두고, 묻지 않기\n' : '')
     + '- 저장: 결과물로 올린 뒤 드라이브 2027(TFS) > ' + matDir(w.ym) + ' 폴더(없으면 만들기)에도 위 파일 이름 그대로 넣기 (제작 기준 1장)\n'
@@ -8091,7 +8108,7 @@ function gmRowHtml(w) {
     : '<span class="mt-st ' + (S.st === '완료' ? 'ok' : S.st === '확인 대기' ? 'wait' : 'run') + '">' + escHtml(lab) + '</span>' + see + (S.own ? '<button type="button" class="btn-link" onclick="gmOwn(\'' + w.mon + '\',0)">되돌리기</button>' : '');
   return '<div class="mt-row gm"><div class="mt-l"><b>WK' + w.n + '</b><span>' + gmDates(w) + '</span></div>'
     + '<div class="mt-m"><div class="mt-t">' + escHtml(nm.slice(1).join(' · ') || nm[0]) + '<span class="mt-k ' + (tb ? 'k-word' : 'k-spk') + '">' + escHtml(tb ? nm[0] : nm[0].replace('SPK', '스피킹')) + '</span>' + (t.rev ? '<span class="mt-k">단어 복습 주</span>' : '') + '</div>'
-    + '<div class="mt-s">단어시험 ' + t.code + (w.n > 1 ? ' · 지난주 답 ' + gmTest(w.n - 1).code : '') + (gmSci(w) && !/추후/.test(gmSci(w)) ? '<span class="mt-sc">과학 ' + escHtml(gmSci(w)) + '</span>' : '') + '</div></div>'
+    + '<div class="mt-s">단어시험 ' + t.code + (w.n > 1 ? ' · 지난주 답 ' + gmTest(w.n - 1).code : '') + (gmSci(w) && !/추후/.test(gmSci(w)) ? '<span class="mt-sc">과학 ' + escHtml(gmSci(w)) + '</span>' : '') + '</div>' + ggRowHtml(w) + '</div>'
     + '<div class="mt-r">' + r + '</div></div>';
 }
 function gmHwHtml(g) {
@@ -8111,7 +8128,8 @@ function gmCardHtml() {
     + '<div class="card-body" style="padding:8px 16px 14px">'
     + '<div class="mt-help">' + (all ? '한 달치 완성 ✓' : '만드는 때 — <b>' + g.m + '월 숙제표가 나온 뒤</b> (' + mdLabel(g.from) + '~' + mdLabel(g.to) + ' 무렵) · 완성 ' + done + '/' + g.weeks.length)
     + '<br>주마다 수업자료(PPT) + Science 답지 + 수업용 답지. 드라이브 <b>2027(TFS) &gt; ' + matDir(g.ym) + '</b> 폴더에 ' + (all ? '있어요.' : '저장되고, 끝난 주부터 확인 대기함에 올라와요.') + (/^https:\/\/drive\.google\.com\//.test(dir) ? ' <a class="btn-link" href="' + escHtml(dir) + '" target="_blank" rel="noopener">폴더 열기 ›</a>' : '')
-    + (all ? '' : '<br>지난주 단어시험 답은 그 주 단어시험 바로 다음 장에 들어가요.') + '</div>'
+    + (all ? '' : '<br>지난주 단어시험 답은 그 주 단어시험 바로 다음 장에 들어가요.')
+    + '<br>문법 필기: 주마다 <b>[문법 필기 넣기]</b>로 방향을 적거나 교재에 직접 쓴 필기를 올리면, 문법 교재 쪽에 얹어요.' + '</div>'
     + (all ? '' : gmHwHtml(g))
     + g.weeks.map(gmRowHtml).join('')
     + (left.length > 1 ? '<button type="button" class="btn btn-primary" style="width:100%;margin-top:12px;padding:12px" onclick="gmSendAll()">🤖 ' + matWkText(left) + ' 한꺼번에 맡기기</button>' : '')
@@ -8169,7 +8187,7 @@ async function gmSend(mons, asked) {
   if(!asked && !gmAsk(ws)) return;
   const recs = ws.map(function(w){
     const g = gmMonth(w.ym), hw = gmHw(w.ym), t = todayYmd();
-    return {id: 'Igm' + w.mon.replace(/-/g, ''), '반구분': '', '시각': nowStamp(), '내용': gmText(w), '첨부': hw ? hw.u + '#숙제표' : '', '담당': 'G5 TFS R&D',
+    return {id: 'Igm' + w.mon.replace(/-/g, ''), '반구분': '', '시각': nowStamp(), '내용': gmText(w), '첨부': ((hw ? hw.u + '#숙제표' : '') + ggAtt(w)).trim(), '담당': 'G5 TFS R&D',
       '마감': g.to >= t && g.to < w.mon ? g.to : addDays(w.mon, 2), '상태': '접수', '메모': '[수업자료] G5 TFS WK' + w.n + ' 수업자료 + 답지 (' + gmDates(w) + ')'};
   });
   recs.forEach(function(r){ inboxItems.push(r); });
@@ -8177,6 +8195,99 @@ async function gmSend(mons, asked) {
   let ok = 0;
   for(const r of recs) { const res = await saveRecord('inbox', r); if(res && res.ok) ok++; }
   if(ok === recs.length) showToast('G5 TFS 수업자료 ' + matWkText(ws) + ' 맡겼어요 — 끝난 주부터 확인 대기함에 올라와요', 's');
+}
+/* ── v1.50 G5 TFS 문법 필기 (2027-01-01 선생님 결정) — 주마다 문법 필기 방향을 적거나, 교재에 직접 쓴 필기(PDF · 사진)를 올린다 ──
+   - 수업자료 Grammar 영역의 교재 개념 쪽에 그 필기를 얹음. 교재 PDF 위에 쓴 PDF면 쓰신 그대로, 사진이나 방향이면 비서가 손글씨 모양으로 옮김 (키트 rules.md 6.9)
+   - 저장: 앱설정 gmgr|월요일 = '링크 ⇥ 파일 이름 ⇥ 방향'
+   - 아직 안 맡긴 주 = 맡길 때 글과 첨부(#문법필기)에 같이 감 · 맡긴 주 = 그 작업의 대화로 보냄 · 작업 없이 완성된 주(1월 · 직접 만든 주) = 새 작업 「문법 필기 넣기」 */
+let gg = null;   // {mon, file, name, busy}
+function ggGet(mon) { const v = String(appSettings['gmgr|' + mon] || '').split('\t'); return v[0] || v[2] ? {u: v[0] || '', n: v[1] || '', d: v[2] || ''} : null; }
+function ggAtt(w) { const x = ggGet(w.mon); return x && x.u ? ' ' + x.u + '#문법필기' : ''; }
+function ggNote(x) { return (x.u ? '첨부한 선생님 필기(#문법필기 · ' + x.n + ')를 교재 개념 쪽에 얹기 — 교재 PDF 위에 쓴 PDF면 쓰신 그대로(ink), 사진이면 읽어서 손글씨 필기(pen)로' : '') + (x.d ? (x.u ? ' · ' : '') + '선생님 방향: ' + x.d : ''); }
+function ggLine(w) { const x = ggGet(w.mon); return '- 문법 필기: ' + (x ? ggNote(x) : '아직 없어요 → 교재 개념 쪽은 깨끗하게 두기 (선생님이 나중에 보내면 그때 새 버전으로)') + '\n'; }
+function ggWeek() { return gg ? gmWeeks().filter(function(w){ return w.mon === gg.mon; })[0] || null : null; }
+function ggRowHtml(w) {
+  if(addDays(w.mon, 6) < todayYmd()) return '';
+  const x = ggGet(w.mon);
+  return '<div class="mt-x">' + (x ? '<b>문법 필기 ' + (x.u ? '올림' : '방향 적음') + ' ✓</b>' : '') + '<button type="button" class="btn-link" onclick="ggOpen(\'' + w.mon + '\')">' + (x ? '바꾸기' : '문법 필기 넣기 ›') + '</button></div>';
+}
+function ggMsg(t, bad) { const e = document.getElementById('gg-msg'); e.textContent = t || ''; e.className = 'mex-msg' + (bad ? ' e' : ''); }
+function ggOpen(mon) {
+  if(gg && gg.busy && gg.mon !== mon) { showToast('앞에 올리는 파일이 끝나면 열 수 있어요', 'w'); return; }
+  if(!gg || gg.mon !== mon) { gg = {mon: mon, file: null, name: '', busy: false}; const x = ggGet(mon); document.getElementById('gg-memo').value = x ? x.d.replace(/ \/ /g, '\n') : ''; ggMsg(''); }
+  if(!ggWeek()) { gg = null; return; }
+  ggDraw(); document.getElementById('modal-gg').classList.add('open');
+}
+function ggDraw() {
+  const w = ggWeek(); if(!w) return;
+  const x = ggGet(w.mon), S = gmState(w);
+  document.getElementById('gg-title').textContent = 'WK' + w.n + ' 문법 필기 ' + (x ? '바꾸기' : '넣기');
+  document.getElementById('gg-sub').textContent = (S.t && S.st !== '완료' ? '맡겨 둔 이 주 작업에 보내요.' : S.st === '완료' ? '이미 있는 WK' + w.n + ' 수업자료에 필기를 넣은 새 버전을 비서가 만들어요.' : '이 주를 맡길 때 같이 보내요.')
+    + ' 필기는 Grammar 영역의 교재 쪽 위에, 누를 때마다 한 묶음씩 써져요.';
+  document.getElementById('gg-file').innerHTML = '<div class="mex-r"><div class="h"><b>직접 쓴 필기<span>선택</span></b>'
+    + (gg.busy ? '' : '<label class="btn btn-ghost">' + (gg.file || (x && x.u) ? '새 파일 고르기' : 'PDF · 사진 고르기') + '<input type="file" accept="application/pdf,.pdf,image/*" aria-label="문법 필기 파일 고르기" onchange="ggAdd(this.files);this.value=\'\'"></label>') + '</div>'
+    + '<div class="d">교재 PDF 위에 쓴 PDF면 쓰신 그대로 화면에 얹어요. 사진이면 비서가 읽어서 손글씨 모양으로 옮겨요. 10MB까지.</div>'
+    + (gg.file ? '<div class="mex-f"><span class="n">' + escHtml(gg.name) + '</span>' + (gg.busy ? '<span class="s">올리는 중</span>' : '<button type="button" aria-label="' + escHtml(gg.name) + ' 빼기" onclick="ggDrop()">✕</button>') + '</div>'
+      : x && x.u ? '<div class="mex-f"><span class="n">' + escHtml(x.n || '올린 필기') + '</span><span class="s ok">올림 ✓</span><span class="s"><a href="' + escHtml(x.u) + '" target="_blank" rel="noopener">보기</a></span></div>' : '')
+    + '</div>';
+  document.getElementById('gg-memo').disabled = gg.busy;
+  const go = document.getElementById('gg-go'); go.disabled = gg.busy; go.textContent = gg.busy ? '올리는 중…' : S.st ? '보내기' : '저장';
+}
+function ggAdd(list) {
+  if(!gg || gg.busy) return;
+  const f = Array.from(list || [])[0]; if(!f) return;
+  const name = String(f.name || '').normalize('NFC'), pdf = /\.pdf$/i.test(name) || f.type === 'application/pdf';
+  const bad = !pdf && !/^image\//.test(f.type || '') ? (/\.(hwpx?|docx?|pptx?)$/i.test(name) ? 'PDF로 저장해서 올려 주세요.' : 'PDF나 사진만 올릴 수 있어요.') : !f.size ? '빈 파일이에요. 다시 골라 주세요.' : f.size > MEX_MAX ? '10MB가 넘는 파일은 비서가 열지 못해요. 용량을 줄여서 골라 주세요 (' + (f.size / 1048576).toFixed(1) + 'MB).' : '';
+  if(bad) { ggMsg(bad, true); return; }
+  gg.file = f; gg.name = name; ggMsg(''); ggDraw();
+}
+function ggDrop() { if(!gg || gg.busy) return; gg.file = null; gg.name = ''; ggMsg(''); ggDraw(); }
+async function ggSend() {
+  const my = gg, w = ggWeek(); if(!my || my.busy || !w) return;
+  const memo = document.getElementById('gg-memo').value.trim().replace(/\t/g, ' ').replace(/\s*\n\s*/g, ' / '), old = ggGet(w.mon);
+  if(!my.file && !memo && !(old && old.u)) { ggMsg('필기 파일을 고르거나 방향을 적어 주세요.', true); return; }
+  if(!my.file && old && memo === old.d) { ggMsg('바뀐 것이 없어요. 새 파일을 고르거나 방향을 고쳐 주세요.', true); return; }
+  let url = old ? old.u : '', name = old ? old.n : '';
+  if(my.file) {
+    my.busy = true; ggMsg(''); ggDraw();
+    try {
+      const r = await uploadOne(my.file, 'G5 TFS WK' + w.n + ' 문법 필기 - ' + my.name);
+      if(!r || !r.ok || !r.url) throw new Error((r && r.error) || '업로드 실패');
+      url = String(r.url).split('#')[0]; name = my.name.replace(/\s+/g, ' ');
+    } catch(e) {
+      const m = String((e && e.message) || ''); my.busy = false; ggDraw();
+      ggMsg(/fetch|load failed|network/i.test(m) ? '인터넷이 끊겨서 올리지 못했어요. 연결되면 다시 눌러 주세요.' : m === 'unauthorized' ? '로그인이 풀렸어요. 다시 로그인한 뒤 눌러 주세요.' : '올리지 못했어요 (' + m + '). 다시 눌러 주세요.', true);
+      if(!document.getElementById('modal-gg').classList.contains('open')) showToast('문법 필기를 올리지 못했어요 — 다시 열어서 눌러 주세요', 'e');
+      return;
+    }
+    my.busy = false;
+  }
+  const id = 'gmgr|' + w.mon, x = {u: url, n: name, d: memo};
+  appSettings[id] = [url, name, memo].join('\t');
+  if(gg === my) gg = null;
+  closeModal('modal-gg'); gmRedraw();
+  const res = await saveRecord('appSettings', {id: id, '반구분': '', '값': appSettings[id], '수정': nowStamp()});
+  if(!res || !res.ok) return;
+  const S = gmState(w), att = url ? url + '#문법필기' : '', due = addDays(w.mon, 2) >= todayYmd() ? addDays(w.mon, 2) : todayYmd();
+  if(S.t) {            // 맡겨 둔 작업이 있음 → 그 대화로
+    const keep = String(S.t['첨부'] || '').split(/\s+/).filter(function(u){ return u && !/#문법필기$/.test(u); });
+    const r2 = await chatSend(S.t.id, 'WK' + w.n + ' 문법 필기를 ' + (old ? '바꿔 ' : '') + '보냈어요. ' + (mexMade(S.t) ? '이미 만든 수업자료의 Grammar 교재 쪽에 넣어 새 버전으로 올리고 월별 폴더에도 넣어 주세요. 다른 쪽은 그대로 두세요.' : '수업자료를 만들 때 Grammar 교재 쪽에 같이 넣어 주세요.')
+      + '\n- ' + ggNote(x), {'첨부': keep.concat(att ? [att] : []).join(' ')});
+    gmRedraw();
+    if(r2 && r2.ok) showToast('비서에게 보냈어요 — WK' + w.n + ' 문법 필기', 's');
+  } else if(S.st === '완료') {   // 작업 없이 완성된 주 (1월 · 직접 만든 주) → 새 작업
+    const f = gmFile(w);
+    const rec = {id: newId('I'), '반구분': '', '시각': nowStamp(), '담당': 'G5 TFS R&D', '마감': due, '상태': '접수', '첨부': att, '메모': '[수업자료] G5 TFS WK' + w.n + ' 문법 필기 넣기 (' + gmDates(w) + ')',
+      '내용': '[수업자료] G5 TFS WK' + w.n + ' 문법 필기 넣기 (' + gmDates(w) + ')\n'
+        + '드라이브 2027(TFS) > ' + matDir(w.ym) + ' 폴더에 있는 ' + f + '_수업자료의 가장 새 버전에 선생님 문법 필기를 넣어, 버전 숫자를 하나 올린 새 파일로 올려 주세요. 다른 쪽은 그대로 두세요.\n'
+        + '- 방법: 「G5 TFS 주간 수업자료 제작 기준」(최우선)의 Grammar(v5), 키트 rules.md 6.9 — Grammar 영역의 교재 개념 쪽(gramPage)에 얹고, 누를 때마다 한 묶음씩 써지게\n'
+        + '- ' + ggNote(x) + '\n'
+        + '- 그 주 JSON이 드라이브 키트의 week 폴더에 없거나 Grammar 영역이 아직 없는 주면, 제작 기준대로 Grammar 영역(교재 개념 쪽 + Advanced Questions 답과 해설)까지 넣기\n'
+        + '- 저장: 결과물로 올린 뒤 같은 월별 폴더에도 넣기. 이전 버전은 지우지 않기'};
+    inboxItems.push(rec); renderInboxList(); gmRedraw();
+    const r3 = await saveRecord('inbox', rec);
+    if(r3 && r3.ok) showToast('비서에게 맡겼어요 — WK' + w.n + ' 문법 필기를 넣은 새 파일이 확인 대기함에 올라와요', 's');
+  } else showToast('저장했어요 — WK' + w.n + '을 맡길 때 같이 보내요', 's');
 }
 // 할 일 「□ 2월 G5 TFS 수업자료 한 달치 …」 → 그 달 ('' = 다른 할 일)
 function gmTodoYm(t) { const m = String(t || '').match(/(\d+)월 G5 TFS 수업자료 한 달치/); return m ? '2027-' + ('0' + m[1]).slice(-2) : ''; }
