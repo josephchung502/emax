@@ -2786,7 +2786,7 @@ html.wg-wall .wg-panel{padding:14px;border:1px solid var(--border);border-radius
 <div class="toast" id="toast"></div>
 
 <script>
-const APP_VERSION = '1.49.1';
+const APP_VERSION = '1.49.2';
 // v1.30~ 바탕화면 위젯 화면 — 주소에 ?widget=1 (맨 아래 「바탕화면 위젯」)
 const WG = /[?&]widget=1(&|$)/.test(location.search);
 const WG_ISSUB = WG && /[?&]sub=(KG6|G5TFS)(&|$)/.test(location.search);   // 앱·위젯이 다른 반을 받아 두는 보이지 않는 작은 창
@@ -3433,6 +3433,11 @@ function getRetestTriggerWeek(sid, displayWeek, cls) {
    c = 그 반 모두 (그 주 점수를 나중에 넣은 학생도) · s = 한 명씩 · b = 반 모두에서 다시 넣은 학생. 이미 재시험 결과가 있는 학생은 빼지 않음 ── */
 const _rtSkipMemo = {};
 function rtSkipId(week) { return 'rtskip|' + currentClass + '|' + week; }
+/* v1.49.2 첫 주는 숙제 면제 (2027-01-01 선생님: 모든 학년) — 그 주는 숙제 피드백을 보내지 않고 I30 숙제 건수에도 넣지 않음.
+   수업 화면에서 숙제를 체크하지 않아도 됨. 이미 적어 둔 숙제 기록 · 숙제 점수 · Market Day 포인트는 그대로 둠 */
+const HW_FREE = {KG6: {'2027-W01': 1}, G5TFS: {'2027-W01': 1}};
+function hwFree(week) { return !!(HW_FREE[currentClass] || {})[week]; }
+const HW_FREE_T = '첫 주는 숙제 면제예요';
 const RT_FREE = {KG6: {'2027-W01': 1}, G5TFS: {'2027-W01': 1}};   // 처음부터 재시험이 없는 시험 — 첫 주 (KG6 12/29 회의 · G5 TFS 12/30 선생님 결정). 이름을 누르면 다시 넣을 수 있음
 function rtSkipGet(week) {
   const id = rtSkipId(week), raw = String(appSettings[id] || '');
@@ -4714,7 +4719,7 @@ function sendSummary(w) {
   const hw = hwfbTargets(w), nMiss = hw.filter(function(t){ return t.kind === 'miss'; }).length;
   rows.push({k:'hwfb', ic:'📝', t:'숙제 피드백', n:hw.length,
     sent: hw.filter(function(t){ return sendIsSent('hwfb|' + w + '|' + t.s.cls + '|' + t.s.name); }).length,
-    s: hw.length ? '미흡 ' + nMiss + '명 · 다 해 온 학생 ' + (hw.length - nMiss) + '명' : '이번 주 숙제 기록 없음 (출석/숙제 탭에서 저장하면 나타나요)',
+    s: hw.length ? '미흡 ' + nMiss + '명 · 다 해 온 학생 ' + (hw.length - nMiss) + '명' : hwFree(w) ? HW_FREE_T + ' — 숙제 피드백 없음' : '이번 주 숙제 기록 없음 (출석/숙제 탭에서 저장하면 나타나요)',
     go: hw.length ? "openHwFeedback('" + w + "')" : ''});
   // 3 주별 종합 피드백 — 그 주 수업이 있는 학생 전원
   const ws2 = getStudents(null).filter(function(s){ return classOnWeek(s.cls, w) && !weeklySkip(s, w); }), nt = getNotice(w);
@@ -9038,7 +9043,7 @@ function getJudgeRules() {
 function weeksBack(ref, n) { const out = [ref]; let w = ref; for(let i = 1; i < n; i++) { w = prevWeek(w); out.push(w); } return out; }
 function hwBad(s, w) {
   const d = (homework[s.id]||{})[w];
-  if(!hwHasReq(d)) return null;
+  if(!hwHasReq(d) || hwFree(w)) return null;   // 숙제 면제 주는 미흡으로 세지 않음
   if(currentClass === 'KG6') { const t = calcHwTotal(s.id, w, s.cls); return t === null ? null : t < 100; }
   // Review+(2027: Review+ Grammar)는 따로 'Review+ 연속 미제출'로 셈
   return getHwItems(s.cls, s.id, w).some(function(h){ return h !== 'Review+' && h !== 'Review+ Grammar' && !(d[h]||{}).done; });
@@ -11120,7 +11125,7 @@ function i30Of(s) {
       if(getAttStatus(s.id, d) === 'absent') {
         const y = attWhy(s.id, d);
         if(!y) o.ask.push({d: d}); else if(y === 'none') o.ev.push({k: 'hw', key: 'hw|' + w, d: d, t: '연락 없이 결석', abs: true});
-      } else { const m = i30Miss(s, w); if(m) o.ev.push({k: 'hw', key: 'hw|' + w, d: d, t: m}); }
+      } else if(!hwFree(w)) { const m = i30Miss(s, w); if(m) o.ev.push({k: 'hw', key: 'hw|' + w, d: d, t: m}); }   // 첫 주 숙제 면제
     }
     const rr = rtRes((retests[s.id] || {})[w]);
     if((rr === 'fail' || rr === 'noshow') && w !== I30.free) { const rd = i30RtDay(s, w); if(rd && rd <= p[1]) o.ev.push({k: 'voc', key: 'voc|' + w, d: rd > today ? today : rd, t: mdLabel(d) + ' 시험 재시험 ' + (rr === 'fail' ? '미통과' : '안 봄'), no: rr === 'noshow'}); }
@@ -11301,7 +11306,7 @@ const ABS_WHY = [['sick', '병결'], ['told', '미리 연락'], ['none', '연락
 function absAsk(s, ds) { return !s.bogangFromCls && (currentClass === 'KG6' || i30On(s, ds)); }   // 결석하면 사유를 묻는 학생
 function attWhy(sid, ds) { const v = (attendance[sid] || {})[ds]; return v && typeof v === 'object' && v.status === 'absent' ? v.why || '' : ''; }
 function absWhyText(y) { const x = ABS_WHY.filter(function(q){ return q[0] === y; })[0]; return x ? x[1] : ''; }
-function absHw(s, ds) { const y = attWhy(s.id, ds); return !y ? 'ask' : y === 'sick' || (y === 'told' && i30On(s, ds)) ? 'free' : 'due'; }
+function absHw(s, ds) { const y = attWhy(s.id, ds); return !y ? 'ask' : y === 'sick' || (y === 'told' && i30On(s, ds)) || hwFree(scoreWeekFor(s.cls, ds).week) ? 'free' : 'due'; }   // 숙제 면제 주는 사유만 고르면 끝
 function hwSubOf(sid, week) { return ((homework[sid] || {})[week] || {})._sub || ''; }
 function hwSubRate(v) { const x = HW_SUB.filter(function(q){ return q[0] === v; })[0]; return x ? x[2] : 1; }
 function attWhySet(s, ds, y) {
@@ -12111,11 +12116,12 @@ function hwItemKey(h) { return typeof h === 'string' ? h : h.key; }
 function hwItemLabel(h) { return typeof h === 'string' ? (G5_HW_LABEL[h] || h) : h.label; }
 function hwfbWeeks() {
   const set = {};
-  getStudents(null).forEach(function(s){ Object.keys(homework[s.id]||{}).forEach(function(w){ if(/^\d{4}-W\d{2}$/.test(w)) set[w] = 1; }); });
+  getStudents(null).forEach(function(s){ Object.keys(homework[s.id]||{}).forEach(function(w){ if(/^\d{4}-W\d{2}$/.test(w) && !hwFree(w)) set[w] = 1; }); });   // 숙제 면제 주는 빼고
   return Object.keys(set).sort().reverse();
 }
 function hwfbTargets(week) {
   const out = [];
+  if(hwFree(week)) return out;   // 첫 주 숙제 면제 — 숙제를 적어 두었어도 피드백은 없음
   getStudents(null).forEach(function(s){
     const d = (homework[s.id]||{})[week];
     if(!d || !Object.keys(d).length || d._sub) return;  // 그 주 숙제 기록이 없거나 결석해서 나중에 낸 것이면 대상 아님
@@ -12137,9 +12143,10 @@ async function openHwFeedback(week) {
     sendLogRows = res[1];
   } catch(e) { /* 기본값으로 진행 */ }
   const weeks = hwfbWeeks();
-  if(!weeks.length) { document.getElementById('hwfb-body').innerHTML = '<div class="wk-empty">아직 숙제 기록이 없습니다. 출석/숙제 탭에서 숙제를 먼저 저장해 주세요.</div>'; return; }
   const attDate = document.getElementById('att-date') && document.getElementById('att-date').value;
   const want = week || (attDate ? dateToWeek(attDate) : '');
+  if(hwFree(want) || (!weeks.length && hwFree(currentWeek()))) { document.getElementById('hwfb-body').innerHTML = '<div class="wk-empty">' + HW_FREE_T + ' (' + escHtml(weekRangeLabel(hwFree(want) ? want : currentWeek())) + ') — 이 주는 숙제 피드백을 보내지 않아요. 다음 주 숙제부터 보내요.</div>'; return; }
+  if(!weeks.length) { document.getElementById('hwfb-body').innerHTML = '<div class="wk-empty">아직 숙제 기록이 없습니다. 출석/숙제 탭에서 숙제를 먼저 저장해 주세요.</div>'; return; }
   const T = HWFB_TPL_DEFAULT[currentClass] || HWFB_TPL_DEFAULT.G5TFS;
   hwfb = {weeks: weeks, week: weeks.includes(want) ? want : weeks[0], cls: '',
     tpl: {miss: nameGreeting(appSettings['tpl|hwfb|miss|' + currentClass] || T.miss), done: nameGreeting(appSettings['tpl|hwfb|done|' + currentClass] || T.done)},   // 저장한 문구가 있으면 그것
@@ -15006,12 +15013,12 @@ function cvProgress(cls, date) {
     n: ss.length, a: ss.filter(function(s){ return !!getAttStatus(s.id, date); }).length,
     hn: here.length, h: here.filter(function(s){ return cvHwState(s, week).has; }).length,
     s: here.filter(function(s){ return cvScoreVal(s.id, week, subj) !== ''; }).length,
-    week: week, block: sw.block, makeup: sw.makeup
+    week: week, block: sw.block, makeup: sw.makeup, hf: hwFree(week)
   };
 }
 function cvFirstStep(cls, date) {
   const p = cvProgress(cls, date);
-  return p.a < p.n ? 'att' : (p.hn && p.h < p.hn) ? 'hw' : 'score';
+  return p.a < p.n ? 'att' : (!p.hf && p.hn && p.h < p.hn) ? 'hw' : 'score';
 }
 function cvPart(label, k, n) { return n && k >= n ? [label + ' ✓', 'ok'] : k > 0 ? [label + ' ' + k + '/' + n, 'mid'] : [label + ' –', 'none']; }
 // 다른 화면(오늘 달력·일정 카드)에서 반을 누르면 여기로
@@ -15091,7 +15098,7 @@ function cvRowHtml(c, ds, extraDate) {
   else if(!p.a && !p.h && !p.s) {
     const rt = planTk() === 'K' ? planRtInfo(c, ds) : null;
     parts = [rt && rt.left ? ['재시험 ' + rt.left + '명' + (rt.time ? ' · ' + rt.time : ''), 'rt'] : ['시작 전', 'none']];
-  } else parts = [cvPart('출석', p.a, p.n), cvPart('숙제', p.h, p.hn), cvPart('점수', p.s, p.hn)];
+  } else parts = [cvPart('출석', p.a, p.n), p.hf && p.h < p.hn ? ['숙제 면제', 'ok'] : cvPart('숙제', p.h, p.hn), cvPart('점수', p.s, p.hn)];
   const t = extraDate ? planMd(ds) : (c.makeup ? '보강' : (c.time || '—'));
   return '<button type="button" class="cv-row' + (sel ? ' sel' : '') + '" onclick="openClassDay(\'' + escHtml(c.cls) + '\',\'' + ds + '\')" aria-label="' + escHtml(c.cls + ' ' + planDateLong(ds) + ' 열기') + '">'
     + '<span class="t">' + escHtml(t) + '</span><span class="m"><span class="n">' + escHtml(c.cls) + '</span><span class="p">'
@@ -15157,7 +15164,7 @@ function cvClassHtml() {
   h += '<div class="cv-steps" role="tablist" aria-label="수업 단계">' + [['att', '출석', p.a, p.n], ['hw', '숙제', p.h, p.hn], ['score', '점수', p.s, p.hn]].map(function(x){
     const on = step === x[0];
     return '<button type="button" role="tab" aria-selected="' + on + '" class="cv-step' + (on ? ' on' : '') + '" onclick="cvSetStep(\'' + x[0] + '\')"><span>' + x[1] + '</span>'
-      + (x[3] && x[2] >= x[3] ? '<b class="ok">✓</b>' : x[2] ? '<b class="mid">' + x[2] + '/' + x[3] + '</b>' : '') + '</button>';
+      + (x[3] && x[2] >= x[3] ? '<b class="ok">✓</b>' : x[0] === 'hw' && p.hf ? '<b class="ok">면제</b>' : x[2] ? '<b class="mid">' + x[2] + '/' + x[3] + '</b>' : '') + '</button>';
   }).join('') + '</div>';
   if(step === 'att') h += cvRetestHtml(c, date, week, ss) + cvAttHtml(date, week, ss);
   else if(step === 'hw') h += cvHwHtml(cls, date, week, ss);
@@ -15306,6 +15313,7 @@ function cvBoOther(sid, name) { cvBoSave(sid, {targetCls: String(name || '').tri
 function cvBoDate(sid, d) { cvBoSave(sid, {targetDate: d || ''}); }
 // 숙제 단계 맨 위 한 줄 — 그 주에 없는 숙제 (점검표 X 칸) · 단어 Review 주
 function cvHwWeekNote(week) {
+  if(hwFree(week)) return HW_FREE_T + ' — 숙제 체크는 안 해도 돼요. 이 주는 숙제 피드백이 나가지 않고 I30 숙제 건수에도 들어가지 않아요';
   const r = hwWeekRule(week); if(!r.wk) return '';
   if(currentClass === 'KG6') {
     if(r.wk === 1) return 'WK1 오리엔테이션 — 점수 있는 숙제는 어휘 Activity · 독해 단어찾기뿐이에요. 나머지 80점은 그냥 줘요';
