@@ -2786,7 +2786,7 @@ html.wg-wall .wg-panel{padding:14px;border:1px solid var(--border);border-radius
 <div class="toast" id="toast"></div>
 
 <script>
-const APP_VERSION = '1.49.0';
+const APP_VERSION = '1.49.1';
 // v1.30~ 바탕화면 위젯 화면 — 주소에 ?widget=1 (맨 아래 「바탕화면 위젯」)
 const WG = /[?&]widget=1(&|$)/.test(location.search);
 const WG_ISSUB = WG && /[?&]sub=(KG6|G5TFS)(&|$)/.test(location.search);   // 앱·위젯이 다른 반을 받아 두는 보이지 않는 작은 창
@@ -8003,6 +8003,7 @@ function matTodoExam(t, mon) {
 /* ── v1.47 G5 TFS 수업자료 한 달치 — 그달 숙제표를 올리면 주마다 PPT 하나 + 답지 두 개 ──
    - 12/30 선생님 결정: 1월 다섯 주와 같은 방식으로 앱에서 맡겨 만들고, 드라이브 2027(TFS)의 그달 폴더에 저장 (12/27 「새로 만들지 않음」을 바꿈)
    - 만드는 규칙 = 드라이브 「G5 TFS 주간 수업자료 제작 기준 v1 (최우선)」. 여기서는 그 주가 무엇인지와 숙제표만 보냄 — 숙제표가 플랜보다 우선
+   - v1.49.1 (2027-01-01 선생님 결정): 앞으로 모든 주를 v4 방식으로 — Reading(Advanced Day 1~3 · TOEFL Reading · 10단어 요약 숙제)을 화면에 넣고, 화면 글은 모두 영어. 맡기는 글에 그대로 적어 보냄
    - 저장: 작업 = 전달함 'Igm' + 월요일(yyyymmdd) · 직접 만든 주 = 앱설정 gmat|월요일 · 숙제표 = 앱설정 gmhw|2027-02 ('링크 ⇥ 파일 이름')
    - KG6 화면에서도 같은 내용이 나오게 currentClass를 쓰지 않음 */
 const GM_READY = {'2026-12-28': 1, '2027-01-04': 1, '2027-01-11': 1, '2027-01-18': 1, '2027-01-25': 1};   // 1월은 선생님이 확정한 파일이 이미 있음
@@ -8050,6 +8051,8 @@ function gmText(w) {
     + (p ? '- 지난주 단어시험 답: ' + gmTest(p.n).code + ' — 이번 주 단어시험 바로 다음에, 시험지에 답을 표시해서\n' : '')
     + '- 과학: ' + (gmSci(w) || '숙제표대로') + '\n'
     + '- 발표: ' + w.x.t + (more ? ' (' + more + ')' : '') + '\n'
+    + '- Reading (v4 방식): 숙제표의 Advanced Reading Day 1~3과 그 주 TOEFL Reading Test를 화면에 넣기 — 지문과 선지, 문제 유형(M/I · F.I · INF · R/P), 지문 속 근거 형광, 지문마다 10단어 요약, TOEFL은 문제마다 뜻과 이유, 끝에 10단어 요약 선택 숙제. 자리는 발표 다음 · Writing 앞 (제작 기준 2장, 키트 rules.md 6.8)\n'
+    + '- 화면의 글은 모두 영어로 (오답노트 → Error notes) · 수업용 답지 문법은 1회차 홀수만, Advanced Reading은 답과 유형 · 10단어 요약까지\n'
     + (w.k === 1 && p ? '- 앞 주(' + gmFile(p) + ') 수업자료의 「다음 숙제」 장도 이 숙제표로 채워서 새 버전으로 (제작 기준 5장)\n' : '')
     + (last ? '- 이 주의 「다음 숙제」 장: 다음 달 숙제표가 아직 없으면 비워 두고, 묻지 않기\n' : '')
     + '- 저장: 결과물로 올린 뒤 드라이브 2027(TFS) > ' + matDir(w.ym) + ' 폴더(없으면 만들기)에도 위 파일 이름 그대로 넣기 (제작 기준 1장)\n'
